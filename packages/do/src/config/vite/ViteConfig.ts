@@ -44,7 +44,7 @@ export const ViteConfig = (override: UserConfig, options: ViteConfigOptions) =>
         resolve: { dedupe: [`react`, `react-dom`] },
         ...(!isSsr && {
           build: {
-            rollupOptions: {
+            rolldownOptions: {
               output: {
                 manualChunks: (id: string) =>
                   /node_modules[/\\](?:react(?:[/\\]|$)|react-dom(?:[/\\]|$)|scheduler(?:[/\\]|$))/u.test(id)

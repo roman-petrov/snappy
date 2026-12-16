@@ -13,7 +13,7 @@
   - [Cascadia Code](https://fonts.microsoft.com/specimen/Cascadia+Code)
 - 🐳 [Docker](https://www.docker.com/products/docker-desktop/)
 - 🐘 [pgAdmin](https://www.pgadmin.org/download/)
-- 📱 [Android SDK](https://developer.android.com/tools/releases/platform-tools)
+- 📱 [Android Studio & SDK](https://developer.android.com/studio)
 
 ## 🔄 Workflow
 

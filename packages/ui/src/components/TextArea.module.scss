@@ -13,11 +13,11 @@
   margin: 0;
   overflow-y: hidden;
   scrollbar-gutter: stable;
+  field-sizing: fixed;
   resize: none;
   scrollbar-width: none;
   border: none;
   transition: height animation.settle-md();
-  field-sizing: fixed;
 
   &::-webkit-scrollbar {
     display: none;

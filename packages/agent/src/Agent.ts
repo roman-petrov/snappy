@@ -96,11 +96,13 @@ export const Agent = ({ chatModel, idleAfterSuccess, locale, maxRounds, systemPr
         }
 
         setStatus(`thinking`);
-        for await (const call of seg.stream) {
+        const toolCalls = seg.stream[Symbol.asyncIterator]();
+        let step = await toolCalls.next();
+        while (step.done !== true) {
           if (isStopped()) {
             return;
           }
-          void call;
+          step = await toolCalls.next();
         }
       };
 

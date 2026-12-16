@@ -57,7 +57,7 @@ export const pluginHtmlHead = (): Plugin => ({
 
     const fileNames = preloadSubsets
       .map(subset => {
-        const entry = chunks.find(chunk => isWoff2Asset(chunk as { fileName?: string; type: string }, subset));
+        const entry = chunks.find(chunk => isWoff2Asset(chunk, subset));
 
         return entry !== undefined && _.isString((entry as { fileName: string }).fileName)
           ? (entry as { fileName: string }).fileName

@@ -55,7 +55,7 @@ export type StaticTextOrVisualBlock<
   TKind extends `text` | `visual`,
   TStaticLoc extends StaticLoc = StaticLoc,
   TFields extends readonly StaticFormField[] = readonly StaticFormField[],
-> = (TKind extends `visual` ? { format?: StaticImageFormat } : Record<never, never>) & {
+> = (TKind extends `visual` ? { format?: StaticImageFormat } : unknown) & {
   fields: (input: StaticPlanInput<TStaticLoc>) => TFields;
   kind: TKind;
   localization: (deps: StaticLocalizationDeps) => TStaticLoc;

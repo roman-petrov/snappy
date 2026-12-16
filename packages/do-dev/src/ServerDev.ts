@@ -35,7 +35,7 @@ export const ServerDev = async () => {
 
   const config = ViteConfig(
     {
-      build: { rollupOptions: { input: devInput } },
+      build: { rolldownOptions: { input: devInput } },
       resolve: { alias: { "/admin": packageDir(`admin`), "/app": packageDir(`app`), "/src": join(siteDir, `src`) } },
       root: projectRoot,
     },

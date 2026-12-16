@@ -5,15 +5,15 @@
   "private": true,
   "main": "./src/index.ts",
   "dependencies": {
-    "@prisma/adapter-pg": "^7.10.0",
-    "@prisma/client": "^7.10.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@snappy/ai": "workspace:*",
     "@snappy/core": "workspace:*",
     "@snappy/domain": "workspace:*",
     "@snappy/s3-core": "workspace:*",
-    "better-auth": "^1.7.2"
+    "better-auth": "^1.7.30"
   },
   "devDependencies": {
-    "prisma": "^7.10.0"
+    "prisma": "^7.10.1"
   }
 }

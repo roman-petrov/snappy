@@ -17,7 +17,7 @@ describe(`StreamHtml`, () => {
             tailHostRef={
               tail
                 ? (host: HTMLDivElement | null) => {
-                    if (host !== null && host.querySelector(`pre`) === null) {
+                    if (host?.querySelector(`pre`) === null) {
                       host.innerHTML = `<pre><code>typed</code></pre>`;
                     }
                   }

@@ -10,6 +10,8 @@ export type RenderSiteOptions = { header?: ReactNode; path?: string };
 export const renderSite = (app: ReactNode, { header, path = `/` }: RenderSiteOptions = {}) =>
   renderToString(
     <AppRouter path={path} ssr>
+      {/* Match the client MetricsRoute slot so useId stays stable. */}
+      {undefined}
       <AppSite header={header}>{app}</AppSite>
     </AppRouter>,
   );

@@ -2,7 +2,7 @@ diff --git a/dist/index.js b/dist/index.js
 index 7836e4dacf7a3a42dbe6b237cdc3f2c547e01c75..c4402bbf7d08563320fc93ec464b825fa59d30e4 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -122,8 +122,11 @@ var parseCss = async (file, fileName, config) => {
+@@ -126,8 +126,11 @@ var parseCss = async (file, fileName, config) => {
          }
        );
      });
@@ -16,7 +16,7 @@ index 7836e4dacf7a3a42dbe6b237cdc3f2c547e01c75..c4402bbf7d08563320fc93ec464b825f
    } else {
      const finalImporters = [];
      if (options.importers) {
-@@ -208,8 +211,11 @@ var parseCss = async (file, fileName, config) => {
+@@ -220,8 +223,11 @@ var parseCss = async (file, fileName, config) => {
        syntax: fileName.endsWith(".sass") ? "indented" : "scss"
      };
      const result = await sass.compileStringAsync(data, sassOptions);
