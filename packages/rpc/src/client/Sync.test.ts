@@ -103,8 +103,7 @@ describe(`lists`, () => {
     });
 
     await act(async () => {
-      const [current, write] = Array.isArray(item.current) ? item.current : [undefined, undefined];
-      void current;
+      const [, write] = Array.isArray(item.current) ? item.current : [undefined, undefined];
       if (write !== undefined) {
         await write({ text: `c` });
       }

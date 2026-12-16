@@ -75,7 +75,11 @@ const spawnGradle = async (
   task: string,
   capture: boolean,
   { env }: { env?: Record<string, string> } = {},
-) => Process.spawn(androidDir(root), [gradlew(root), task], { ...(capture ? { capture: true } : {}), env });
+) => {
+  const command = process.platform === `win32` ? [`cmd.exe`, `/d`, `/c`, `gradlew.bat`, task] : [gradlew(root), task];
+
+  return Process.spawn(androidDir(root), command, { ...(capture ? { capture: true } : {}), env });
+};
 
 const gradle = async (root: string, task: string, capture: boolean, prefix: string) =>
   Directory.withTemp(async dir => {

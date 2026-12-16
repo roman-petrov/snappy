@@ -48,9 +48,9 @@ export const AiTunnelProxy = async (
       return { allow: true, state: { billingDone: false, dbUser, log } satisfies State };
     },
     headers: outgoing => {
-      const { cookie, host, ...rest } = outgoing;
-      void cookie;
-      void host;
+      const rest = Object.fromEntries(
+        Object.entries(outgoing).filter(([key]) => ![`cookie`, `host`].includes(key.toLowerCase())),
+      );
 
       return { ...rest, authorization: `Bearer ${Config.aiTunnelKey()}`, host: upstreamHost };
     },

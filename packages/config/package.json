@@ -7,6 +7,6 @@
   "dependencies": {
     "@snappy/core": "workspace:*",
     "@snappy/node": "workspace:*",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.1"
   }
 }

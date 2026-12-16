@@ -9,7 +9,7 @@
     "./contract": "./src/core/RpcContract.ts"
   },
   "dependencies": {
-    "@fastify/http-proxy": "^11.6.1",
+    "@fastify/http-proxy": "^11.7.2",
     "@snappy/ai": "workspace:*",
     "@snappy/config": "workspace:*",
     "@snappy/core": "workspace:*",
@@ -23,13 +23,13 @@
     "@snappy/server-module": "workspace:*",
     "@snappy/tunnel": "workspace:*",
     "@snappy/ui-core": "workspace:*",
-    "better-auth": "^1.7.2",
-    "fastify": "^5.12.1",
-    "nodemailer": "^9.0.5",
-    "zod": "^4.4.3"
+    "better-auth": "^1.7.30",
+    "fastify": "^5.12.10",
+    "nodemailer": "^10.6.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@snappy/node": "workspace:*",
-    "@types/nodemailer": "^8.0.1"
+    "@types/nodemailer": "^8.0.2"
   }
 }

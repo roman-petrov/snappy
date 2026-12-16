@@ -40,7 +40,7 @@ const fields = (model: AiImageModel) =>
         }
       : { size: sizeField(model) };
 
-const inputSchema = <TShape extends z.ZodRawShape = Record<never, never>>(
+const inputSchema = <TShape extends z.ZodRawShape = Record<string, never>>(
   model: AiImageModel,
   prompt: string,
   extra?: TShape,

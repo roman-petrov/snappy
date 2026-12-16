@@ -46,13 +46,13 @@ const fieldObject = z.object({
 const fieldSchema = fieldObject
   .refine(
     field => !fileFieldKinds.includes(field.kind as (typeof fileFieldKinds)[number]) || field.pickLabel !== undefined,
-    { message: `pickLabel is required for file picker fields`, path: [`pickLabel`] },
+    { error: `pickLabel is required for file picker fields`, path: [`pickLabel`] },
   )
   .refine(
     field =>
       (field.kind !== `single_choice` && field.kind !== `multiple_choice`) ||
       (field.options !== undefined && field.options.length > 0),
-    { message: `options are required for single_choice and multiple_choice`, path: [`options`] },
+    { error: `options are required for single_choice and multiple_choice`, path: [`options`] },
   );
 
 export const StaticFormPlanSchema = z.object({

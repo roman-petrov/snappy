@@ -269,7 +269,8 @@ describe(`store`, () => {
         userStore.subscribe(onUserChange);
 
         const nameStore = userStore.map(user => user.name);
-        void nameStore;
+
+        expect(nameStore()).toBe(`Alice`);
 
         userStore.set({ id: 1, name: `Bob` });
 
