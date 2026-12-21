@@ -18,6 +18,9 @@
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    "paths": {
+      "#site-ssr": ["./dist/site/server/entry-server.js"]
+    },
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,

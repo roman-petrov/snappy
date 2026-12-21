@@ -44,6 +44,7 @@ const config: KnipConfig = {
     "packages/do-dev": { entry: [`src/main.ts`] },
     "packages/email": { entry: [`emails/**/*.tsx`], ignoreDependencies: [`@react-email/ui`] },
     "packages/site": { entry: [`index.html`, `src/entry-server.tsx`], ignoreDependencies: [`@snappy/theme`] },
+    "packages/site-server": { ignoreUnresolved: [`#site-ssr`] },
     "packages/theme": {
       ignoreDependencies: [`@fontsource-variable/inter`],
       ignoreUnresolved: [`./@fontsource-variable/inter`],

@@ -1,4 +1,4 @@
-declare module "../../../dist/site/server/entry-server.js" {
+declare module "#site-ssr" {
   import type { Locale } from "@snappy/intl";
   import type { ResolvedTheme } from "@snappy/ui-core";
 

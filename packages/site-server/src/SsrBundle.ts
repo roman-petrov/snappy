@@ -1,5 +1,5 @@
 import type { SsrEntry } from "./core/SiteSsr";
 
-const load = async (): Promise<SsrEntry> => import(`../../../dist/site/server/entry-server.js`);
+const load = async (): Promise<SsrEntry> => import(`#site-ssr`);
 
 export const SsrBundle = { load };
