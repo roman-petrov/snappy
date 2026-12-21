@@ -4,21 +4,42 @@ import { join } from "node:path";
 
 import type { Command } from "../Command";
 
+import { BuildSsrRun } from "./BuildSsr";
+
 export const BuildServer: Command = {
-  description: `Build API server for production.`,
+  description: `Build SSR and API server for production.`,
   label: `🏭 Server`,
   name: `build:server`,
-  run: async (root, { capture }) => {
-    const cwd = join(root, `packages`, `server`);
+  run: async (root, options) => {
+    const ssr = await BuildSsrRun(root, options);
+    if (Process.exitCode(ssr) !== 0) {
+      return ssr;
+    }
+
     const out = join(root, `dist`, `server`);
+    const exe = process.platform === `win32` ? `snappy.exe` : `snappy`;
     Directory.remove(out);
+    Directory.ensure(out);
 
     const result = await Process.spawn(
-      cwd,
-      Process.toolArgv(`bun`, `tsdown`, [`--out-dir`, out]),
-      capture ? { capture: true } : {},
+      root,
+      [
+        `bun`,
+        `compile`,
+        ...(process.env[`CI`] === undefined ? [`--development`] : []),
+        join(`packages`, `server`, `src`, `main.ts`),
+        `--outfile`,
+        join(out, exe),
+      ],
+      options.capture ? { capture: true } : {},
     );
 
-    return Process.exitCode(result) === 0 ? 0 : result;
+    if (Process.exitCode(result) !== 0) {
+      return result;
+    }
+
+    Directory.remove(join(root, `dist`, `site`, `server`));
+
+    return 0;
   },
 };

@@ -19,8 +19,5 @@
     "@snappy/site-server": "workspace:*",
     "@snappy/ui-core": "workspace:*",
     "fastify": "^5.12.10"
-  },
-  "devDependencies": {
-    "tsdown": "^0.23.10"
   }
 }

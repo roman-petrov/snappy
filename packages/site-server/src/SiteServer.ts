@@ -2,30 +2,26 @@
 // cspell:word assetlinks
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-expression-statements */
-/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 import type { ServerModule, SiteHandlers } from "@snappy/server-module";
 
 import { ConfigValues } from "@snappy/config";
 import { Directory } from "@snappy/node";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-
-import type { SsrEntry } from "./core/SiteSsr";
 
 import { Ssr } from "./core";
 import { MountAssetLinks, MountDownload, MountSeo, MountStatic } from "./mount";
+import { SsrBundle } from "./SsrBundle";
 
 export const SiteServer: ServerModule = distDir => {
   const distName = `site`;
   const siteRoot = join(distDir, distName);
-  const entryHref = pathToFileURL(join(siteRoot, `server`, `entry-server.js`)).href;
   const loaded: { paths?: Promise<readonly string[]> } = {};
 
   const paths = async (site: SiteHandlers | undefined) => {
     if (site !== undefined) {
       return site.pages.paths;
     }
-    loaded.paths ??= (async () => ((await import(entryHref)) as SsrEntry).pages.paths)();
+    loaded.paths ??= SsrBundle.load().then(entry => entry.pages.paths);
 
     return loaded.paths;
   };

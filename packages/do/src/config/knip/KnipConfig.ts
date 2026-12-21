@@ -39,7 +39,6 @@ const config: KnipConfig = {
         `stylelint-config-recess-order`,
         `stylelint-config-standard-scss`,
         `stylelint-order`,
-        `tsdown`,
       ],
     },
     "packages/do-dev": { entry: [`src/main.ts`] },

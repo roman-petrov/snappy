@@ -31,7 +31,8 @@ bun install --frozen-lockfile
 pm2 flush snappy 2>/dev/null || true
 pm2 delete snappy 2>/dev/null || true
 NODE_ENV=production bun do db:migrate:deploy
-NODE_ENV=production NODE_OPTIONS="--use-system-ca" pm2 start "bun do server:prod" --name snappy --update-env
+chmod +x dist/server/snappy
+NODE_ENV=production pm2 start "${DEPLOY_PATH}/dist/server/snappy" --name snappy --interpreter none --update-env
 pm2 save
 pm2 status
 

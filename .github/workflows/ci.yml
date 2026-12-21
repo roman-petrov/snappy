@@ -16,8 +16,6 @@ jobs:
         task:
           - name: 🌐 build:site
             arg: build:site
-          - name: ⚡ build:ssr
-            arg: build:ssr
           - name: 💻 build:app
             arg: build:app
           - name: 🛡️ build:admin

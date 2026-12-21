@@ -108,7 +108,7 @@ locally.
 
 - 🟦 [TypeScript](https://www.typescriptlang.org/)
 - ⚡ [Vite](https://vite.dev/)
-- 📦 [tsdown](https://tsdown.dev/)
+- 📦 [Bun](https://bun.com/)
 - ⚛️ [React](https://react.dev/)
 - 🔐 [Better Auth](https://www.better-auth.com/)
 - 🧬 [Prisma](https://www.prisma.io/)
