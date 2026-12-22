@@ -47,7 +47,7 @@ const run = async ({
     cursorState.visible = visible;
   };
   Console.logLine(`${Theme.appName(`coder`)} ${Theme.dim(`· ${t(`repl.project`)}: ${projectRoot}`)}`);
-  Console.logLine(`${Theme.dim(t(`repl.indexHint`))} ${Theme.dim(t(`repl.commands`))}\n`);
+  Console.logLine(`${Theme.dim(t(`repl.commands`))}\n`);
 
   const rl = createInterface({ input: process.stdin, output: process.stdout });
 
@@ -65,7 +65,7 @@ const run = async ({
       }
       if (trimmed === `/help` || trimmed === `?`) {
         Console.logLine(
-          `${Theme.command(`/exit`)} — ${t(`repl.helpExit`)}\n${Theme.command(`/help`)} — ${t(`repl.helpText`)}\n${t(`repl.helpIndexing`)}\n`,
+          `${Theme.command(`/exit`)} — ${t(`repl.helpExit`)}\n${Theme.command(`/help`)} — ${t(`repl.helpText`)}\n`,
         );
         uiState.padPromptWithEmptyLine = true;
         continue;

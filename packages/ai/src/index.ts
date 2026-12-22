@@ -10,8 +10,6 @@ export * from "./AiConstants";
 
 export * from "./AiCost";
 
-export * from "./AiEmbeddings";
-
 export * from "./AiHttp";
 
 export * from "./AiImages";

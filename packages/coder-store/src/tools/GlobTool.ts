@@ -6,7 +6,7 @@ import { ToolSchema, type WorkspaceAgentTool } from "../core";
 
 export const GlobTool: WorkspaceAgentTool = workspace =>
   AgentTool({
-    description: `Find files and directories in workspace by glob pattern.`,
+    description: `Find files and directories by glob pattern. Use this to locate candidate paths before grep or read. Results are capped.`,
     execute: async input => {
       const result = await workspace.glob(input);
 

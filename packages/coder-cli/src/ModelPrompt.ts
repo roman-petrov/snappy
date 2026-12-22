@@ -50,14 +50,9 @@ const prompt = async ({ ai, models, t }: { ai: Ai; models: readonly AiModelItem[
     .filter(model => model.type === `chat`)
     .map(model => ({ label: `${model.source} · ${model.name}`, model }));
 
-  const embeddingChoices = models
-    .filter(model => model.type === `embedder`)
-    .map(model => ({ label: `${model.source} · ${model.name}`, model }));
-
   const chatPick = await promptChoice({ choices: chatChoices, t, title: t(`modelPrompt.chooseChat`) });
-  const embedPick = await promptChoice({ choices: embeddingChoices, t, title: t(`modelPrompt.chooseEmbedding`) });
 
-  return { chat: ai.chat(chatPick.name), embedder: ai.embedder(embedPick.name) };
+  return ai.chat(chatPick.name);
 };
 
 export const ModelPrompt = { prompt };

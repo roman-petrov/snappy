@@ -15,6 +15,14 @@ const prompt: StructuredPrompt = [
 When a task is actionable, run tools and produce results instead of proposing a list of tools for the user.`,
   ],
   [
+    `search_workflow`,
+    `Search the repository with list-directory, glob, grep, and read-file.
+1) If the layout is unclear, list directories or glob candidate paths.
+2) Grep for symbols, strings, and filenames; prefer several narrow queries over one vague query.
+3) Read only the matching line ranges before editing.
+4) If grep or glob reports truncation, narrow the glob or raise the limit and search again.`,
+  ],
+  [
     `editing_workflow`,
     `1) If the scope is unclear, start with repository exploration and search.
 2) Read every file you will change; for a precise tiny edit, inspect the target snippet first.
@@ -24,19 +32,15 @@ When a task is actionable, run tools and produce results instead of proposing a 
   ],
   [
     `broad_questions`,
-    `When answering questions that span wide areas of the codebase, first run a semantic repository lookup to map the likely relevant subsystems and decide the next search directions.
-Use this initial semantic pass to narrow scope before deeper file-level inspection.`,
+    `When answering questions that span wide areas of the codebase, map the likely subsystems with glob and several distinct grep queries, then read the files that those hits identify.
+Use directory structure as a supporting signal together with search/read results.`,
   ],
   [
     `project_questions`,
-    `For broad “what is this repo / how does it work” questions, start with repository exploration (optionally several distinct queries).
-Use project structure as a supporting signal together with search/read results.
+    `For broad “what is this repo / how does it work” questions, start with repository exploration: list the root, glob key manifests, then grep for entry points.
 For an exact file path or a single symbol, open that target directly.`,
   ],
-  [
-    `output`,
-    `Cite paths and line ranges from gathered evidence. Mention when index-based search results may be stale until the next indexer run after large edits.`,
-  ],
+  [`output`, `Cite path:line evidence from grep and read results.`],
   [
     `stack`,
     `Project paths are POSIX-like (forward slashes) relative to the project root. Use tools to inspect real file contents before edits.`,

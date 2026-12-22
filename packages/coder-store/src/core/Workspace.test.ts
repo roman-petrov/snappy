@@ -71,6 +71,21 @@ describe(`listDirectory`, () => {
     );
   });
 
+  it(`hides noisy directories`, async () => {
+    await withWorkspace(
+      {
+        prepare: async root => {
+          await Directory.async.ensure(path.join(root, `.git`));
+          await Directory.async.ensure(path.join(root, `node_modules`));
+          await File.async.write(path.join(root, `keep.txt`), `k`);
+        },
+      },
+      async ({ workspace }) => {
+        await expect(workspace.listDirectory({ path: `.` })).resolves.toStrictEqual({ result: `file keep.txt` });
+      },
+    );
+  });
+
   it(`returns path_traversal for unsafe path`, async () => {
     await withWorkspace({}, async ({ workspace }) => {
       await expect(workspace.listDirectory({ path: `../outside` })).resolves.toStrictEqual({ error: `path_traversal` });
@@ -104,7 +119,22 @@ describe(`readFile`, () => {
     );
   });
 
-  it(`truncates content when file exceeds effective read limit`, async () => {
+  it(`returns numbered lines for the requested window`, async () => {
+    await withWorkspace(
+      {
+        prepare: async root => {
+          await File.async.write(path.join(root, `note.txt`), `one\ntwo\nthree\nfour`);
+        },
+      },
+      async ({ workspace }) => {
+        await expect(workspace.readFile({ limit: 2, offset: 2, path: `note.txt` })).resolves.toStrictEqual({
+          result: `2|two\n3|three\n\n...[truncated: continue from line 4]`,
+        });
+      },
+    );
+  });
+
+  it(`truncates content when numbered window exceeds effective read limit`, async () => {
     await withWorkspace(
       {
         prepare: async root => {
@@ -118,8 +148,8 @@ describe(`readFile`, () => {
           throw new Error(`unexpected error`);
         }
 
-        expect(result.result.endsWith(`\n\n...[truncated]`)).toBe(true);
-        expect(result.result.startsWith(`x`.repeat(500))).toBe(true);
+        expect(result.result.endsWith(`\n\n...[truncated: continue from line 1]`)).toBe(true);
+        expect(result.result.startsWith(`1|${`x`.repeat(498)}`)).toBe(true);
       },
     );
   });
@@ -293,7 +323,15 @@ describe(`grep`, () => {
       },
       async ({ workspace }) => {
         await expect(workspace.grep({ caseInsensitive: true, pattern: `foo` })).resolves.toStrictEqual({
-          result: { files: [`a.txt`], scopeGlob: `**/*` },
+          result: {
+            counts: [],
+            files: [],
+            lines: [{ kind: `match`, line: 1, path: `a.txt`, text: `FoO` }],
+            matchCount: 1,
+            outputMode: `content`,
+            scopeGlob: `**/*`,
+            truncated: false,
+          },
         });
       },
     );
@@ -308,8 +346,8 @@ describe(`grep`, () => {
         },
       },
       async ({ workspace }) => {
-        await expect(workspace.grep({ pattern: `^start$` })).resolves.toStrictEqual({
-          result: { files: [`a.txt`], scopeGlob: `**/*` },
+        await expect(workspace.grep({ pattern: `^start$` })).resolves.toMatchObject({
+          result: { lines: [{ kind: `match`, line: 1, path: `a.txt`, text: `start` }], matchCount: 1 },
         });
       },
     );
@@ -324,8 +362,14 @@ describe(`grep`, () => {
         },
       },
       async ({ workspace }) => {
-        await expect(workspace.grep({ pattern: `^id-[0-9]{1,2}$` })).resolves.toStrictEqual({
-          result: { files: [`a.txt`], scopeGlob: `**/*` },
+        await expect(workspace.grep({ pattern: `^id-[0-9]{1,2}$` })).resolves.toMatchObject({
+          result: {
+            lines: [
+              { kind: `match`, line: 1, path: `a.txt`, text: `id-12` },
+              { kind: `match`, line: 3, path: `a.txt`, text: `id-9` },
+            ],
+            matchCount: 2,
+          },
         });
       },
     );
@@ -340,8 +384,8 @@ describe(`grep`, () => {
         },
       },
       async ({ workspace }) => {
-        await expect(workspace.grep({ pattern: String.raw`^a\.b$` })).resolves.toStrictEqual({
-          result: { files: [`a.txt`], scopeGlob: `**/*` },
+        await expect(workspace.grep({ pattern: String.raw`^a\.b$` })).resolves.toMatchObject({
+          result: { lines: [{ kind: `match`, line: 1, path: `a.txt`, text: `a.b` }], matchCount: 1 },
         });
       },
     );
@@ -356,14 +400,14 @@ describe(`grep`, () => {
         },
       },
       async ({ workspace }) => {
-        await expect(workspace.grep({ caseInsensitive: true, pattern: `^foo$` })).resolves.toStrictEqual({
-          result: { files: [`a.txt`], scopeGlob: `**/*` },
+        await expect(workspace.grep({ caseInsensitive: true, pattern: `^foo$` })).resolves.toMatchObject({
+          result: { matchCount: 3 },
         });
       },
     );
   });
 
-  it(`counts regex matches across listed files and respects maxHits`, async () => {
+  it(`returns matching lines and respects maxHits`, async () => {
     await withWorkspace(
       {
         files: [`a.txt`, `b.txt`],
@@ -374,7 +418,18 @@ describe(`grep`, () => {
       },
       async ({ list, workspace }) => {
         await expect(workspace.grep({ maxHits: 2, pattern: `fo+` })).resolves.toStrictEqual({
-          result: { files: [`a.txt`, `b.txt`], scopeGlob: `**/*` },
+          result: {
+            counts: [],
+            files: [],
+            lines: [
+              { kind: `match`, line: 1, path: `a.txt`, text: `foo` },
+              { kind: `match`, line: 3, path: `a.txt`, text: `foo` },
+            ],
+            matchCount: 2,
+            outputMode: `content`,
+            scopeGlob: `**/*`,
+            truncated: true,
+          },
         });
 
         const args = list.mock.calls[0]?.[0];
@@ -385,7 +440,62 @@ describe(`grep`, () => {
     );
   });
 
-  it(`normalizes maxHits below one to one file`, async () => {
+  it(`returns matching files in files output mode`, async () => {
+    await withWorkspace(
+      {
+        files: [`a.txt`, `b.txt`],
+        prepare: async root => {
+          await File.async.write(path.join(root, `a.txt`), `foo`);
+          await File.async.write(path.join(root, `b.txt`), `bar`);
+        },
+      },
+      async ({ workspace }) => {
+        await expect(workspace.grep({ outputMode: `files`, pattern: `foo` })).resolves.toMatchObject({
+          result: { files: [`a.txt`], outputMode: `files` },
+        });
+      },
+    );
+  });
+
+  it(`returns per-file counts in count output mode`, async () => {
+    await withWorkspace(
+      {
+        files: [`a.txt`],
+        prepare: async root => {
+          await File.async.write(path.join(root, `a.txt`), `foo\nbar\nfoo`);
+        },
+      },
+      async ({ workspace }) => {
+        await expect(workspace.grep({ outputMode: `count`, pattern: `foo` })).resolves.toMatchObject({
+          result: { counts: [{ count: 2, path: `a.txt` }], outputMode: `count` },
+        });
+      },
+    );
+  });
+
+  it(`includes surrounding context lines`, async () => {
+    await withWorkspace(
+      {
+        files: [`a.txt`],
+        prepare: async root => {
+          await File.async.write(path.join(root, `a.txt`), `one\ntwo\nthree`);
+        },
+      },
+      async ({ workspace }) => {
+        await expect(workspace.grep({ context: 1, pattern: `two` })).resolves.toMatchObject({
+          result: {
+            lines: [
+              { kind: `context`, line: 1, path: `a.txt`, text: `one` },
+              { kind: `match`, line: 2, path: `a.txt`, text: `two` },
+              { kind: `context`, line: 3, path: `a.txt`, text: `three` },
+            ],
+          },
+        });
+      },
+    );
+  });
+
+  it(`normalizes maxHits below one to one match`, async () => {
     await withWorkspace(
       {
         files: [`a.txt`],
@@ -394,8 +504,8 @@ describe(`grep`, () => {
         },
       },
       async ({ workspace }) => {
-        await expect(workspace.grep({ maxHits: 0, pattern: `foo` })).resolves.toStrictEqual({
-          result: { files: [`a.txt`], scopeGlob: `**/*` },
+        await expect(workspace.grep({ maxHits: 0, pattern: `foo` })).resolves.toMatchObject({
+          result: { matchCount: 1, truncated: true },
         });
       },
     );
@@ -439,8 +549,8 @@ describe(`grep`, () => {
         },
       },
       async ({ list, workspace }) => {
-        await expect(workspace.grep({ glob: `src/**`, pattern: `needle` })).resolves.toStrictEqual({
-          result: { files: [`src/a.txt`], scopeGlob: `src/**` },
+        await expect(workspace.grep({ glob: `src/**`, pattern: `needle` })).resolves.toMatchObject({
+          result: { lines: [{ kind: `match`, line: 1, path: `src/a.txt`, text: `needle` }], scopeGlob: `src/**` },
         });
         expect(list.mock.calls[0]?.[0]?.globs).toStrictEqual([`src/**`]);
       },
@@ -456,8 +566,8 @@ describe(`grep`, () => {
         },
       },
       async ({ workspace }) => {
-        await expect(workspace.grep({ pattern: `needle` })).resolves.toStrictEqual({
-          result: { files: [`ok.txt`], scopeGlob: `**/*` },
+        await expect(workspace.grep({ pattern: `needle` })).resolves.toMatchObject({
+          result: { lines: [{ kind: `match`, line: 1, path: `ok.txt`, text: `needle` }] },
         });
       },
     );
@@ -474,8 +584,8 @@ describe(`grep`, () => {
         },
       },
       async ({ workspace }) => {
-        await expect(workspace.grep({ pattern: `needle` })).resolves.toStrictEqual({
-          result: { files: [`ok.txt`], scopeGlob: `**/*` },
+        await expect(workspace.grep({ pattern: `needle` })).resolves.toMatchObject({
+          result: { lines: [{ kind: `match`, line: 1, path: `ok.txt`, text: `needle` }] },
         });
       },
     );
@@ -501,6 +611,25 @@ describe(`glob`, () => {
         await expect(workspace.glob({ pattern: `src/*` })).resolves.toStrictEqual({
           result: `dir src/dir\nfile src/a.ts`,
         });
+      },
+    );
+  });
+
+  it(`does not walk noisy directories`, async () => {
+    await withWorkspace(
+      {
+        listFiles: async () => {
+          await Promise.resolve();
+
+          return [];
+        },
+        prepare: async root => {
+          await Directory.async.ensure(path.join(root, `.git/objects`));
+          await Directory.async.ensure(path.join(root, `src`));
+        },
+      },
+      async ({ workspace }) => {
+        await expect(workspace.glob({ pattern: `**` })).resolves.toStrictEqual({ result: `dir src` });
       },
     );
   });

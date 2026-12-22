@@ -6,7 +6,7 @@ import type { WorkspaceAgentTool } from "../core";
 
 export const ReadFileTool: WorkspaceAgentTool = workspace =>
   AgentTool({
-    description: `Read text file content from the workspace.`,
+    description: `Read a text file by line range. Returns numbered lines. Use offset and limit to inspect a match from grep instead of reading the whole file.`,
     execute: async input => {
       const result = await workspace.readFile(input);
 
@@ -26,13 +26,21 @@ export const ReadFileTool: WorkspaceAgentTool = workspace =>
         [`Read: ${path}`, `Прочитал: ${path}`],
       ),
     inputSchema: z.object({
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(workspace.limits.maxReadLines)
+        .optional()
+        .describe(`Maximum number of lines to return.`),
       maxChars: z
         .number()
         .int()
         .min(workspace.limits.minReadChars)
         .max(workspace.limits.maxReadChars)
         .optional()
-        .describe(`Maximum number of characters to return from the file.`),
+        .describe(`Maximum number of characters to return from the numbered window.`),
+      offset: z.number().int().min(1).optional().describe(`1-based starting line. Defaults to the first line.`),
       path: z.string().min(1).describe(`File path relative to workspace root.`),
     }),
   });

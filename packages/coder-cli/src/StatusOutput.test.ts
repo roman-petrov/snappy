@@ -259,10 +259,10 @@ describe(`terminalStatusOutput`, () => {
       startThinking(output);
       finishThinking(output);
 
-      output.onToolEvent({ callId: `dup`, label: `Semantic search`, status: `running` });
-      output.onToolEvent({ callId: `dup`, label: `Semantic search`, status: `running` });
-      output.onToolEvent({ callId: `dup`, label: `Semantic search`, status: `completed` });
-      output.onToolEvent({ callId: `dup`, label: `Semantic search`, status: `completed` });
+      output.onToolEvent({ callId: `dup`, label: `Grep search`, status: `running` });
+      output.onToolEvent({ callId: `dup`, label: `Grep search`, status: `running` });
+      output.onToolEvent({ callId: `dup`, label: `Grep search`, status: `completed` });
+      output.onToolEvent({ callId: `dup`, label: `Grep search`, status: `completed` });
       startThinking(output);
       finishThinking(output);
       output.succeed();
@@ -270,7 +270,7 @@ describe(`terminalStatusOutput`, () => {
       assertNoAdjacentSeparators();
       assertSingleEmptyLineBetweenCommitted();
 
-      expect(committedMessagesWithoutIcon()).toStrictEqual([`Thought`, `Semantic search`, `Thought`]);
+      expect(committedMessagesWithoutIcon()).toStrictEqual([`Thought`, `Grep search`, `Thought`]);
       expect(snapshotLog()).toMatchInlineSnapshot(`
         "WRITE \\n
         CURSOR 0
@@ -280,12 +280,12 @@ describe(`terminalStatusOutput`, () => {
         LOG ✓ Thought
         WRITE \\n
         CURSOR 0
-        WRITE \\r⠋ Semantic search
+        WRITE \\r⠋ Grep search
         CURSOR 0
-        WRITE \\r⠋ Semantic search
+        WRITE \\r⠋ Grep search
         CURSOR 0
         CLEAR 0
-        LOG ✓ Semantic search
+        LOG ✓ Grep search
         WRITE \\n
         CURSOR 0
         WRITE \\r⠋ Thinking...
@@ -377,8 +377,8 @@ describe(`terminalStatusOutput`, () => {
       output.assistantMessage(`Understood!\n\n`);
       startThinking(output);
       finishThinking(output);
-      output.onToolEvent({ callId: `1`, label: `Searched semantic`, status: `running` });
-      output.onToolEvent({ callId: `1`, label: `Searched semantic`, status: `completed` });
+      output.onToolEvent({ callId: `1`, label: `Searched grep`, status: `running` });
+      output.onToolEvent({ callId: `1`, label: `Searched grep`, status: `completed` });
       startThinking(output);
       finishThinking(output);
       output.succeed();
@@ -390,7 +390,7 @@ describe(`terminalStatusOutput`, () => {
         `Thought`,
         `Understood!`,
         `Thought`,
-        `Searched semantic`,
+        `Searched grep`,
         `Thought`,
       ]);
       expect(snapshotLog()).toMatchInlineSnapshot(`
@@ -410,10 +410,10 @@ describe(`terminalStatusOutput`, () => {
         LOG ✓ Thought
         WRITE \\n
         CURSOR 0
-        WRITE \\r⠋ Searched semantic
+        WRITE \\r⠋ Searched grep
         CURSOR 0
         CLEAR 0
-        LOG ✓ Searched semantic
+        LOG ✓ Searched grep
         WRITE \\n
         CURSOR 0
         WRITE \\r⠋ Thinking...

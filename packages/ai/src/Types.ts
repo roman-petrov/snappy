@@ -45,10 +45,6 @@ export type AiChatUserContent = AiContentPart[] | string;
 
 export type AiContentPart = { text: string; type: `text` } | { type: `image`; url: string };
 
-export type AiEmbedderInput = { input: string | string[] };
-
-export type AiEmbedResult = { cost: number; vectors: number[][] };
-
 export type AiImageAspectRatio =
   (typeof AiConstants.imageAspectRatio)[number] | (typeof AiConstants.imageAspectRatioExtended)[number];
 
@@ -74,7 +70,7 @@ export type AiImageResolution = (typeof AiConstants.imageResolution)[number];
 
 export type AiImageSize = (typeof AiConstants.imageSizePreset)[keyof typeof AiConstants.imageSizePreset][number];
 
-export type AiModality = `audio` | `embeddings` | `image` | `text`;
+export type AiModality = `audio` | `image` | `text`;
 
 export type AiModelCapabilities = { input: readonly AiModality[]; output: readonly AiModality[]; webSearch?: boolean };
 
@@ -88,7 +84,7 @@ export type AiModelItem = {
   type: AiModelType;
 };
 
-export type AiModelType = `chat` | `embedder` | `image` | `speech-recognition`;
+export type AiModelType = `chat` | `image` | `speech-recognition`;
 
 export type AiReasoningEffort = `high` | `low` | `medium` | `minimal` | `none` | `xhigh`;
 

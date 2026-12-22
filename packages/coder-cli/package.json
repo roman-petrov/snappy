@@ -12,7 +12,6 @@
   "dependencies": {
     "@snappy/ai": "workspace:*",
     "@snappy/coder": "workspace:*",
-    "@snappy/coder-db": "workspace:*",
     "@snappy/coder-store": "workspace:*",
     "@snappy/config": "workspace:*",
     "@snappy/core": "workspace:*",

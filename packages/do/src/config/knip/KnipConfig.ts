@@ -17,15 +17,6 @@ const config: KnipConfig = {
     "packages/app": { entry: [`index.html`], ignoreDependencies: [`@snappy/theme`] },
     "packages/app-router": { ignoreDependencies: [`@snappy/theme`] },
     "packages/app-server": { entry: [`src/core/test/**/*.ts`] },
-    "packages/coder-chunk": {
-      ignoreDependencies: [
-        `tree-sitter-css`,
-        `tree-sitter-java`,
-        `tree-sitter-javascript`,
-        `tree-sitter-json`,
-        `tree-sitter-typescript`,
-      ],
-    },
     "packages/do": {
       ignoreDependencies: [
         `@cspell/dict-ru_ru`,

@@ -13,23 +13,36 @@ import path from "node:path";
 
 import type { CoderIgnore } from "./CoderIgnore";
 
+export type GrepOutputMode = `content` | `count` | `files`;
+
 export type WorkspaceConfig = { git?: (args: string[]) => Promise<number>; ignore: CoderIgnore; projectRoot: string };
+
+type GrepMatchLine = { kind: `context` | `match`; line: number; path: string; text: string };
+
+type SearchableFile = { absolute: string; relativePathPosix: string; text: string };
 
 export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
   const limits = {
     defaultReadChars: 48_000,
+    defaultReadLines: 200,
+    globMaxResults: 200,
     globPatternMaxChars: 4000,
+    grepContextLimit: 3,
     grepMaxHitsDefault: 80,
     grepMaxHitsLimit: 500,
     grepPatternMaxChars: 4000,
     grepPreviewChars: 500,
+    grepScanBatchSize: 16,
+    listMaxEntries: 200,
     maxFileBytes: 900_000,
     maxReadChars: 120_000,
+    maxReadLines: 2000,
     maxWriteChars: 1_500_000,
     minReadChars: 500,
   } as const;
 
   const globChars = /[*?[{]/u;
+  const noisyDirectoryNames = new Set([`.git`, `node_modules`]);
   const rootResolved = path.resolve(projectRoot);
 
   const assertSafeRelativeScanPath = (relativePosix: string) => {
@@ -55,7 +68,10 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
     return absolute;
   };
 
-  const findInText = ({
+  const previewLine = (lineText: string) =>
+    lineText.length > limits.grepPreviewChars ? `${lineText.slice(0, limits.grepPreviewChars)}…` : lineText;
+
+  const findMatchIndexes = ({
     caseInsensitive,
     lines,
     pattern,
@@ -66,17 +82,45 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
   }) => {
     const flags = caseInsensitive ? `iu` : `u`;
     const regex = new RegExp(pattern, flags);
-    const out: { line: number; text: string }[] = [];
+    const indexes: number[] = [];
     for (const [lineIndex, lineText] of lines.entries()) {
       if (regex.test(lineText)) {
-        out.push({
-          line: lineIndex + 1,
-          text: lineText.length > limits.grepPreviewChars ? `${lineText.slice(0, limits.grepPreviewChars)}…` : lineText,
-        });
+        indexes.push(lineIndex);
       }
     }
 
-    return out;
+    return indexes;
+  };
+
+  const collectContextLines = ({
+    context,
+    lines,
+    matchIndexes,
+    relativePathPosix,
+  }: {
+    context: number;
+    lines: string[];
+    matchIndexes: number[];
+    relativePathPosix: string;
+  }) => {
+    const matchSet = new Set(matchIndexes);
+    const included = new Set<number>();
+    for (const matchIndex of matchIndexes) {
+      const from = Math.max(0, matchIndex - context);
+      const to = Math.min(lines.length - 1, matchIndex + context);
+      for (let index = from; index <= to; index += 1) {
+        included.add(index);
+      }
+    }
+
+    return [...included]
+      .toSorted((left, right) => left - right)
+      .map(index => ({
+        kind: matchSet.has(index) ? (`match` as const) : (`context` as const),
+        line: index + 1,
+        path: relativePathPosix,
+        text: previewLine(lines[index] ?? ``),
+      }));
   };
 
   const toGlobRegex = (pattern: string) => {
@@ -192,39 +236,82 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
     return { files, normalized };
   };
 
+  const readSearchableFile = async (relativePathPosix: string): Promise<SearchableFile | undefined> => {
+    const absolute = path.join(projectRoot, relativePathPosix.split(`/`).join(path.sep));
+    const raw = await File.async.bytes(absolute).catch(() => undefined);
+    if (raw === undefined || raw.includes(0) || raw.byteLength > limits.maxFileBytes) {
+      return undefined;
+    }
+
+    return { absolute, relativePathPosix, text: raw.toString(`utf8`) };
+  };
+
   const eachSearchableFile = async ({
     files,
     visit,
   }: {
     files: string[];
-    visit: (args: { absolute: string; relativePathPosix: string; text: string }) => boolean | Promise<boolean>;
+    visit: (args: SearchableFile) => boolean | Promise<boolean>;
   }) => {
     for (const relativePathPosix of files) {
-      const absolute = path.join(projectRoot, relativePathPosix.split(`/`).join(path.sep));
-      const raw = await File.async.bytes(absolute).catch(() => undefined);
-      if (raw === undefined || raw.includes(0) || raw.byteLength > limits.maxFileBytes) {
+      const file = await readSearchableFile(relativePathPosix);
+      if (file === undefined) {
         continue;
       }
-      const shouldStop = await visit({ absolute, relativePathPosix, text: raw.toString(`utf8`) });
+      const shouldStop = await visit(file);
       if (shouldStop) {
         break;
       }
     }
   };
 
+  const eachSearchableFileBatch = async ({
+    files,
+    visit,
+  }: {
+    files: string[];
+    visit: (args: SearchableFile) => boolean | Promise<boolean>;
+  }) => {
+    for (let offset = 0; offset < files.length; offset += limits.grepScanBatchSize) {
+      const batch = files.slice(offset, offset + limits.grepScanBatchSize);
+      const loaded = await Promise.all(batch.map(readSearchableFile));
+      for (const file of loaded) {
+        if (file === undefined) {
+          continue;
+        }
+        const shouldStop = await visit(file);
+        if (shouldStop) {
+          return;
+        }
+      }
+    }
+  };
+
+  const clampHits = (maxHits: number | undefined) =>
+    Math.min(Math.max(Math.trunc(maxHits ?? limits.grepMaxHitsDefault), 1), limits.grepMaxHitsLimit);
+
+  const clampContext = (context: number | undefined) =>
+    Math.min(Math.max(Math.trunc(context ?? 0), 0), limits.grepContextLimit);
+
   const grep = async ({
     caseInsensitive,
+    context,
     glob: globPattern,
     maxHits,
+    outputMode,
     pattern,
   }: {
     caseInsensitive?: boolean;
+    context?: number;
     glob?: string;
     maxHits?: number;
+    outputMode?: GrepOutputMode;
     pattern: string;
   }) => {
-    const maxFiles = Math.min(Math.max(Math.trunc(maxHits ?? limits.grepMaxHitsDefault), 1), limits.grepMaxHitsLimit);
+    const hitLimit = clampHits(maxHits);
+    const contextLines = clampContext(context);
     const searchCaseInsensitive = caseInsensitive === true;
+    const mode = outputMode ?? `content`;
 
     const validPattern = (() => {
       try {
@@ -255,24 +342,67 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
           ? ({ error: `grep_invalid_glob` } as const)
           : ({ error: `grep_list_failed` } as const);
     }
-    const { files } = scopeResult;
-    const matchedFiles = new Set<string>();
 
-    await eachSearchableFile({
+    const files = scopeResult.files.toSorted((left, right) => left.localeCompare(right));
+    const matchedFiles: string[] = [];
+    const counts: { count: number; path: string }[] = [];
+    const lines: GrepMatchLine[] = [];
+    let matchCount = 0;
+    let truncated = false;
+
+    await eachSearchableFileBatch({
       files,
       visit: ({ relativePathPosix, text }) => {
-        const hits = findInText({ caseInsensitive: searchCaseInsensitive, lines: text.split(/\r?\n/u), pattern });
-        if (hits.some(hit => hit.line > 0)) {
-          matchedFiles.add(relativePathPosix);
+        const fileLines = text.split(/\r?\n/u);
+        const matchIndexes = findMatchIndexes({ caseInsensitive: searchCaseInsensitive, lines: fileLines, pattern });
+        if (matchIndexes.length === 0) {
+          return false;
         }
 
-        return matchedFiles.size >= maxFiles;
+        if (mode === `files`) {
+          matchedFiles.push(relativePathPosix);
+          if (matchedFiles.length >= hitLimit) {
+            truncated = files.at(-1) !== relativePathPosix;
+
+            return true;
+          }
+
+          return false;
+        }
+
+        if (mode === `count`) {
+          counts.push({ count: matchIndexes.length, path: relativePathPosix });
+          if (counts.length >= hitLimit) {
+            truncated = files.at(-1) !== relativePathPosix;
+
+            return true;
+          }
+
+          return false;
+        }
+
+        const remaining = hitLimit - matchCount;
+        const takenIndexes = matchIndexes.slice(0, remaining);
+        matchCount += takenIndexes.length;
+        lines.push(
+          ...collectContextLines({
+            context: contextLines,
+            lines: fileLines,
+            matchIndexes: takenIndexes,
+            relativePathPosix,
+          }),
+        );
+        if (matchCount >= hitLimit) {
+          truncated = takenIndexes.length < matchIndexes.length || files.at(-1) !== relativePathPosix;
+
+          return true;
+        }
+
+        return false;
       },
     });
 
-    return {
-      result: { files: [...matchedFiles].toSorted((left, right) => left.localeCompare(right)), scopeGlob },
-    } as const;
+    return { result: { counts, files: matchedFiles, lines, matchCount, outputMode: mode, scopeGlob, truncated } };
   };
 
   const glob = async ({ pattern }: { pattern: string }) => {
@@ -302,7 +432,7 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
         continue;
       }
       for (const entry of entries) {
-        if (!entry.isDirectory()) {
+        if (!entry.isDirectory() || noisyDirectoryNames.has(entry.name)) {
           continue;
         }
         const absolute = path.join(current, entry.name);
@@ -320,9 +450,15 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
       .toSorted((left, right) => left.localeCompare(right))
       .map(value => `dir ${value}`);
 
-    const lines = [...directoryLines, ...fileLines];
+    const allLines = [...directoryLines, ...fileLines];
+    const truncated = allLines.length > limits.globMaxResults;
+    const visible = truncated ? allLines.slice(0, limits.globMaxResults) : allLines;
 
-    return { result: lines.join(`\n`) } as const;
+    const result = truncated
+      ? `${visible.join(`\n`)}\n...[truncated: showing ${String(limits.globMaxResults)} of ${String(allLines.length)} paths]`
+      : visible.join(`\n`);
+
+    return { result } as const;
   };
 
   const listDirectory = async ({ path: relativePath }: { path?: string }) => {
@@ -335,13 +471,32 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
       return { error: `list_failed` } as const;
     }
 
-    const sorted = names.toSorted((left, right) => left.name.localeCompare(right.name));
-    const result = sorted.map(entry => `${entry.isDirectory() ? `dir` : `file`} ${entry.name}`).join(`\n`);
+    const visible = names
+      .filter(entry => !noisyDirectoryNames.has(entry.name))
+      .toSorted((left, right) => left.name.localeCompare(right.name));
+
+    const truncated = visible.length > limits.listMaxEntries;
+    const sliced = truncated ? visible.slice(0, limits.listMaxEntries) : visible;
+    const lines = sliced.map(entry => `${entry.isDirectory() ? `dir` : `file`} ${entry.name}`);
+
+    const result = truncated
+      ? `${lines.join(`\n`)}\n...[truncated: showing ${String(limits.listMaxEntries)} of ${String(visible.length)} entries]`
+      : lines.join(`\n`);
 
     return { result } as const;
   };
 
-  const readFile = async ({ maxChars, path: relativePath }: { maxChars?: number; path: string }) => {
+  const readFile = async ({
+    limit,
+    maxChars,
+    offset,
+    path: relativePath,
+  }: {
+    limit?: number;
+    maxChars?: number;
+    offset?: number;
+    path: string;
+  }) => {
     const absolute = resolveUnderRoot(relativePath);
     if (!_.isString(absolute)) {
       return absolute;
@@ -353,11 +508,36 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
     if (raw.includes(0)) {
       return { error: `read_binary` } as const;
     }
-    const text = raw.toString(`utf8`);
-    const readLimit = Math.min(Math.max(maxChars ?? limits.defaultReadChars, limits.minReadChars), limits.maxReadChars);
-    const result = text.length > readLimit ? `${text.slice(0, readLimit)}\n\n...[truncated]` : text;
 
-    return { result } as const;
+    const text = raw.toString(`utf8`);
+    const fileLines = text.length === 0 ? [] : text.split(/\r?\n/u);
+    const startLine = Math.max(Math.trunc(offset ?? 1), 1);
+    if (fileLines.length === 0) {
+      return { result: `` } as const;
+    }
+    if (startLine > fileLines.length) {
+      return { result: `Offset is past the end of the file (${String(fileLines.length)} lines).` } as const;
+    }
+
+    const lineLimit = Math.min(Math.max(Math.trunc(limit ?? limits.defaultReadLines), 1), limits.maxReadLines);
+    const window = fileLines.slice(startLine - 1, startLine - 1 + lineLimit);
+    const endLine = startLine + window.length - 1;
+    const width = String(endLine).length;
+    const numbered = window.map((lineText, index) => `${String(startLine + index).padStart(width, ` `)}|${lineText}`);
+    const joined = numbered.join(`\n`);
+    const readLimit = Math.min(Math.max(maxChars ?? limits.defaultReadChars, limits.minReadChars), limits.maxReadChars);
+    const nextLine = endLine + 1;
+    const hasMoreLines = nextLine <= fileLines.length;
+    if (joined.length > readLimit) {
+      return {
+        result: `${joined.slice(0, readLimit)}\n\n...[truncated: continue from line ${String(startLine)}]`,
+      } as const;
+    }
+    if (hasMoreLines) {
+      return { result: `${joined}\n\n...[truncated: continue from line ${String(nextLine)}]` } as const;
+    }
+
+    return { result: joined } as const;
   };
 
   const grepReplace = async ({

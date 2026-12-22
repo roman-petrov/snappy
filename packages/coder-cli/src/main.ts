@@ -1,82 +1,35 @@
 #!/usr/bin/env bun
-// cspell:words lancedb
-/* eslint-disable init-declarations */
-/* eslint-disable unicorn/try-complexity */
-/* eslint-disable functional/no-let */
 /* eslint-disable functional/no-try-statements */
 import type { Locale } from "@snappy/intl";
 
 import { Ai, AiModels } from "@snappy/ai";
 import { Coder } from "@snappy/coder";
-import { CoderDb } from "@snappy/coder-db";
 import { CoderStore } from "@snappy/coder-store";
 import { Config } from "@snappy/config";
-import { Console, Directory } from "@snappy/node";
+import { Console } from "@snappy/node";
 import path from "node:path";
 
 import { Ignore } from "./Ignore";
 import { t as makeLocaleT } from "./locales";
 import { ModelPrompt } from "./ModelPrompt";
-import { Progress } from "./Progress";
 import { Repl } from "./Repl";
 import { Theme } from "./Theme";
 
 try {
   const locale: Locale = `ru`;
   const projectRoot = process.cwd();
-  const dbDir = path.join(projectRoot, `.snappy/coder/lancedb`);
-
-  await Directory.async.ensure(dbDir);
-
   const projectRootResolved = path.resolve(projectRoot);
-  const dbDirResolved = path.resolve(dbDir);
   const aiTunnelKey = Config.aiTunnelKey();
   const t = makeLocaleT(locale);
   const ai = Ai({ aiTunnelKey });
-  const { chat, embedder } = await ModelPrompt.prompt({ ai, models: AiModels.items, t });
-  const db = await CoderDb({ dbDir: dbDirResolved, embedder, ignore: Ignore, projectRoot: projectRootResolved });
+  const chat = await ModelPrompt.prompt({ ai, models: AiModels.items, t });
   const store = CoderStore({ ignore: Ignore, projectRoot: projectRootResolved });
-  const tools = { ...db.tools, ...store.tools };
+  const { tools } = store;
 
   const coder = (props: Omit<Parameters<typeof Coder>[0], `locale` | `tools`>) =>
     Coder({ ...props, locale, tools: () => tools });
-  Console.logLine(
-    `${Theme.indexStart(t(`startup.indexingStart`))} ${Theme.dim(t(`startup.indexingStatus`))} ${Theme.dim(`(${embedder.name})`)}…`,
-  );
-  let lastIndexedPath: string | undefined;
-  const indexStartedAt = performance.now();
-  try {
-    const { filesSkipped } = await db.sync({
-      onProgress: progress => {
-        if (progress.kind === `file`) {
-          lastIndexedPath = progress.path;
-          Progress.writeIndexerProgressLine(progress);
-        } else {
-          const indexDurationMs = Math.max(0, Math.round(performance.now() - indexStartedAt));
-          Progress.finishIndexerProgressLine(
-            `${Theme.indexReady(t(`startup.ready`))} · ${String(progress.filesIndexed)} ${t(`startup.updated`)} · ${String(progress.filesSkippedUnchanged)} ${t(`startup.unchanged`)} · ${String(progress.chunkCount)} chunks · ${String(indexDurationMs)}ms`,
-          );
-        }
-      },
-    });
-    if (filesSkipped.length > 0) {
-      Console.errorLine(Theme.error(t(`startup.skippedFilesError`, { count: String(filesSkipped.length) })));
-      Console.errorLine(filesSkipped.map(filePath => Theme.error(filePath)).join(`\n`));
-      db.close();
-      process.exit(1);
-    }
-  } catch (error) {
-    Progress.finishIndexerProgressLine(
-      `${Theme.warning(t(`startup.indexingFailed`))} ${Theme.dim(`— ${t(`startup.continueWithoutFreshIndex`)}`)}`,
-    );
-    if (lastIndexedPath !== undefined) {
-      Console.errorLine(Theme.error(`${t(`startup.indexingFile`)}: ${lastIndexedPath}`));
-    }
-    Console.errorLine(Theme.error(error instanceof Error ? error.message : String(error)));
-  }
 
   await Repl.run({ chatModel: chat, coder, projectRoot: projectRootResolved, t });
-  db.close();
   process.exit(0);
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);

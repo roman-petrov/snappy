@@ -1,16 +1,15 @@
 import type { AiHttpConfig } from "./AiHttp";
-import type { AiChatModel, AiEmbedderModel, AiImageModel, AiSpeechModel } from "./core-model";
+import type { AiChatModel, AiImageModel, AiSpeechModel } from "./core-model";
 import type { AiModelEntry } from "./core-model/Entry";
 
 import { AiModels } from "./AiModel";
 import { AiTunnel } from "./AiTunnel";
-import { AiModelChatCatalog, AiModelEmbedderCatalog, AiModelImageCatalog, AiModelSpeechCatalog } from "./models";
+import { AiModelChatCatalog, AiModelImageCatalog, AiModelSpeechCatalog } from "./models";
 
 export type AiConnectionOptions = AiKeyPart | AiUrlPart;
 
 export type AiDefaults = {
   chat: AiChatModel;
-  embedder: AiEmbedderModel;
   image: AiImageModel;
   speech: AiSpeechModel;
   vision: AiChatModel;
@@ -40,7 +39,6 @@ export const Ai = (options: AiOptions) => {
 
   const defaults: AiDefaults = {
     chat: fallback.chat.of(http),
-    embedder: fallback.embedder.of(http),
     image: fallback.image.of(http),
     speech: fallback.speechRecognition.of(http),
     vision: fallback.vision.of(http),
@@ -50,7 +48,6 @@ export const Ai = (options: AiOptions) => {
   return {
     chat: bind<AiChatModel>(AiModelChatCatalog, fallback.chat, http),
     defaults,
-    embedder: bind<AiEmbedderModel>(AiModelEmbedderCatalog, fallback.embedder, http),
     image: bind<AiImageModel>(AiModelImageCatalog, fallback.image, http),
     speech: bind<AiSpeechModel>(AiModelSpeechCatalog, fallback.speechRecognition, http),
     vision: bind<AiChatModel>(AiModelChatCatalog, fallback.vision, http),
