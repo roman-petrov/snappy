@@ -1,18 +1,20 @@
 // cspell:disable
-export * from "./AiModelFlux2Klein4b";
+export * from "./AiModelFlux3Image";
 
-export * from "./AiModelFlux2Max";
+export * from "./AiModelFlux3ImageKlein";
 
-export * from "./AiModelFlux2Pro";
-
-export * from "./AiModelGemini3ProImage";
+export * from "./AiModelFlux31Image";
 
 export * from "./AiModelGemini31FlashImage";
 
 export * from "./AiModelGemini31FlashLiteImage";
 
-export * from "./AiModelGptImage1Mini";
+export * from "./AiModelGeminiNanoBanana3";
 
-export * from "./AiModelGptImage2";
+export * from "./AiModelGptImage26Flare";
 
-export * from "./AiModelSeedream45";
+export * from "./AiModelGptImage26Sunburst";
+
+export * from "./AiModelSeedream50Flash";
+
+export * from "./AiModelSeedream55";

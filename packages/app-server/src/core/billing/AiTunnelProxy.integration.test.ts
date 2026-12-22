@@ -38,7 +38,7 @@ const chatPath = `/api/ai-tunnel/v1/chat/completions`;
 const editsPath = `/api/ai-tunnel/v1/images/edits`;
 const imagesPath = `/api/ai-tunnel/v1/images/generations`;
 const jsonContentType = MimeType.json;
-const model = `gpt-image-1-mini`;
+const model = `gpt-image-2.6-flare`;
 const tunnelKey = `test-ai-tunnel-key`;
 const upstreamError = { status: `upstreamError` };
 

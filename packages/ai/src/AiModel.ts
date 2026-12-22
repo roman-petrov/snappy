@@ -1,9 +1,9 @@
 import {
   AiModelChatCatalog,
-  AiModelDeepseekV4Flash,
-  AiModelGemini35Flash,
+  AiModelDeepseekV41Flash1214,
+  AiModelGeminiHelium,
   AiModelGpt4oMiniTranscribe,
-  AiModelGptImage1Mini,
+  AiModelGptImage26Flare,
   AiModelImageCatalog,
   AiModelSpeechCatalog,
 } from "./models";
@@ -13,11 +13,11 @@ const items = [...AiModelChatCatalog, ...AiModelImageCatalog, ...AiModelSpeechCa
 );
 
 const fallback = {
-  chat: AiModelDeepseekV4Flash,
-  image: AiModelGptImage1Mini,
+  chat: AiModelDeepseekV41Flash1214,
+  image: AiModelGptImage26Flare,
   speechRecognition: AiModelGpt4oMiniTranscribe,
-  vision: AiModelGemini35Flash,
-  webSearch: AiModelGemini35Flash,
+  vision: AiModelGeminiHelium,
+  webSearch: AiModelGeminiHelium,
 } as const;
 
 export const AiModels = { fallback, items };
