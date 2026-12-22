@@ -1,13 +1,9 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import type { ComponentType, ReactNode, Ref } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 export type CodePiece = { closed: boolean; html: string; lang: string | undefined; source: string; type: `code` };
 
-export type CodeViewProps = {
-  onTailHtml?: (html: string) => void;
-  piece: CodePiece;
-  tailHostRef?: Ref<HTMLDivElement | null>;
-};
+export type CodeViewProps = { onBusyChange?: (busy: boolean) => void; piece: CodePiece };
 
 export type HtmlPiece = { html: string; type: `html` };
 

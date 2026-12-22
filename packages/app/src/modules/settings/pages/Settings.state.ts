@@ -18,18 +18,6 @@ export const useSettingsState = () => {
   const llmSpeechEnd = settings?.llmSpeechRecognitionModel;
   const llmVisionEnd = settings?.llmVisionModel;
   const llmWebSearchEnd = settings?.llmWebSearchModel;
-  const typeWriterSpeed = settings?.typeWriterSpeed;
 
-  return {
-    aiTunnelDirect,
-    email,
-    llmChatEnd,
-    llmImageEnd,
-    llmSpeechEnd,
-    llmVisionEnd,
-    llmWebSearchEnd,
-    locale,
-    theme,
-    typeWriterSpeed,
-  };
+  return { aiTunnelDirect, email, llmChatEnd, llmImageEnd, llmSpeechEnd, llmVisionEnd, llmWebSearchEnd, locale, theme };
 };

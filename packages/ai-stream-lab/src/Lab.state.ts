@@ -8,20 +8,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type FixtureId, FixtureIds, Fixtures, FixtureShapes } from "./Fixtures";
 import { LabPlan } from "./LabPlan";
 import { type Preset, type PresetId, PresetIds, Presets, SuitePresets } from "./Presets";
-import { Probe, type StreamLabReport, type StreamLabRun, type StreamLabSpeed, StreamLabSpeeds } from "./Probe";
+import { Probe, type StreamLabReport, type StreamLabRun } from "./Probe";
 import { type ProfileId, ProfileIds, Profiles } from "./Profiles";
 import { Stream } from "./Stream";
 
-type LabConfig = { fixture: FixtureId; profile: ProfileId; speed: StreamLabSpeed; theme: AiStreamTheme };
+type LabConfig = { fixture: FixtureId; profile: ProfileId; theme: AiStreamTheme };
 
 type LabStatus = `done` | `error` | `idle` | `running`;
 
-const defaultConfig = {
-  fixture: `showcase`,
-  profile: `token`,
-  speed: `medium`,
-  theme: `chat`,
-} as const satisfies LabConfig;
+const defaultConfig = { fixture: `showcase`, profile: `token`, theme: `chat` } as const satisfies LabConfig;
 
 const isOneOf =
   <Id extends string>(ids: readonly Id[]) =>
@@ -30,20 +25,17 @@ const isOneOf =
 
 const isFixture = isOneOf(FixtureIds);
 const isProfile = isOneOf(ProfileIds);
-const isSpeed = isOneOf(StreamLabSpeeds);
 const isTheme = isOneOf(AiStreamThemes);
 const isPreset = isOneOf(PresetIds);
 
 const parseConfig = (
   fixture: string | undefined,
   profile: string | undefined,
-  speed: string | undefined,
   theme: string | undefined,
   fallback: LabConfig,
 ): LabConfig => ({
   fixture: isFixture(fixture) ? fixture : fallback.fixture,
   profile: isProfile(profile) ? profile : fallback.profile,
-  speed: isSpeed(speed) ? speed : fallback.speed,
   theme: isTheme(theme) ? theme : fallback.theme,
 });
 
@@ -71,7 +63,6 @@ const configFromAnswers = (
     config: parseConfig(
       answerString(answers, `fixture`),
       answerString(answers, `profile`),
-      answerString(answers, `speed`),
       answerString(answers, `theme`),
       fallback,
     ),
@@ -131,7 +122,6 @@ export const useLabState = () => {
       fixture: config.fixture,
       preset: preset ?? `custom`,
       profile: config.profile,
-      speed: config.speed,
       theme: config.theme,
     };
 
@@ -348,8 +338,7 @@ export const useLabState = () => {
   const running = status === `running`;
   const statusText = statusLine(status, report);
   const statusOk = reportOk === undefined ? undefined : reportOk ? `true` : `false`;
-  const { speed, theme } = config;
-  const typeWriterSpeed = speed === `stream` ? undefined : speed;
+  const { theme } = config;
 
   return {
     complete,
@@ -367,6 +356,5 @@ export const useLabState = () => {
     stream,
     submit,
     theme,
-    typeWriterSpeed,
   };
 };

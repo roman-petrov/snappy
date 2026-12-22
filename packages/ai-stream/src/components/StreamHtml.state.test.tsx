@@ -6,47 +6,40 @@ import { describe, expect, it } from "vitest";
 import { StreamHtml } from "./StreamHtml";
 
 describe(`StreamHtml`, () => {
-  it(`preserves an existing pre when leaving the typewriter host`, () => {
+  it(`applies static html`, () => {
+    const { container } = render(<StreamHtml html="<pre><code>static</code></pre>" />);
+
+    expect(container.querySelector(`pre`)?.textContent).toBe(`static`);
+  });
+
+  it(`updates html in place when it changes`, () => {
     const Harness = () => {
-      const [tail, setTail] = useState(true);
+      const [html, setHtml] = useState(`<p>first</p>`);
 
       return (
         <>
-          <StreamHtml
-            html="<pre><code>seeded</code></pre>"
-            tailHostRef={
-              tail
-                ? (host: HTMLDivElement | null) => {
-                    if (host?.querySelector(`pre`) === null) {
-                      host.innerHTML = `<pre><code>typed</code></pre>`;
-                    }
-                  }
-                : undefined
-            }
-          />
-          <button onClick={() => setTail(false)} type="button">
-            leave
+          <StreamHtml html={html} />
+          <button
+            onClick={() => {
+              setHtml(`<p>second</p>`);
+            }}
+            type="button"
+          >
+            update
           </button>
         </>
       );
     };
 
     const { container, getByRole } = render(<Harness />);
-    const host = container.querySelector(`div`);
 
-    expect(host?.querySelector(`pre`)?.textContent).toBe(`typed`);
+    expect(container.querySelector(`p`)?.textContent).toBe(`first`);
 
     act(() => {
-      getByRole(`button`, { name: `leave` }).click();
+      getByRole(`button`, { name: `update` }).click();
     });
 
-    expect(host?.querySelector(`pre`)?.textContent).toBe(`typed`);
-  });
-
-  it(`applies static html when there was no typewriter content`, () => {
-    const { container } = render(<StreamHtml html="<pre><code>static</code></pre>" />);
-
-    expect(container.querySelector(`pre`)?.textContent).toBe(`static`);
+    expect(container.querySelector(`p`)?.textContent).toBe(`second`);
   });
 
   it(`upgrades plain marked code html to shiki`, () => {

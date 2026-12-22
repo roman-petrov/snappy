@@ -187,7 +187,6 @@ export const en = {
     systemGroup: `System`,
     theme: { dark: `Dark`, light: `Light`, system: `System`, title: `Theme` },
     title: `Settings`,
-    typeWriterSpeed: { fast: `Fast`, medium: `Medium`, slow: `Slow`, stream: `Stream`, title: `Typewriter speed` },
   },
   snappy: {
     composer: { placeholder: `What do you need?`, send: `Send` },

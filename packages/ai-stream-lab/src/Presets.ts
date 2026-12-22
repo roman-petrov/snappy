@@ -1,10 +1,9 @@
 import type { AiStreamTheme } from "@snappy/ai-stream";
 
 import type { FixtureId } from "./Fixtures";
-import type { StreamLabSpeed } from "./Probe";
 import type { ProfileId } from "./Profiles";
 
-export type Preset = { fixture: FixtureId; profile: ProfileId; speed: StreamLabSpeed; theme: AiStreamTheme };
+export type Preset = { fixture: FixtureId; profile: ProfileId; theme: AiStreamTheme };
 
 export type PresetId =
   `all` | `flicker-code` | `flicker-emphasis` | `flicker-list` | `flicker-table` | `modes` | `perf` | `table-hang`;
@@ -21,13 +20,13 @@ export const PresetIds = [
 ] as const;
 
 export const Presets = {
-  "flicker-code": { fixture: `code`, profile: `cut-code`, speed: `fast`, theme: `chat` },
-  "flicker-emphasis": { fixture: `emphasis`, profile: `cut-emphasis`, speed: `fast`, theme: `chat` },
-  "flicker-list": { fixture: `lists`, profile: `cut-list`, speed: `fast`, theme: `chat` },
-  "flicker-table": { fixture: `table`, profile: `cut-table`, speed: `fast`, theme: `chat` },
-  "modes": { fixture: `showcase`, profile: `token`, speed: `stream`, theme: `chat` },
-  "perf": { fixture: `lists`, profile: `burst`, speed: `stream`, theme: `chat` },
-  "table-hang": { fixture: `table`, profile: `hang-mid`, speed: `slow`, theme: `chat` },
+  "flicker-code": { fixture: `code`, profile: `cut-code`, theme: `chat` },
+  "flicker-emphasis": { fixture: `emphasis`, profile: `cut-emphasis`, theme: `chat` },
+  "flicker-list": { fixture: `lists`, profile: `cut-list`, theme: `chat` },
+  "flicker-table": { fixture: `table`, profile: `cut-table`, theme: `chat` },
+  "modes": { fixture: `showcase`, profile: `token`, theme: `chat` },
+  "perf": { fixture: `lists`, profile: `burst`, theme: `chat` },
+  "table-hang": { fixture: `table`, profile: `hang-mid`, theme: `chat` },
 } as const satisfies Record<Exclude<PresetId, `all`>, Preset>;
 
 export const SuitePresets = [
@@ -38,6 +37,5 @@ export const SuitePresets = [
   Presets[`table-hang`],
   Presets.perf,
   Presets.modes,
-  { ...Presets.modes, speed: `fast` as const },
   { ...Presets.modes, theme: `reasoning` as const },
 ] as const;

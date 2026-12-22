@@ -4,8 +4,6 @@
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-let */
 /* eslint-disable functional/no-expression-statements */
-import type { TypeWriterSpeed } from "@snappy/domain";
-
 import { _ } from "@snappy/core";
 import {
   type AgentFeedArtifactResult,
@@ -22,12 +20,9 @@ import type { AgentFeedArtifactEntry, AgentFeedBadgeLabel, AgentFeedEntry, Agent
 
 import { AgentFeedRow } from "./AgentFeedRow";
 
-export type AgentFeedHandleConfig = {
-  commit: (recipe: (previous: AgentFeedItem[]) => AgentFeedItem[]) => void;
-  typeWriterSpeed?: TypeWriterSpeed;
-};
+export type AgentFeedHandleConfig = { commit: (recipe: (previous: AgentFeedItem[]) => AgentFeedItem[]) => void };
 
-export const AgentFeedHandle = ({ commit, typeWriterSpeed }: AgentFeedHandleConfig) => {
+export const AgentFeedHandle = ({ commit }: AgentFeedHandleConfig) => {
   let keySeq = 0;
 
   const addEntry = (entry: AgentFeedEntry) => {
@@ -146,7 +141,7 @@ export const AgentFeedHandle = ({ commit, typeWriterSpeed }: AgentFeedHandleConf
       });
     }
 
-    return createElement(AgentFeedRow.text, { ...shared, content: artifact.text, model, typeWriterSpeed });
+    return createElement(AgentFeedRow.text, { ...shared, content: artifact.text, model });
   };
 
   const row = ({ entry, key }: AgentFeedItem) => {
@@ -182,7 +177,6 @@ export const AgentFeedHandle = ({ commit, typeWriterSpeed }: AgentFeedHandleConf
           key,
           onComplete: () => entry.done.resolve(),
           stream: entry.stream,
-          typeWriterSpeed,
         });
       }
       case `tool-badge`: {

@@ -24,7 +24,6 @@ export const LabView = ({
   stream,
   submit,
   theme,
-  typeWriterSpeed,
 }: LabViewProps) => (
   <Page fill title="AiStream Lab">
     <div className={styles.root}>
@@ -56,7 +55,6 @@ export const LabView = ({
               onComplete={complete}
               stream={stream}
               theme={theme}
-              typeWriterSpeed={typeWriterSpeed}
             />
           </div>
         </Card>

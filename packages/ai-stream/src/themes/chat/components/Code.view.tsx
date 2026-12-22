@@ -9,11 +9,11 @@ import styles from "./Code.module.scss";
 
 export type CodeViewState = ReturnType<typeof useCodeState>;
 
-export const CodeView = ({ copy, copyable, html, tailHostRef }: CodeViewState) => (
+export const CodeView = ({ copy, copyable, html }: CodeViewState) => (
   <Block>
     <div className={styles.root}>
       <div className={styles.scroll}>
-        <StreamHtml html={html} tailHostRef={tailHostRef} />
+        <StreamHtml html={html} />
       </div>
       {copyable ? (
         <div className={styles.copy}>

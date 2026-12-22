@@ -1,184 +1,85 @@
-import { Html } from "@snappy/browser";
-import { TypeWriter } from "@snappy/type-writer";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import type { AiStreamerProps } from "./AiStreamer";
 
 import { type AnnotatedDocument, Markdown, Stream } from "../core";
 import { AiStreamTheme } from "../themes";
 
-const emptyCodeHtml = new Map<number, string>();
+type DocCache = { doc: AnnotatedDocument; text: string };
 
-export const useAiStreamerState = ({
-  onTailBusyChange,
-  streaming,
-  text,
-  theme: themeKey,
-  typeWriterSpeed,
-}: AiStreamerProps) => {
+export const useAiStreamerState = ({ onTailBusyChange, streaming, text, theme: themeKey }: AiStreamerProps) => {
   const theme = AiStreamTheme[themeKey];
-  const animated = typeWriterSpeed !== undefined;
-  const [playStep, setPlayStep] = useState(0);
-  const [codeHtml, setCodeHtml] = useState(``);
-  const [playedHtml, setPlayedHtml] = useState(``);
-  const [sealedDoc, setSealedDoc] = useState<AnnotatedDocument>([]);
-  const [codeHtmlByIndex, setCodeHtmlByIndex] = useState(emptyCodeHtml);
-  const previousTextRef = useRef(text);
-  const twRef = useRef<TypeWriter | undefined>(undefined);
-  const playIndexRef = useRef(0);
-  const segmentsRef = useRef<ReturnType<typeof Stream.annotate>[`segments`]>([]);
-  const resetPlayback = streaming && !text.startsWith(previousTextRef.current);
+  const cacheRef = useRef<DocCache | undefined>(undefined);
 
-  useLayoutEffect(() => {
-    if (resetPlayback) {
-      setSealedDoc([]);
-      setPlayStep(0);
-      setPlayedHtml(``);
-      setCodeHtml(``);
-      setCodeHtmlByIndex(emptyCodeHtml);
+  const doc = useMemo(() => {
+    const parsed = Markdown.pieces(text);
+    const pieces = streaming ? Stream.apply(parsed, Stream.fenceOpen(text)) : parsed;
+    const next = Stream.doc(pieces);
+    const previous = cacheRef.current;
+
+    if (!streaming || previous === undefined || !text.startsWith(previous.text)) {
+      cacheRef.current = { doc: next, text };
+
+      return next;
     }
 
-    previousTextRef.current = text;
-  }, [resetPlayback, text]);
+    const reusable = Math.min(previous.doc.length, next.length) - 1;
 
-  const pieces = useMemo(() => {
-    const parsed = Markdown.pieces(text);
+    if (reusable <= 0) {
+      cacheRef.current = { doc: next, text };
 
-    return streaming ? Stream.apply(parsed, Stream.fenceOpen(text)) : parsed;
+      return next;
+    }
+
+    const merged = next.map((piece, index) => (index < reusable ? (previous.doc[index] ?? piece) : piece));
+    cacheRef.current = { doc: merged, text };
+
+    return merged;
   }, [streaming, text]);
 
-  const { doc: annotated, segments } = useMemo(() => Stream.annotate(pieces), [pieces]);
-  const end = Math.max(0, segments.length - 1);
-  const playIndex = animated ? Math.min(resetPlayback ? 0 : playStep, end) : end;
-  const waitingHost = streaming && segments.length === 0;
-  const tail = segments[playIndex];
-  const sealAt = streaming ? Stream.sealCount(annotated, playIndex) : annotated.length;
-  const sealed = resetPlayback ? [] : sealedDoc;
-  playIndexRef.current = playIndex;
-  segmentsRef.current = segments;
+  const busyKeysRef = useRef(new Set<string>());
+  const busyRef = useRef(false);
+  const onTailBusyChangeRef = useRef(onTailBusyChange);
+  onTailBusyChangeRef.current = onTailBusyChange;
 
-  useEffect(() => {
-    if (resetPlayback) {
+  const onCodeBusyChange = useCallback((key: string, active: boolean) => {
+    const keys = busyKeysRef.current;
+    const previous = keys.has(key);
+
+    if (previous === active) {
       return;
     }
 
-    setSealedDoc(previous => {
-      const at = Math.max(previous.length, sealAt);
-      const next = annotated.slice(0, at);
-
-      return previous.length === next.length && previous.every((piece, index) => piece === next[index])
-        ? previous
-        : next;
-    });
-  }, [annotated, resetPlayback, sealAt]);
-
-  const doc = [...sealed, ...annotated.slice(sealed.length)];
-
-  const tailHtml = useMemo(() => {
-    const html = Stream.tailHtml(tail, codeHtml);
-
-    return html === `` ? `` : Html.sanitize(html);
-  }, [codeHtml, tail]);
-
-  const tailPending = tail !== undefined && (tailHtml === `` || tailHtml !== playedHtml);
-  const tailPlaying = streaming && (tailPending || (animated && playStep < end));
-
-  if (streaming && twRef.current === undefined) {
-    twRef.current = TypeWriter();
-  }
-
-  useEffect(() => {
-    onTailBusyChange?.(tailPlaying);
-  }, [onTailBusyChange, tailPlaying]);
-
-  useEffect(() => {
-    twRef.current?.setWaiting(streaming);
-  }, [streaming]);
-
-  useEffect(() => {
-    const tw = twRef.current;
-    if (!streaming || tw === undefined) {
-      return undefined;
-    }
-    tw.setSpeed(typeWriterSpeed ?? `instant`);
-
-    return undefined;
-  }, [streaming, typeWriterSpeed]);
-
-  useEffect(
-    () => () => {
-      twRef.current?.destroy();
-      twRef.current = undefined;
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (tail?.kind === `code`) {
-      setCodeHtml(codeHtmlByIndex.get(playIndex) ?? ``);
-
-      return;
+    if (active) {
+      keys.add(key);
+    } else {
+      keys.delete(key);
     }
 
-    setCodeHtml(``);
-  }, [codeHtmlByIndex, playIndex, tail?.kind]);
+    const next = keys.size > 0;
+
+    if (next !== busyRef.current) {
+      busyRef.current = next;
+      onTailBusyChangeRef.current?.(next);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!streaming) {
-      return undefined;
+    const keys = busyKeysRef.current;
+
+    if (!busyRef.current) {
+      onTailBusyChangeRef.current?.(false);
     }
-
-    const tw = twRef.current;
-    if (tw === undefined || tailHtml === ``) {
-      return undefined;
-    }
-
-    let dead = false;
-
-    void tw.push(tailHtml).then(finished => {
-      if (dead || !finished) {
-        return finished;
-      }
-
-      setPlayedHtml(tailHtml);
-
-      if (animated && playStep < end) {
-        setPlayStep(step => step + 1);
-      }
-
-      return finished;
-    });
 
     return () => {
-      dead = true;
+      keys.clear();
+
+      if (busyRef.current) {
+        busyRef.current = false;
+        onTailBusyChangeRef.current?.(false);
+      }
     };
-  }, [animated, codeHtml, end, playStep, segments, streaming, tailHtml]);
-
-  const pushTailHtml = useCallback((html: string) => {
-    const index = playIndexRef.current;
-    if (segmentsRef.current[index]?.kind === `code` && html !== ``) {
-      setCodeHtmlByIndex(previous => {
-        if (previous.get(index) === html) {
-          return previous;
-        }
-
-        const next = new Map(previous);
-        next.set(index, html);
-
-        return next;
-      });
-    }
-
-    setCodeHtml(html);
   }, []);
 
-  const attach = useCallback((host: HTMLDivElement | null) => {
-    if (host !== null) {
-      twRef.current?.attach(host);
-    }
-  }, []);
-
-  const tailHost = streaming ? attach : undefined;
-
-  return { codeHtmlByIndex, doc, playIndex, pushTailHtml, streaming, tailHost, theme, waitingHost };
+  return { doc, onCodeBusyChange, theme };
 };

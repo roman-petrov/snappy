@@ -183,8 +183,7 @@ export const UserSettingsScalarFieldEnum = {
   llmWebSearchModel: 'llmWebSearchModel',
   llmSpeechRecognitionModel: 'llmSpeechRecognitionModel',
   aiTunnelKey: 'aiTunnelKey',
-  aiTunnelDirect: 'aiTunnelDirect',
-  typeWriterSpeed: 'typeWriterSpeed'
+  aiTunnelDirect: 'aiTunnelDirect'
 } as const
 
 export type UserSettingsScalarFieldEnum = (typeof UserSettingsScalarFieldEnum)[keyof typeof UserSettingsScalarFieldEnum]

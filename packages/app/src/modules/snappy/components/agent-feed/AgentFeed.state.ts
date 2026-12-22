@@ -5,9 +5,9 @@ import type { AgentFeedItem } from "./Types";
 
 import { AgentFeedHandle } from "./AgentFeedHandle";
 
-export const useAgentFeedState = ({ ref, typeWriterSpeed }: AgentFeedProps) => {
+export const useAgentFeedState = ({ ref }: AgentFeedProps) => {
   const [entries, setEntries] = useState<AgentFeedItem[]>([]);
-  const handle = useMemo(() => AgentFeedHandle({ commit: setEntries, typeWriterSpeed }), [typeWriterSpeed]);
+  const handle = useMemo(() => AgentFeedHandle({ commit: setEntries }), []);
 
   useImperativeHandle(ref, () => handle, [handle]);
 

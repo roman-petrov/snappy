@@ -88,12 +88,10 @@
         "@snappy/ai": "workspace:*",
         "@snappy/browser": "workspace:*",
         "@snappy/core": "workspace:*",
-        "@snappy/domain": "workspace:*",
         "@snappy/platform": "workspace:*",
         "@snappy/remend": "workspace:*",
         "@snappy/store": "workspace:*",
         "@snappy/theme": "workspace:*",
-        "@snappy/type-writer": "workspace:*",
         "@snappy/ui": "workspace:*",
         "lucide-react": "^1.93.0",
         "marked": "^18.4.2",
@@ -110,7 +108,6 @@
       "dependencies": {
         "@snappy/ai-stream": "workspace:*",
         "@snappy/core": "workspace:*",
-        "@snappy/domain": "workspace:*",
         "@snappy/platform": "workspace:*",
         "@snappy/router": "workspace:*",
         "@snappy/snappy": "workspace:*",
@@ -136,7 +133,6 @@
         "@snappy/app-server-api": "workspace:*",
         "@snappy/browser": "workspace:*",
         "@snappy/core": "workspace:*",
-        "@snappy/domain": "workspace:*",
         "@snappy/intl": "workspace:*",
         "@snappy/platform": "workspace:*",
         "@snappy/router": "workspace:*",
@@ -189,7 +185,6 @@
         "@snappy/config": "workspace:*",
         "@snappy/core": "workspace:*",
         "@snappy/db": "workspace:*",
-        "@snappy/domain": "workspace:*",
         "@snappy/email": "workspace:*",
         "@snappy/intl": "workspace:*",
         "@snappy/log": "workspace:*",
@@ -290,7 +285,6 @@
         "@prisma/client": "^7.10.1",
         "@snappy/ai": "workspace:*",
         "@snappy/core": "workspace:*",
-        "@snappy/domain": "workspace:*",
         "@snappy/s3-core": "workspace:*",
         "better-auth": "^1.7.30",
       },
@@ -383,10 +377,6 @@
       "devDependencies": {
         "@types/express": "^5.0.6",
       },
-    },
-    "packages/domain": {
-      "name": "@snappy/domain",
-      "version": "0.0.0",
     },
     "packages/email": {
       "name": "@snappy/email",
@@ -633,14 +623,6 @@
         "@snappy/node": "workspace:*",
         "@types/ws": "^8.18.2",
         "ws": "^8.23.3",
-      },
-    },
-    "packages/type-writer": {
-      "name": "@snappy/type-writer",
-      "version": "0.0.0",
-      "dependencies": {
-        "@snappy/core": "workspace:*",
-        "@snappy/domain": "workspace:*",
       },
     },
     "packages/ui": {
@@ -1478,8 +1460,6 @@
 
     "@snappy/do-dev": ["@snappy/do-dev@workspace:packages/do-dev"],
 
-    "@snappy/domain": ["@snappy/domain@workspace:packages/domain"],
-
     "@snappy/email": ["@snappy/email@workspace:packages/email"],
 
     "@snappy/hooks": ["@snappy/hooks@workspace:packages/hooks"],
@@ -1527,8 +1507,6 @@
     "@snappy/theme": ["@snappy/theme@workspace:packages/theme"],
 
     "@snappy/tunnel": ["@snappy/tunnel@workspace:packages/tunnel"],
-
-    "@snappy/type-writer": ["@snappy/type-writer@workspace:packages/type-writer"],
 
     "@snappy/ui": ["@snappy/ui@workspace:packages/ui"],
 

@@ -202,7 +202,6 @@ export const ru = {
     systemGroup: `Система`,
     theme: { dark: `Тёмная`, light: `Светлая`, system: `Системная`, title: `Тема` },
     title: `Настройки`,
-    typeWriterSpeed: { fast: `Быстро`, medium: `Средне`, slow: `Медленно`, stream: `Поток`, title: `Скорость печати` },
   },
   snappy: {
     composer: { placeholder: `Что нужно?`, send: `Отправить` },

@@ -10,7 +10,6 @@ import {
   SettingsProfile,
   SettingsProfilePassword,
   SettingsTheme,
-  SettingsTypeWriterSpeed,
 } from "./pages";
 
 export const SettingsRoutes = {
@@ -29,5 +28,4 @@ export const SettingsRoutes = {
   },
   root: { page: Settings, path: `settings` },
   theme: { page: SettingsTheme, path: `settings/theme` },
-  typeWriterSpeed: { page: SettingsTypeWriterSpeed, path: `settings/type-writer-speed` },
 } as const;

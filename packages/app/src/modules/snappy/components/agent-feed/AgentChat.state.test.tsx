@@ -20,7 +20,6 @@ const { dataState } = vi.hoisted(
       llmSpeechRecognitionModel: ``,
       llmVisionModel: ``,
       llmWebSearchModel: ``,
-      typeWriterSpeed: undefined,
     } satisfies UserSettings;
 
     return { dataState: { balance: { balance: 10, id: `u` }, settings } };

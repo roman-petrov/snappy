@@ -7,7 +7,6 @@
   "dependencies": {
     "@snappy/ai-stream": "workspace:*",
     "@snappy/core": "workspace:*",
-    "@snappy/domain": "workspace:*",
     "@snappy/platform": "workspace:*",
     "@snappy/router": "workspace:*",
     "@snappy/snappy": "workspace:*",

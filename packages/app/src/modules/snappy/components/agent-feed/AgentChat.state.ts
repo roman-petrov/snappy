@@ -20,7 +20,6 @@ export const useAgentChatState = ({ runtime, session = [], showFeed = true }: Ag
   const balance = r.balance();
   const [settings] = r.settings();
   const aiConfig = settings === undefined ? undefined : AgentAiFromSettings(settings);
-  const typeWriterSpeed = settings?.typeWriterSpeed;
   const sessionKey = session.map(token => token ?? ``).join(Unicode.null);
 
   const aiConfigLazy = useRef({
@@ -78,7 +77,7 @@ export const useAgentChatState = ({ runtime, session = [], showFeed = true }: Ag
     };
   }, [aiConfigLazy, gated, phase, ready, sessionKey, settings]);
 
-  const feed = (gated ? ready : showFeed) ? createElement(AgentFeed, { ref: feedRef, typeWriterSpeed }) : undefined;
+  const feed = (gated ? ready : showFeed) ? createElement(AgentFeed, { ref: feedRef }) : undefined;
 
   return { balanceLow, feed, showFeed };
 };

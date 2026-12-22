@@ -1,5 +1,3 @@
-import type { TypeWriterSpeed } from "@snappy/domain";
-
 import type { AiStreamTheme } from "../themes";
 
 import { useAiStreamerState } from "./AiStreamer.state";
@@ -10,7 +8,6 @@ export type AiStreamerProps = {
   streaming: boolean;
   text: string;
   theme: AiStreamTheme;
-  typeWriterSpeed?: TypeWriterSpeed;
 };
 
 export const AiStreamer = (props: AiStreamerProps) => <AiStreamerView {...useAiStreamerState(props)} />;

@@ -9,7 +9,6 @@
     "@prisma/client": "^7.10.1",
     "@snappy/ai": "workspace:*",
     "@snappy/core": "workspace:*",
-    "@snappy/domain": "workspace:*",
     "@snappy/s3-core": "workspace:*",
     "better-auth": "^1.7.30"
   },

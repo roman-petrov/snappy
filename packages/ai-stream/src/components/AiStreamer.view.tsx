@@ -7,26 +7,8 @@ import { StreamDoc } from "./StreamDoc";
 
 export type AiStreamerViewProps = ReturnType<typeof useAiStreamerState>;
 
-export const AiStreamerView = ({
-  codeHtmlByIndex,
-  doc,
-  playIndex,
-  pushTailHtml,
-  streaming,
-  tailHost,
-  theme,
-  waitingHost,
-}: AiStreamerViewProps) => (
+export const AiStreamerView = ({ doc, onCodeBusyChange, theme }: AiStreamerViewProps) => (
   <div className={_.cn(theme.cn, styles.root)}>
-    <StreamDoc
-      codeHtmlByIndex={codeHtmlByIndex}
-      doc={doc}
-      playIndex={playIndex}
-      pushTailHtml={pushTailHtml}
-      streaming={streaming}
-      tailHost={tailHost}
-      theme={theme}
-    />
-    {waitingHost ? <div className={styles.chunk} ref={tailHost} /> : undefined}
+    <StreamDoc doc={doc} onCodeBusyChange={onCodeBusyChange} theme={theme} />
   </div>
 );

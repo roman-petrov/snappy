@@ -3,8 +3,6 @@
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable init-declarations */
 /* eslint-disable unicorn/prefer-dom-node-text-content */
-import { TypeWriterSpeeds } from "@snappy/domain";
-
 export type StreamLabReport = StreamLabRun | { ok: boolean; reason?: string; runs: StreamLabRun[] };
 
 export type StreamLabRun = {
@@ -15,10 +13,6 @@ export type StreamLabRun = {
   reason?: string;
   regressions: number;
 };
-
-export const StreamLabSpeeds = [`stream`, ...TypeWriterSpeeds] as const;
-
-export type StreamLabSpeed = (typeof StreamLabSpeeds)[number];
 
 const tipLength = 16;
 

@@ -1,5 +1,5 @@
 import { FilledIcon, Page } from "@snappy/ui";
-import { Eye, Globe, Image, KeyRound, Languages, MessageCircle, Mic, Palette, Type, User } from "lucide-react";
+import { Eye, Globe, Image, KeyRound, Languages, MessageCircle, Mic, Palette, User } from "lucide-react";
 
 import type { useSettingsState } from "./Settings.state";
 
@@ -20,7 +20,6 @@ export const SettingsView = ({
   llmWebSearchEnd,
   locale,
   theme,
-  typeWriterSpeed,
 }: SettingsViewProps) => (
   <Page tab title={t(`settings.title`)} trailing={<TabHeaderContent />}>
     <SettingsCards>
@@ -45,12 +44,6 @@ export const SettingsView = ({
           icon={<FilledIcon color="accentPink" icon={Languages} />}
           link={Routes.settings.language}
           text={t(`settings.language.title`)}
-        />
-        <SettingsCardRow
-          bottom={t(`settings.typeWriterSpeed.${typeWriterSpeed ?? `stream`}`)}
-          icon={<FilledIcon color="accentPlum" icon={Type} />}
-          link={Routes.settings.typeWriterSpeed}
-          text={t(`settings.typeWriterSpeed.title`)}
         />
       </SettingsCard>
       <SettingsCard title={t(`settings.modelsGroup`)}>

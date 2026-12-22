@@ -11,7 +11,6 @@
     "@snappy/app-server-api": "workspace:*",
     "@snappy/browser": "workspace:*",
     "@snappy/core": "workspace:*",
-    "@snappy/domain": "workspace:*",
     "@snappy/intl": "workspace:*",
     "@snappy/platform": "workspace:*",
     "@snappy/router": "workspace:*",

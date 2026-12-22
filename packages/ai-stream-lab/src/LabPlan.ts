@@ -3,7 +3,6 @@ import { StaticFields } from "@snappy/snappy";
 
 import { FixtureIds } from "./Fixtures";
 import { PresetIds } from "./Presets";
-import { StreamLabSpeeds } from "./Probe";
 import { ProfileIds } from "./Profiles";
 
 const option = (value: string, emoji: string, text: string) => ({ label: { emoji, text }, value });
@@ -42,13 +41,6 @@ const profileLabel = {
   "triple": { emoji: `3️⃣`, text: `Three chunks` },
 } as const;
 
-const speedLabel = {
-  fast: { emoji: `🐇`, text: `Fast` },
-  medium: { emoji: `🚶`, text: `Medium` },
-  slow: { emoji: `🐌`, text: `Slow` },
-  stream: { emoji: `📡`, text: `Raw stream` },
-} as const;
-
 const themeLabel = { chat: { emoji: `💬`, text: `Chat` }, reasoning: { emoji: `🧠`, text: `Reasoning` } } as const;
 
 const options = <Id extends string>(ids: readonly Id[], labels: Record<Id, { emoji: string; text: string }>) =>
@@ -75,13 +67,6 @@ const fields = StaticFields([
     kind: `single_choice`,
     label: { emoji: `⏱️`, text: `Chunk profile` },
     options: options(ProfileIds, profileLabel),
-  },
-  {
-    default: `medium`,
-    id: `speed`,
-    kind: `single_choice`,
-    label: { emoji: `⌨️`, text: `Typing pace` },
-    options: options(StreamLabSpeeds, speedLabel),
   },
   {
     default: `chat`,

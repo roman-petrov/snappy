@@ -3,10 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import type { Piece } from "./Types";
 
-import { type AnnotatedList, type AnnotatedTable, Stream } from "./Stream";
+import { Stream } from "./Stream";
 
-const { annotate, apply, fenceOpen, sealCount, segmentMode, showNode, tailHtml, topFirstIndex } = Stream;
-const segments = (pieces: readonly Piece[]) => annotate(pieces).segments;
+const { apply, doc, fenceOpen } = Stream;
 
 describe(`apply`, () => {
   it(`returns empty array unchanged`, () => {
@@ -135,14 +134,14 @@ describe(`fenceOpen`, () => {
   });
 });
 
-describe(`segments`, () => {
+describe(`doc`, () => {
   it(`returns empty for empty pieces`, () => {
-    expect(segments([])).toStrictEqual([]);
+    expect(doc([])).toStrictEqual([]);
   });
 
   it(`merges consecutive top-level html`, () => {
     expect(
-      segments([
+      doc([
         { html: `<p>a</p>`, type: `html` },
         { html: `<p>b</p>`, type: `html` },
       ]),
@@ -151,19 +150,19 @@ describe(`segments`, () => {
 
   it(`splits top-level html and code`, () => {
     expect(
-      segments([
+      doc([
         { closed: true, html: ``, lang: `js`, source: `a();`, type: `code` },
         { html: `<p>after</p>`, type: `html` },
       ]),
     ).toStrictEqual([
-      { html: ``, kind: `code`, lang: `js`, source: `a();` },
+      { closed: true, html: ``, kind: `code`, lang: `js`, source: `a();` },
       { html: `<p>after</p>`, kind: `html` },
     ]);
   });
 
-  it(`emits one segment per list item`, () => {
+  it(`emits list items with bodies`, () => {
     expect(
-      segments([
+      doc([
         {
           html: `<ul><li>A</li><li>B</li></ul>`,
           items: [{ body: [{ html: `A`, type: `html` }] }, { body: [{ html: `B`, type: `html` }] }],
@@ -172,14 +171,19 @@ describe(`segments`, () => {
         },
       ]),
     ).toStrictEqual([
-      { html: `A`, kind: `html` },
-      { html: `B`, kind: `html` },
+      {
+        list: {
+          items: [{ body: [{ html: `A`, kind: `html` }] }, { body: [{ html: `B`, kind: `html` }] }],
+          kind: `unordered`,
+        },
+        type: `list`,
+      },
     ]);
   });
 
   it(`merges multiple html pieces in one list item body`, () => {
     expect(
-      segments([
+      doc([
         {
           html: ``,
           items: [
@@ -194,12 +198,17 @@ describe(`segments`, () => {
           type: `list`,
         },
       ]),
-    ).toStrictEqual([{ html: `<p>one</p><p>two</p>`, kind: `html` }]);
+    ).toStrictEqual([
+      {
+        list: { items: [{ body: [{ html: `<p>one</p><p>two</p>`, kind: `html` }] }], kind: `unordered` },
+        type: `list`,
+      },
+    ]);
   });
 
-  it(`emits nested list items after parent body`, () => {
+  it(`keeps nested list items`, () => {
     expect(
-      segments([
+      doc([
         {
           html: `<ul><li>One<ul><li><strong>nested</strong></li></ul></li></ul>`,
           items: [
@@ -218,14 +227,24 @@ describe(`segments`, () => {
         },
       ]),
     ).toStrictEqual([
-      { html: `One`, kind: `html` },
-      { html: `<strong>nested</strong>`, kind: `html` },
+      {
+        list: {
+          items: [
+            {
+              body: [{ html: `One`, kind: `html` }],
+              children: { items: [{ body: [{ html: `<strong>nested</strong>`, kind: `html` }] }], kind: `unordered` },
+            },
+          ],
+          kind: `unordered`,
+        },
+        type: `list`,
+      },
     ]);
   });
 
-  it(`emits one segment per table cell`, () => {
+  it(`emits table cells`, () => {
     expect(
-      segments([
+      doc([
         {
           html: `<table></table>`,
           rows: [
@@ -236,28 +255,38 @@ describe(`segments`, () => {
         },
       ]),
     ).toStrictEqual([
-      { html: `<p>Name</p>`, kind: `html` },
-      { html: `<p>Value</p>`, kind: `html` },
-      { html: `<p>Alpha</p>`, kind: `html` },
-      { html: `<p>2</p>`, kind: `html` },
+      {
+        table: {
+          rows: [
+            [{ body: [{ html: `<p>Name</p>`, kind: `html` }] }, { body: [{ html: `<p>Value</p>`, kind: `html` }] }],
+            [{ body: [{ html: `<p>Alpha</p>`, kind: `html` }] }, { body: [{ html: `<p>2</p>`, kind: `html` }] }],
+          ],
+        },
+        type: `table`,
+      },
     ]);
   });
 
-  it(`emits code segment in table cell`, () => {
+  it(`emits code leaf in table cell`, () => {
     expect(
-      segments([
+      doc([
         {
           html: `<table></table>`,
           rows: [[[{ closed: true, html: ``, lang: `ts`, source: `x`, type: `code` }]]],
           type: `table`,
         },
       ]),
-    ).toStrictEqual([{ html: ``, kind: `code`, lang: `ts`, source: `x` }]);
+    ).toStrictEqual([
+      {
+        table: { rows: [[{ body: [{ closed: true, html: ``, kind: `code`, lang: `ts`, source: `x` }] }]] },
+        type: `table`,
+      },
+    ]);
   });
 
   it(`orders list then trailing top-level html`, () => {
     expect(
-      segments([
+      doc([
         {
           html: `<ul><li>item</li></ul>`,
           items: [{ body: [{ html: `item`, type: `html` }] }],
@@ -267,167 +296,8 @@ describe(`segments`, () => {
         { html: `<p>tail</p>`, type: `html` },
       ]),
     ).toStrictEqual([
-      { html: `item`, kind: `html` },
+      { list: { items: [{ body: [{ html: `item`, kind: `html` }] }], kind: `unordered` }, type: `list` },
       { html: `<p>tail</p>`, kind: `html` },
     ]);
-  });
-});
-
-describe(`annotate`, () => {
-  it(`indexes nested list items`, () => {
-    const pieces: Piece[] = [
-      {
-        html: `<ul><li>One<ul><li>nested</li></ul></li></ul>`,
-        items: [
-          {
-            body: [{ html: `One`, type: `html` }],
-            children: {
-              html: `<ul><li>nested</li></ul>`,
-              items: [{ body: [{ html: `nested`, type: `html` }] }],
-              kind: `unordered`,
-              type: `list`,
-            },
-          },
-        ],
-        kind: `unordered`,
-        type: `list`,
-      },
-    ];
-
-    const { doc } = annotate(pieces);
-
-    const listTop = doc.find(
-      (piece): piece is { list: AnnotatedList; type: `list` } => `type` in piece && piece.type === `list`,
-    );
-
-    expect(listTop).toBeDefined();
-    expect(listTop?.list.firstIndex).toBe(0);
-    expect(listTop?.list.items[0]?.firstIndex).toBe(0);
-    expect(listTop?.list.items[0]?.body[0]?.index).toBe(0);
-    expect(listTop?.list.items[0]?.children?.firstIndex).toBe(1);
-    expect(listTop?.list.items[0]?.children?.items[0]?.firstIndex).toBe(1);
-  });
-
-  it(`assigns firstIndex per table cell in row-major order`, () => {
-    const pieces: Piece[] = [
-      {
-        html: `<table></table>`,
-        rows: [[[{ html: `a`, type: `html` }], [{ html: `b`, type: `html` }]], [[{ html: `c`, type: `html` }]]],
-        type: `table`,
-      },
-    ];
-
-    const { doc } = annotate(pieces);
-
-    const tableTop = doc.find(
-      (piece): piece is { table: AnnotatedTable; type: `table` } => `type` in piece && piece.type === `table`,
-    );
-
-    expect(tableTop).toBeDefined();
-    expect(tableTop?.table.firstIndex).toBe(0);
-    expect(tableTop?.table.rows[0]?.[0]?.firstIndex).toBe(0);
-    expect(tableTop?.table.rows[0]?.[1]?.firstIndex).toBe(1);
-    expect(tableTop?.table.rows[1]?.[0]?.firstIndex).toBe(2);
-  });
-});
-
-describe(`tailHtml`, () => {
-  const pieces: Piece[] = [
-    { html: `<p>intro</p>`, type: `html` },
-    {
-      html: `<ul><li>x</li></ul>`,
-      items: [{ body: [{ html: `<p>streaming</p>`, type: `html` }] }],
-      kind: `unordered`,
-      type: `list`,
-    },
-  ];
-
-  it(`returns html for segment`, () => {
-    expect(tailHtml({ html: `<p>streaming</p>`, kind: `html` }, ``)).toBe(`<p>streaming</p>`);
-  });
-
-  it(`returns shiki html for code segment when provided`, () => {
-    expect(tailHtml({ html: ``, kind: `code`, lang: `ts`, source: `x` }, `<pre>x</pre>`)).toBe(`<pre>x</pre>`);
-  });
-
-  it(`uses last list item segment from pieces`, () => {
-    const list = segments(pieces);
-
-    expect(tailHtml(list.at(-1), ``)).toBe(`<p>streaming</p>`);
-  });
-});
-
-describe(`sealCount`, () => {
-  it(`keeps the active top piece live`, () => {
-    const { doc } = annotate([
-      { html: `<p>one</p>`, type: `html` },
-      { html: `<p>two</p>`, type: `html` },
-    ]);
-
-    expect(sealCount(doc, 0)).toBe(0);
-    expect(sealCount(doc, 1)).toBe(1);
-  });
-
-  it(`does not seal a multi-segment top piece until fully behind playIndex`, () => {
-    const { doc } = annotate([
-      {
-        html: `<ul></ul>`,
-        items: [{ body: [{ html: `a`, type: `html` }] }, { body: [{ html: `b`, type: `html` }] }],
-        kind: `unordered`,
-        type: `list`,
-      },
-      { html: `<p>tail</p>`, type: `html` },
-    ]);
-
-    expect(sealCount(doc, 1)).toBe(0);
-    expect(sealCount(doc, 2)).toBe(1);
-  });
-});
-
-describe(`segmentMode`, () => {
-  it(`marks done, tail, and pending while streaming`, () => {
-    expect(segmentMode(0, 1, true)).toBe(`done`);
-    expect(segmentMode(1, 1, true)).toBe(`tail`);
-    expect(segmentMode(2, 1, true)).toBe(`pending`);
-  });
-
-  it(`marks every index done when not streaming`, () => {
-    expect(segmentMode(0, 0, false)).toBe(`done`);
-    expect(segmentMode(42, 0, false)).toBe(`done`);
-  });
-});
-
-describe(`showNode`, () => {
-  it(`hides nodes ahead of playIndex while streaming`, () => {
-    expect(showNode(0, 1, true)).toBe(true);
-    expect(showNode(1, 1, true)).toBe(true);
-    expect(showNode(2, 1, true)).toBe(false);
-  });
-
-  it(`shows every node when not streaming`, () => {
-    expect(showNode(42, 0, false)).toBe(true);
-  });
-});
-
-describe(`topFirstIndex`, () => {
-  it(`reads index from html, list, and table tops`, () => {
-    const { doc } = annotate([
-      { html: `<p>one</p>`, type: `html` },
-      { html: `<ul></ul>`, items: [{ body: [{ html: `a`, type: `html` }] }], kind: `unordered`, type: `list` },
-      {
-        html: `<table></table>`,
-        rows: [[[{ html: `c`, type: `html` }], [{ html: `d`, type: `html` }]]],
-        type: `table`,
-      },
-    ]);
-
-    const [htmlTop, listTop, tableTop] = doc;
-
-    expect(htmlTop).toBeDefined();
-    expect(listTop).toBeDefined();
-    expect(tableTop).toBeDefined();
-    expect(htmlTop === undefined ? -1 : topFirstIndex(htmlTop)).toBe(0);
-    expect(listTop === undefined ? -1 : topFirstIndex(listTop)).toBe(1);
-    expect(tableTop === undefined ? -1 : topFirstIndex(tableTop)).toBe(2);
   });
 });

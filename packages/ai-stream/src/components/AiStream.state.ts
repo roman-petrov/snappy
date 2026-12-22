@@ -16,7 +16,6 @@ export const useAiStreamState = ({
   onComplete,
   stream: externalStream,
   theme,
-  typeWriterSpeed,
 }: AiStreamProps) => {
   const sessionRef = useRef<AiChatCompletionSession | undefined>(undefined);
   const generationRef = useRef(generationKey);
@@ -47,9 +46,11 @@ export const useAiStreamState = ({
   const [buffer, setBuffer] = useState(``);
   const [networkDone, setNetworkDone] = useState(stream === undefined);
   const [tailBusy, setTailBusy] = useState(false);
+  const tailBusyRef = useRef(false);
   const streaming = !networkDone || tailBusy;
 
   const onTailBusyChange = useCallback((next: boolean) => {
+    tailBusyRef.current = next;
     setTailBusy(next);
   }, []);
 
@@ -145,7 +146,7 @@ export const useAiStreamState = ({
     if (!networkDone || doneRef.current || onComplete === undefined) {
       return;
     }
-    if (tailBusy) {
+    if (tailBusy || tailBusyRef.current) {
       return;
     }
     if (pumpRef.current?.started !== true) {
@@ -155,5 +156,5 @@ export const useAiStreamState = ({
     onComplete(buffer);
   }, [buffer, networkDone, onComplete, tailBusy]);
 
-  return { onTailBusyChange, streaming, text: buffer, theme, typeWriterSpeed };
+  return { onTailBusyChange, streaming, text: buffer, theme };
 };

@@ -11,7 +11,6 @@ export const useFeedState = () => {
   const { append, hasMore, items } = r.feed();
   const [settings] = r.settings();
   const aiConfig = settings === undefined ? undefined : AgentAiFromSettings(settings);
-  const typeWriterSpeed = settings?.typeWriterSpeed;
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,9 +67,9 @@ export const useFeedState = () => {
 
       return item.type === `image`
         ? { ...bindings, content: item.src, model: aiConfig.models.image, type: `image` as const }
-        : { ...bindings, content: item.text, model: aiConfig.models.chat, type: `text` as const, typeWriterSpeed };
+        : { ...bindings, content: item.text, model: aiConfig.models.chat, type: `text` as const };
     });
-  }, [aiConfig, items, onError, typeWriterSpeed]);
+  }, [aiConfig, items, onError]);
 
   return { cards, sentinelRef };
 };

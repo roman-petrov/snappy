@@ -1,5 +1,4 @@
 import type { AiChatMessage, AiChatModel } from "@snappy/ai";
-import type { TypeWriterSpeed } from "@snappy/domain";
 
 import type { AiStreamTheme } from "../themes";
 
@@ -16,7 +15,6 @@ type AiStreamPropsBase = {
   generationKey?: number;
   onComplete?: (text: string) => void;
   theme: AiStreamTheme;
-  typeWriterSpeed?: TypeWriterSpeed;
 };
 
 export const AiStream = (props: AiStreamProps) => <AiStreamView {...useAiStreamState(props)} />;

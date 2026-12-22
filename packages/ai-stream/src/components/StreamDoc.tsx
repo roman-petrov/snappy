@@ -1,30 +1,20 @@
 import { memo } from "react";
 
-import { type AnnotatedDocument, Stream, type Theme } from "../core";
+import type { AnnotatedDocument, Theme } from "../core";
+
 import { StreamTop } from "./StreamTop";
 
 export type StreamDocProps = {
-  codeHtmlByIndex: ReadonlyMap<number, string>;
   doc: AnnotatedDocument;
-  playIndex: number;
-  pushTailHtml?: (html: string) => void;
-  streaming: boolean;
-  tailHost?: (host: HTMLDivElement | null) => void;
+  onCodeBusyChange?: (key: string, busy: boolean) => void;
   theme: Theme;
 };
 
-const StreamDocView = ({ codeHtmlByIndex, doc, playIndex, pushTailHtml, streaming, tailHost, theme }: StreamDocProps) =>
-  doc.map((piece, index) => (
-    <StreamTop
-      codeHtmlByIndex={codeHtmlByIndex}
-      key={streaming ? index : Stream.topFirstIndex(piece)}
-      piece={piece}
-      playIndex={playIndex}
-      pushTailHtml={pushTailHtml}
-      streaming={streaming}
-      tailHost={tailHost}
-      theme={theme}
-    />
-  ));
+const StreamDocView = ({ doc, onCodeBusyChange, theme }: StreamDocProps) =>
+  doc.map((piece, index) => {
+    const key = `top-${index}`;
+
+    return <StreamTop index={index} key={key} onCodeBusyChange={onCodeBusyChange} piece={piece} theme={theme} />;
+  });
 
 export const StreamDoc = memo(StreamDocView);
