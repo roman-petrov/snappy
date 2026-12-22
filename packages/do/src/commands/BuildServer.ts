@@ -26,6 +26,7 @@ export const BuildServer: Command = {
       [
         `bun`,
         `compile`,
+        `--trim`,
         ...(process.env[`CI`] === undefined ? [`--development`] : []),
         join(`packages`, `server`, `src`, `main.ts`),
         `--outfile`,
