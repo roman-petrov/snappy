@@ -204,5 +204,5 @@ export const en = {
     },
     quickStartTap: { lead: `Describe any task in your own words`, shake: `Shake your phone`, title: `Quick start` },
   },
-  tabs: { feed: { label: `Feed` }, settings: { label: `Settings` }, snappy: { label: `Snappy` } },
+  tabs: { feed: { label: `Feed` }, settings: { label: `Settings` }, snappy: { label: `Studio` } },
 };

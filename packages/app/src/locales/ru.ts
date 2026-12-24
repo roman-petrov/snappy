@@ -219,5 +219,5 @@ export const ru = {
     },
     quickStartTap: { lead: `Опишите задачу своими словами`, shake: `Встряхните ваш телефон`, title: `Быстрый старт` },
   },
-  tabs: { feed: { label: `Лента` }, settings: { label: `Настройки` }, snappy: { label: `Snappy` } },
+  tabs: { feed: { label: `Лента` }, settings: { label: `Настройки` }, snappy: { label: `Studio` } },
 };

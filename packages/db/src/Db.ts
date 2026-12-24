@@ -8,6 +8,7 @@ import {
   type DbCoreFeedEvent,
   type DbCorePaymentLogEntry,
   type DbCoreSettings,
+  type DbCoreStudio,
   type DbCoreUser,
 } from "@snappy/db-core";
 
@@ -31,6 +32,19 @@ export type DbFeedEvent = DbCoreFeedEvent;
 
 export type DbPaymentLogEntry = DbCorePaymentLogEntry;
 
+export type {
+  DbStudioChat,
+  DbStudioChatInput,
+  DbStudioChatSummary,
+  DbStudioContext,
+  DbStudioContextInput,
+  DbStudioPreference,
+  DbStudioPreferenceInput,
+  DbStudioProfile,
+} from "@snappy/db-core";
+
 export type DbSettings = DbCoreSettings;
+
+export type DbStudio = DbCoreStudio;
 
 export type DbUser = DbCoreUser;

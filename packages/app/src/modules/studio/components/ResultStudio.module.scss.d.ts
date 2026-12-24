@@ -1,0 +1,24 @@
+declare const __ResultStudio: {
+  readonly root: "root";
+  readonly header: "header";
+  readonly eyebrow: "eyebrow";
+  readonly title: "title";
+  readonly meta: "meta";
+  readonly body: "body";
+  readonly preview: "preview";
+  readonly previewChecker: "previewChecker";
+  readonly previewImage: "previewImage";
+  readonly previewEmpty: "previewEmpty";
+  readonly controls: "controls";
+  readonly group: "group";
+  readonly label: "label";
+  readonly chips: "chips";
+  readonly swatch: "swatch";
+  readonly swatchChecker: "swatchChecker";
+  readonly actions: "actions";
+  readonly busy: "busy";
+  readonly status: "status";
+  readonly error: "error";
+  readonly hint: "hint";
+};
+export default __ResultStudio;

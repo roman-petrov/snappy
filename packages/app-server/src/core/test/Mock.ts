@@ -8,6 +8,13 @@ const feedMethods = () => ({ create: vi.fn(), image: vi.fn(), list: vi.fn(), pat
 const paymentLogCreate = () => vi.fn();
 const userSettingsMethods = () => ({ read: vi.fn(), update: vi.fn() });
 
+const studioMethods = () => ({
+  chats: { get: vi.fn(), list: vi.fn(), remove: vi.fn(), save: vi.fn() },
+  contexts: { list: vi.fn(), remove: vi.fn(), save: vi.fn() },
+  preferences: { clear: vi.fn(), list: vi.fn(), remove: vi.fn(), save: vi.fn() },
+  profile: { get: vi.fn(), save: vi.fn() },
+});
+
 const withLive = <T extends object>(factory: () => T) =>
   Object.assign(vi.fn(factory), { live: vi.fn(() => () => undefined) });
 
@@ -17,6 +24,7 @@ const createDbUser = (id = `test-user`): DbUser => ({
   id,
   paymentLog: { create: paymentLogCreate() },
   settings: userSettingsMethods(),
+  studio: studioMethods(),
 });
 
 const createDb = (): Db => {

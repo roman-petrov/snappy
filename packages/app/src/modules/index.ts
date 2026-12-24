@@ -9,3 +9,5 @@ export * from "./legal";
 export * from "./settings";
 
 export * from "./snappy";
+
+export * from "./studio";

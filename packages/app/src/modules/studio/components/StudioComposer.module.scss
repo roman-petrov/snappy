@@ -1,0 +1,95 @@
+/* stylelint-disable property-disallowed-list, order/properties-order */
+@use "pkg:@snappy/theme/tokens/space";
+@use "../styles/mixins" as studio;
+
+.root {
+  @include studio.stack(space.sm());
+
+  width: 100%;
+}
+
+.visually-hidden {
+  @include studio.visually-hidden;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space.sm();
+}
+
+.file {
+  display: inline-flex;
+  gap: space.sm();
+  align-items: center;
+  max-width: 100%;
+  padding: space.xs() space.xs() space.xs() space.xs();
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-outline) 26%, transparent);
+  border-radius: 16px;
+}
+
+.thumb {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.file-emoji {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-radius: 12px;
+  place-items: center;
+}
+
+.file-name {
+  max-width: 180px;
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove {
+  display: inline-flex;
+  align-items: center;
+  margin: -6px;
+}
+
+.toolbar {
+  display: flex;
+  gap: space.sm();
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: space.sm();
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space.sm();
+  align-items: center;
+  min-width: 0;
+}
+
+.hint {
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-flex;
+  gap: space.xs();
+  align-items: center;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}

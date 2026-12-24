@@ -31,6 +31,10 @@ model User {
   balanceHistory BalanceHistory[]
   userSettings   UserSettings?
   feedArtifacts  FeedArtifact[]
+  studioChats        StudioChat[]
+  studioPreferences  StudioPreference[]
+  studioContexts     StudioContext[]
+  studioProfile      StudioProfile?
 
   @@unique([email])
   @@map("user")
@@ -141,6 +145,66 @@ model UserSettings {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_settings")
+}
+
+model StudioChat {
+  id        String   @id
+  userId    String
+  title     String   @default("")
+  scenario  String   @default("ask")
+  preview   String   @default("")
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt(sort: Desc), id(sort: Desc)])
+  @@map("studio_chat")
+}
+
+model StudioPreference {
+  id        String   @id
+  userId    String
+  category  String
+  key       String
+  label     String
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, category])
+  @@map("studio_preference")
+}
+
+model StudioContext {
+  id        String   @id
+  userId    String
+  title     String
+  kind      String
+  content   String
+  src       String   @default("")
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("studio_context")
+}
+
+model StudioProfile {
+  userId     String   @id
+  style      String   @default("balanced")
+  learning   Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("studio_profile")
 }
 
 model FeedArtifact {

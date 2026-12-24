@@ -405,6 +405,10 @@ export const ModelName = {
   BalanceHistory: 'BalanceHistory',
   PaymentLog: 'PaymentLog',
   UserSettings: 'UserSettings',
+  StudioChat: 'StudioChat',
+  StudioPreference: 'StudioPreference',
+  StudioContext: 'StudioContext',
+  StudioProfile: 'StudioProfile',
   FeedArtifact: 'FeedArtifact'
 } as const
 
@@ -421,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "userBalance" | "balanceHistory" | "paymentLog" | "userSettings" | "feedArtifact"
+    modelProps: "user" | "session" | "account" | "verification" | "userBalance" | "balanceHistory" | "paymentLog" | "userSettings" | "studioChat" | "studioPreference" | "studioContext" | "studioProfile" | "feedArtifact"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1017,6 +1021,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StudioChat: {
+      payload: Prisma.$StudioChatPayload<ExtArgs>
+      fields: Prisma.StudioChatFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StudioChatFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StudioChatFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>
+        }
+        findFirst: {
+          args: Prisma.StudioChatFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StudioChatFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>
+        }
+        findMany: {
+          args: Prisma.StudioChatFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>[]
+        }
+        create: {
+          args: Prisma.StudioChatCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>
+        }
+        createMany: {
+          args: Prisma.StudioChatCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StudioChatCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>[]
+        }
+        delete: {
+          args: Prisma.StudioChatDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>
+        }
+        update: {
+          args: Prisma.StudioChatUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>
+        }
+        deleteMany: {
+          args: Prisma.StudioChatDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StudioChatUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StudioChatUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>[]
+        }
+        upsert: {
+          args: Prisma.StudioChatUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioChatPayload>
+        }
+        aggregate: {
+          args: Prisma.StudioChatAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStudioChat>
+        }
+        groupBy: {
+          args: Prisma.StudioChatGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudioChatGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StudioChatCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudioChatCountAggregateOutputType> | number
+        }
+      }
+    }
+    StudioPreference: {
+      payload: Prisma.$StudioPreferencePayload<ExtArgs>
+      fields: Prisma.StudioPreferenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StudioPreferenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StudioPreferenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>
+        }
+        findFirst: {
+          args: Prisma.StudioPreferenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StudioPreferenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>
+        }
+        findMany: {
+          args: Prisma.StudioPreferenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>[]
+        }
+        create: {
+          args: Prisma.StudioPreferenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>
+        }
+        createMany: {
+          args: Prisma.StudioPreferenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StudioPreferenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>[]
+        }
+        delete: {
+          args: Prisma.StudioPreferenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>
+        }
+        update: {
+          args: Prisma.StudioPreferenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>
+        }
+        deleteMany: {
+          args: Prisma.StudioPreferenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StudioPreferenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StudioPreferenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>[]
+        }
+        upsert: {
+          args: Prisma.StudioPreferenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioPreferencePayload>
+        }
+        aggregate: {
+          args: Prisma.StudioPreferenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStudioPreference>
+        }
+        groupBy: {
+          args: Prisma.StudioPreferenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudioPreferenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StudioPreferenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudioPreferenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    StudioContext: {
+      payload: Prisma.$StudioContextPayload<ExtArgs>
+      fields: Prisma.StudioContextFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StudioContextFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StudioContextFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>
+        }
+        findFirst: {
+          args: Prisma.StudioContextFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StudioContextFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>
+        }
+        findMany: {
+          args: Prisma.StudioContextFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>[]
+        }
+        create: {
+          args: Prisma.StudioContextCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>
+        }
+        createMany: {
+          args: Prisma.StudioContextCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StudioContextCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>[]
+        }
+        delete: {
+          args: Prisma.StudioContextDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>
+        }
+        update: {
+          args: Prisma.StudioContextUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>
+        }
+        deleteMany: {
+          args: Prisma.StudioContextDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StudioContextUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StudioContextUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>[]
+        }
+        upsert: {
+          args: Prisma.StudioContextUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioContextPayload>
+        }
+        aggregate: {
+          args: Prisma.StudioContextAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStudioContext>
+        }
+        groupBy: {
+          args: Prisma.StudioContextGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudioContextGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StudioContextCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudioContextCountAggregateOutputType> | number
+        }
+      }
+    }
+    StudioProfile: {
+      payload: Prisma.$StudioProfilePayload<ExtArgs>
+      fields: Prisma.StudioProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StudioProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StudioProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.StudioProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StudioProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>
+        }
+        findMany: {
+          args: Prisma.StudioProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>[]
+        }
+        create: {
+          args: Prisma.StudioProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>
+        }
+        createMany: {
+          args: Prisma.StudioProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StudioProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.StudioProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>
+        }
+        update: {
+          args: Prisma.StudioProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.StudioProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StudioProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StudioProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.StudioProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudioProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.StudioProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStudioProfile>
+        }
+        groupBy: {
+          args: Prisma.StudioProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudioProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StudioProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudioProfileCountAggregateOutputType> | number
+        }
+      }
+    }
     FeedArtifact: {
       payload: Prisma.$FeedArtifactPayload<ExtArgs>
       fields: Prisma.FeedArtifactFieldRefs
@@ -1241,6 +1541,59 @@ export const UserSettingsScalarFieldEnum = {
 export type UserSettingsScalarFieldEnum = (typeof UserSettingsScalarFieldEnum)[keyof typeof UserSettingsScalarFieldEnum]
 
 
+export const StudioChatScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  scenario: 'scenario',
+  preview: 'preview',
+  data: 'data',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudioChatScalarFieldEnum = (typeof StudioChatScalarFieldEnum)[keyof typeof StudioChatScalarFieldEnum]
+
+
+export const StudioPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  category: 'category',
+  key: 'key',
+  label: 'label',
+  value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudioPreferenceScalarFieldEnum = (typeof StudioPreferenceScalarFieldEnum)[keyof typeof StudioPreferenceScalarFieldEnum]
+
+
+export const StudioContextScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  kind: 'kind',
+  content: 'content',
+  src: 'src',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudioContextScalarFieldEnum = (typeof StudioContextScalarFieldEnum)[keyof typeof StudioContextScalarFieldEnum]
+
+
+export const StudioProfileScalarFieldEnum = {
+  userId: 'userId',
+  style: 'style',
+  learning: 'learning',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudioProfileScalarFieldEnum = (typeof StudioProfileScalarFieldEnum)[keyof typeof StudioProfileScalarFieldEnum]
+
+
 export const FeedArtifactScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -1268,6 +1621,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1536,6 +1896,10 @@ export type GlobalOmitConfig = {
   balanceHistory?: Prisma.BalanceHistoryOmit
   paymentLog?: Prisma.PaymentLogOmit
   userSettings?: Prisma.UserSettingsOmit
+  studioChat?: Prisma.StudioChatOmit
+  studioPreference?: Prisma.StudioPreferenceOmit
+  studioContext?: Prisma.StudioContextOmit
+  studioProfile?: Prisma.StudioProfileOmit
   feedArtifact?: Prisma.FeedArtifactOmit
 }
 

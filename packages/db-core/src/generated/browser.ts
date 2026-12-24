@@ -58,6 +58,26 @@ export type PaymentLog = Prisma.PaymentLogModel
  */
 export type UserSettings = Prisma.UserSettingsModel
 /**
+ * Model StudioChat
+ * 
+ */
+export type StudioChat = Prisma.StudioChatModel
+/**
+ * Model StudioPreference
+ * 
+ */
+export type StudioPreference = Prisma.StudioPreferenceModel
+/**
+ * Model StudioContext
+ * 
+ */
+export type StudioContext = Prisma.StudioContextModel
+/**
+ * Model StudioProfile
+ * 
+ */
+export type StudioProfile = Prisma.StudioProfileModel
+/**
  * Model FeedArtifact
  * 
  */

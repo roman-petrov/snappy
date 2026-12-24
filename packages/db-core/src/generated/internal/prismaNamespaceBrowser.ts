@@ -59,6 +59,10 @@ export const ModelName = {
   BalanceHistory: 'BalanceHistory',
   PaymentLog: 'PaymentLog',
   UserSettings: 'UserSettings',
+  StudioChat: 'StudioChat',
+  StudioPreference: 'StudioPreference',
+  StudioContext: 'StudioContext',
+  StudioProfile: 'StudioProfile',
   FeedArtifact: 'FeedArtifact'
 } as const
 
@@ -189,6 +193,59 @@ export const UserSettingsScalarFieldEnum = {
 export type UserSettingsScalarFieldEnum = (typeof UserSettingsScalarFieldEnum)[keyof typeof UserSettingsScalarFieldEnum]
 
 
+export const StudioChatScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  scenario: 'scenario',
+  preview: 'preview',
+  data: 'data',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudioChatScalarFieldEnum = (typeof StudioChatScalarFieldEnum)[keyof typeof StudioChatScalarFieldEnum]
+
+
+export const StudioPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  category: 'category',
+  key: 'key',
+  label: 'label',
+  value: 'value',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudioPreferenceScalarFieldEnum = (typeof StudioPreferenceScalarFieldEnum)[keyof typeof StudioPreferenceScalarFieldEnum]
+
+
+export const StudioContextScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  kind: 'kind',
+  content: 'content',
+  src: 'src',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudioContextScalarFieldEnum = (typeof StudioContextScalarFieldEnum)[keyof typeof StudioContextScalarFieldEnum]
+
+
+export const StudioProfileScalarFieldEnum = {
+  userId: 'userId',
+  style: 'style',
+  learning: 'learning',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudioProfileScalarFieldEnum = (typeof StudioProfileScalarFieldEnum)[keyof typeof StudioProfileScalarFieldEnum]
+
+
 export const FeedArtifactScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -216,6 +273,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

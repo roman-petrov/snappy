@@ -16,6 +16,7 @@ import { PaymentLog } from "./PaymentLog";
 import { RpcContract } from "./RpcContract";
 import { Session } from "./Session";
 import { SharedConfig } from "./SharedConfig";
+import { Studio } from "./Studio";
 import { UserSettings } from "./UserSettings";
 
 export type AppConfig = { app: FastifyInstance };
@@ -26,6 +27,7 @@ export const App = async ({ app }: AppConfig) => {
   const config = SharedConfig();
   const settings = UserSettings(db);
   const feed = Feed(db);
+  const studio = Studio(db);
   const betterAuth = BetterAuth({ balance, db });
 
   const payment = Payment({
@@ -67,7 +69,7 @@ export const App = async ({ app }: AppConfig) => {
 
   await Rpc.mount(app, RpcContract, {
     context: async ({ req }) => Session.context(betterAuth, req.headers, db),
-    modules: { balance, billing, config, feed, settings },
+    modules: { balance, billing, config, feed, settings, studio },
     userId: ({ dbUser }) => dbUser.id,
   });
 

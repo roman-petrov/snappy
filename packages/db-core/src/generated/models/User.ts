@@ -204,6 +204,10 @@ export type UserWhereInput = {
   balanceHistory?: Prisma.BalanceHistoryListRelationFilter
   userSettings?: Prisma.XOR<Prisma.UserSettingsNullableScalarRelationFilter, Prisma.UserSettingsWhereInput> | null
   feedArtifacts?: Prisma.FeedArtifactListRelationFilter
+  studioChats?: Prisma.StudioChatListRelationFilter
+  studioPreferences?: Prisma.StudioPreferenceListRelationFilter
+  studioContexts?: Prisma.StudioContextListRelationFilter
+  studioProfile?: Prisma.XOR<Prisma.StudioProfileNullableScalarRelationFilter, Prisma.StudioProfileWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -220,6 +224,10 @@ export type UserOrderByWithRelationInput = {
   balanceHistory?: Prisma.BalanceHistoryOrderByRelationAggregateInput
   userSettings?: Prisma.UserSettingsOrderByWithRelationInput
   feedArtifacts?: Prisma.FeedArtifactOrderByRelationAggregateInput
+  studioChats?: Prisma.StudioChatOrderByRelationAggregateInput
+  studioPreferences?: Prisma.StudioPreferenceOrderByRelationAggregateInput
+  studioContexts?: Prisma.StudioContextOrderByRelationAggregateInput
+  studioProfile?: Prisma.StudioProfileOrderByWithRelationInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -239,6 +247,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   balanceHistory?: Prisma.BalanceHistoryListRelationFilter
   userSettings?: Prisma.XOR<Prisma.UserSettingsNullableScalarRelationFilter, Prisma.UserSettingsWhereInput> | null
   feedArtifacts?: Prisma.FeedArtifactListRelationFilter
+  studioChats?: Prisma.StudioChatListRelationFilter
+  studioPreferences?: Prisma.StudioPreferenceListRelationFilter
+  studioContexts?: Prisma.StudioContextListRelationFilter
+  studioProfile?: Prisma.XOR<Prisma.StudioProfileNullableScalarRelationFilter, Prisma.StudioProfileWhereInput> | null
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -281,6 +293,10 @@ export type UserCreateInput = {
   balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -297,6 +313,10 @@ export type UserUncheckedCreateInput = {
   balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -313,6 +333,10 @@ export type UserUpdateInput = {
   balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -329,6 +353,10 @@ export type UserUncheckedUpdateInput = {
   balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -482,6 +510,62 @@ export type UserUpdateOneRequiredWithoutUserSettingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUserSettingsInput, Prisma.UserUpdateWithoutUserSettingsInput>, Prisma.UserUncheckedUpdateWithoutUserSettingsInput>
 }
 
+export type UserCreateNestedOneWithoutStudioChatsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStudioChatsInput, Prisma.UserUncheckedCreateWithoutStudioChatsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStudioChatsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutStudioChatsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStudioChatsInput, Prisma.UserUncheckedCreateWithoutStudioChatsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStudioChatsInput
+  upsert?: Prisma.UserUpsertWithoutStudioChatsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStudioChatsInput, Prisma.UserUpdateWithoutStudioChatsInput>, Prisma.UserUncheckedUpdateWithoutStudioChatsInput>
+}
+
+export type UserCreateNestedOneWithoutStudioPreferencesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStudioPreferencesInput, Prisma.UserUncheckedCreateWithoutStudioPreferencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStudioPreferencesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutStudioPreferencesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStudioPreferencesInput, Prisma.UserUncheckedCreateWithoutStudioPreferencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStudioPreferencesInput
+  upsert?: Prisma.UserUpsertWithoutStudioPreferencesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStudioPreferencesInput, Prisma.UserUpdateWithoutStudioPreferencesInput>, Prisma.UserUncheckedUpdateWithoutStudioPreferencesInput>
+}
+
+export type UserCreateNestedOneWithoutStudioContextsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStudioContextsInput, Prisma.UserUncheckedCreateWithoutStudioContextsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStudioContextsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutStudioContextsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStudioContextsInput, Prisma.UserUncheckedCreateWithoutStudioContextsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStudioContextsInput
+  upsert?: Prisma.UserUpsertWithoutStudioContextsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStudioContextsInput, Prisma.UserUpdateWithoutStudioContextsInput>, Prisma.UserUncheckedUpdateWithoutStudioContextsInput>
+}
+
+export type UserCreateNestedOneWithoutStudioProfileInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStudioProfileInput, Prisma.UserUncheckedCreateWithoutStudioProfileInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStudioProfileInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutStudioProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStudioProfileInput, Prisma.UserUncheckedCreateWithoutStudioProfileInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStudioProfileInput
+  upsert?: Prisma.UserUpsertWithoutStudioProfileInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStudioProfileInput, Prisma.UserUpdateWithoutStudioProfileInput>, Prisma.UserUncheckedUpdateWithoutStudioProfileInput>
+}
+
 export type UserCreateNestedOneWithoutFeedArtifactsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutFeedArtifactsInput, Prisma.UserUncheckedCreateWithoutFeedArtifactsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedArtifactsInput
@@ -509,6 +593,10 @@ export type UserCreateWithoutSessionsInput = {
   balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -524,6 +612,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -555,6 +647,10 @@ export type UserUpdateWithoutSessionsInput = {
   balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -570,6 +666,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -585,6 +685,10 @@ export type UserCreateWithoutAccountsInput = {
   balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -600,6 +704,10 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -631,6 +739,10 @@ export type UserUpdateWithoutAccountsInput = {
   balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -646,6 +758,10 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUserBalanceInput = {
@@ -661,6 +777,10 @@ export type UserCreateWithoutUserBalanceInput = {
   balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUserBalanceInput = {
@@ -676,6 +796,10 @@ export type UserUncheckedCreateWithoutUserBalanceInput = {
   balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUserBalanceInput = {
@@ -707,6 +831,10 @@ export type UserUpdateWithoutUserBalanceInput = {
   balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserBalanceInput = {
@@ -722,6 +850,10 @@ export type UserUncheckedUpdateWithoutUserBalanceInput = {
   balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBalanceHistoryInput = {
@@ -737,6 +869,10 @@ export type UserCreateWithoutBalanceHistoryInput = {
   userBalance?: Prisma.UserBalanceCreateNestedOneWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBalanceHistoryInput = {
@@ -752,6 +888,10 @@ export type UserUncheckedCreateWithoutBalanceHistoryInput = {
   userBalance?: Prisma.UserBalanceUncheckedCreateNestedOneWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBalanceHistoryInput = {
@@ -783,6 +923,10 @@ export type UserUpdateWithoutBalanceHistoryInput = {
   userBalance?: Prisma.UserBalanceUpdateOneWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBalanceHistoryInput = {
@@ -798,6 +942,10 @@ export type UserUncheckedUpdateWithoutBalanceHistoryInput = {
   userBalance?: Prisma.UserBalanceUncheckedUpdateOneWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUserSettingsInput = {
@@ -813,6 +961,10 @@ export type UserCreateWithoutUserSettingsInput = {
   userBalance?: Prisma.UserBalanceCreateNestedOneWithoutUserInput
   balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUserSettingsInput = {
@@ -828,6 +980,10 @@ export type UserUncheckedCreateWithoutUserSettingsInput = {
   userBalance?: Prisma.UserBalanceUncheckedCreateNestedOneWithoutUserInput
   balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUserSettingsInput = {
@@ -859,6 +1015,10 @@ export type UserUpdateWithoutUserSettingsInput = {
   userBalance?: Prisma.UserBalanceUpdateOneWithoutUserNestedInput
   balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserSettingsInput = {
@@ -874,6 +1034,378 @@ export type UserUncheckedUpdateWithoutUserSettingsInput = {
   userBalance?: Prisma.UserBalanceUncheckedUpdateOneWithoutUserNestedInput
   balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
   feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutStudioChatsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  userBalance?: Prisma.UserBalanceCreateNestedOneWithoutUserInput
+  balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStudioChatsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  userBalance?: Prisma.UserBalanceUncheckedCreateNestedOneWithoutUserInput
+  balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStudioChatsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStudioChatsInput, Prisma.UserUncheckedCreateWithoutStudioChatsInput>
+}
+
+export type UserUpsertWithoutStudioChatsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStudioChatsInput, Prisma.UserUncheckedUpdateWithoutStudioChatsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStudioChatsInput, Prisma.UserUncheckedCreateWithoutStudioChatsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStudioChatsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStudioChatsInput, Prisma.UserUncheckedUpdateWithoutStudioChatsInput>
+}
+
+export type UserUpdateWithoutStudioChatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  userBalance?: Prisma.UserBalanceUpdateOneWithoutUserNestedInput
+  balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStudioChatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  userBalance?: Prisma.UserBalanceUncheckedUpdateOneWithoutUserNestedInput
+  balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutStudioPreferencesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  userBalance?: Prisma.UserBalanceCreateNestedOneWithoutUserInput
+  balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStudioPreferencesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  userBalance?: Prisma.UserBalanceUncheckedCreateNestedOneWithoutUserInput
+  balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStudioPreferencesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStudioPreferencesInput, Prisma.UserUncheckedCreateWithoutStudioPreferencesInput>
+}
+
+export type UserUpsertWithoutStudioPreferencesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStudioPreferencesInput, Prisma.UserUncheckedUpdateWithoutStudioPreferencesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStudioPreferencesInput, Prisma.UserUncheckedCreateWithoutStudioPreferencesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStudioPreferencesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStudioPreferencesInput, Prisma.UserUncheckedUpdateWithoutStudioPreferencesInput>
+}
+
+export type UserUpdateWithoutStudioPreferencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  userBalance?: Prisma.UserBalanceUpdateOneWithoutUserNestedInput
+  balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStudioPreferencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  userBalance?: Prisma.UserBalanceUncheckedUpdateOneWithoutUserNestedInput
+  balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutStudioContextsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  userBalance?: Prisma.UserBalanceCreateNestedOneWithoutUserInput
+  balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStudioContextsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  userBalance?: Prisma.UserBalanceUncheckedCreateNestedOneWithoutUserInput
+  balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStudioContextsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStudioContextsInput, Prisma.UserUncheckedCreateWithoutStudioContextsInput>
+}
+
+export type UserUpsertWithoutStudioContextsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStudioContextsInput, Prisma.UserUncheckedUpdateWithoutStudioContextsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStudioContextsInput, Prisma.UserUncheckedCreateWithoutStudioContextsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStudioContextsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStudioContextsInput, Prisma.UserUncheckedUpdateWithoutStudioContextsInput>
+}
+
+export type UserUpdateWithoutStudioContextsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  userBalance?: Prisma.UserBalanceUpdateOneWithoutUserNestedInput
+  balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStudioContextsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  userBalance?: Prisma.UserBalanceUncheckedUpdateOneWithoutUserNestedInput
+  balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutStudioProfileInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  userBalance?: Prisma.UserBalanceCreateNestedOneWithoutUserInput
+  balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  feedArtifacts?: Prisma.FeedArtifactCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStudioProfileInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  userBalance?: Prisma.UserBalanceUncheckedCreateNestedOneWithoutUserInput
+  balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
+  userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  feedArtifacts?: Prisma.FeedArtifactUncheckedCreateNestedManyWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStudioProfileInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStudioProfileInput, Prisma.UserUncheckedCreateWithoutStudioProfileInput>
+}
+
+export type UserUpsertWithoutStudioProfileInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStudioProfileInput, Prisma.UserUncheckedUpdateWithoutStudioProfileInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStudioProfileInput, Prisma.UserUncheckedCreateWithoutStudioProfileInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStudioProfileInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStudioProfileInput, Prisma.UserUncheckedUpdateWithoutStudioProfileInput>
+}
+
+export type UserUpdateWithoutStudioProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  userBalance?: Prisma.UserBalanceUpdateOneWithoutUserNestedInput
+  balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  feedArtifacts?: Prisma.FeedArtifactUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStudioProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  userBalance?: Prisma.UserBalanceUncheckedUpdateOneWithoutUserNestedInput
+  balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
+  userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  feedArtifacts?: Prisma.FeedArtifactUncheckedUpdateManyWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFeedArtifactsInput = {
@@ -889,6 +1421,10 @@ export type UserCreateWithoutFeedArtifactsInput = {
   userBalance?: Prisma.UserBalanceCreateNestedOneWithoutUserInput
   balanceHistory?: Prisma.BalanceHistoryCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  studioChats?: Prisma.StudioChatCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFeedArtifactsInput = {
@@ -904,6 +1440,10 @@ export type UserUncheckedCreateWithoutFeedArtifactsInput = {
   userBalance?: Prisma.UserBalanceUncheckedCreateNestedOneWithoutUserInput
   balanceHistory?: Prisma.BalanceHistoryUncheckedCreateNestedManyWithoutUserInput
   userSettings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  studioChats?: Prisma.StudioChatUncheckedCreateNestedManyWithoutUserInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedCreateNestedManyWithoutUserInput
+  studioContexts?: Prisma.StudioContextUncheckedCreateNestedManyWithoutUserInput
+  studioProfile?: Prisma.StudioProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFeedArtifactsInput = {
@@ -935,6 +1475,10 @@ export type UserUpdateWithoutFeedArtifactsInput = {
   userBalance?: Prisma.UserBalanceUpdateOneWithoutUserNestedInput
   balanceHistory?: Prisma.BalanceHistoryUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFeedArtifactsInput = {
@@ -950,6 +1494,10 @@ export type UserUncheckedUpdateWithoutFeedArtifactsInput = {
   userBalance?: Prisma.UserBalanceUncheckedUpdateOneWithoutUserNestedInput
   balanceHistory?: Prisma.BalanceHistoryUncheckedUpdateManyWithoutUserNestedInput
   userSettings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  studioChats?: Prisma.StudioChatUncheckedUpdateManyWithoutUserNestedInput
+  studioPreferences?: Prisma.StudioPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  studioContexts?: Prisma.StudioContextUncheckedUpdateManyWithoutUserNestedInput
+  studioProfile?: Prisma.StudioProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -962,6 +1510,9 @@ export type UserCountOutputType = {
   accounts: number
   balanceHistory: number
   feedArtifacts: number
+  studioChats: number
+  studioPreferences: number
+  studioContexts: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -969,6 +1520,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
   balanceHistory?: boolean | UserCountOutputTypeCountBalanceHistoryArgs
   feedArtifacts?: boolean | UserCountOutputTypeCountFeedArtifactsArgs
+  studioChats?: boolean | UserCountOutputTypeCountStudioChatsArgs
+  studioPreferences?: boolean | UserCountOutputTypeCountStudioPreferencesArgs
+  studioContexts?: boolean | UserCountOutputTypeCountStudioContextsArgs
 }
 
 /**
@@ -1009,6 +1563,27 @@ export type UserCountOutputTypeCountFeedArtifactsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.FeedArtifactWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountStudioChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StudioChatWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountStudioPreferencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StudioPreferenceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountStudioContextsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StudioContextWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1024,6 +1599,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   balanceHistory?: boolean | Prisma.User$balanceHistoryArgs<ExtArgs>
   userSettings?: boolean | Prisma.User$userSettingsArgs<ExtArgs>
   feedArtifacts?: boolean | Prisma.User$feedArtifactsArgs<ExtArgs>
+  studioChats?: boolean | Prisma.User$studioChatsArgs<ExtArgs>
+  studioPreferences?: boolean | Prisma.User$studioPreferencesArgs<ExtArgs>
+  studioContexts?: boolean | Prisma.User$studioContextsArgs<ExtArgs>
+  studioProfile?: boolean | Prisma.User$studioProfileArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1065,6 +1644,10 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   balanceHistory?: boolean | Prisma.User$balanceHistoryArgs<ExtArgs>
   userSettings?: boolean | Prisma.User$userSettingsArgs<ExtArgs>
   feedArtifacts?: boolean | Prisma.User$feedArtifactsArgs<ExtArgs>
+  studioChats?: boolean | Prisma.User$studioChatsArgs<ExtArgs>
+  studioPreferences?: boolean | Prisma.User$studioPreferencesArgs<ExtArgs>
+  studioContexts?: boolean | Prisma.User$studioContextsArgs<ExtArgs>
+  studioProfile?: boolean | Prisma.User$studioProfileArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1079,6 +1662,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     balanceHistory: Prisma.$BalanceHistoryPayload<ExtArgs>[]
     userSettings: Prisma.$UserSettingsPayload<ExtArgs> | null
     feedArtifacts: Prisma.$FeedArtifactPayload<ExtArgs>[]
+    studioChats: Prisma.$StudioChatPayload<ExtArgs>[]
+    studioPreferences: Prisma.$StudioPreferencePayload<ExtArgs>[]
+    studioContexts: Prisma.$StudioContextPayload<ExtArgs>[]
+    studioProfile: Prisma.$StudioProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1488,6 +2075,10 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   balanceHistory<T extends Prisma.User$balanceHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$balanceHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BalanceHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userSettings<T extends Prisma.User$userSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userSettingsArgs<ExtArgs>>): Prisma.Prisma__UserSettingsClient<runtime.Types.Result.GetResult<Prisma.$UserSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   feedArtifacts<T extends Prisma.User$feedArtifactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$feedArtifactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedArtifactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  studioChats<T extends Prisma.User$studioChatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$studioChatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudioChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  studioPreferences<T extends Prisma.User$studioPreferencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$studioPreferencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudioPreferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  studioContexts<T extends Prisma.User$studioContextsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$studioContextsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudioContextPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  studioProfile<T extends Prisma.User$studioProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$studioProfileArgs<ExtArgs>>): Prisma.Prisma__StudioProfileClient<runtime.Types.Result.GetResult<Prisma.$StudioProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2048,6 +2639,97 @@ export type User$feedArtifactsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.FeedArtifactScalarFieldEnum | Prisma.FeedArtifactScalarFieldEnum[]
+}
+
+/**
+ * User.studioChats
+ */
+export type User$studioChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudioChat
+   */
+  select?: Prisma.StudioChatSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudioChat
+   */
+  omit?: Prisma.StudioChatOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudioChatInclude<ExtArgs> | null
+  where?: Prisma.StudioChatWhereInput
+  orderBy?: Prisma.StudioChatOrderByWithRelationInput | Prisma.StudioChatOrderByWithRelationInput[]
+  cursor?: Prisma.StudioChatWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StudioChatScalarFieldEnum | Prisma.StudioChatScalarFieldEnum[]
+}
+
+/**
+ * User.studioPreferences
+ */
+export type User$studioPreferencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudioPreference
+   */
+  select?: Prisma.StudioPreferenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudioPreference
+   */
+  omit?: Prisma.StudioPreferenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudioPreferenceInclude<ExtArgs> | null
+  where?: Prisma.StudioPreferenceWhereInput
+  orderBy?: Prisma.StudioPreferenceOrderByWithRelationInput | Prisma.StudioPreferenceOrderByWithRelationInput[]
+  cursor?: Prisma.StudioPreferenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StudioPreferenceScalarFieldEnum | Prisma.StudioPreferenceScalarFieldEnum[]
+}
+
+/**
+ * User.studioContexts
+ */
+export type User$studioContextsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudioContext
+   */
+  select?: Prisma.StudioContextSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudioContext
+   */
+  omit?: Prisma.StudioContextOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudioContextInclude<ExtArgs> | null
+  where?: Prisma.StudioContextWhereInput
+  orderBy?: Prisma.StudioContextOrderByWithRelationInput | Prisma.StudioContextOrderByWithRelationInput[]
+  cursor?: Prisma.StudioContextWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StudioContextScalarFieldEnum | Prisma.StudioContextScalarFieldEnum[]
+}
+
+/**
+ * User.studioProfile
+ */
+export type User$studioProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudioProfile
+   */
+  select?: Prisma.StudioProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudioProfile
+   */
+  omit?: Prisma.StudioProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudioProfileInclude<ExtArgs> | null
+  where?: Prisma.StudioProfileWhereInput
 }
 
 /**

@@ -7,6 +7,7 @@ import type { Balance } from "./Balance";
 import type { BalancePayment } from "./BalancePayment";
 import type { Feed } from "./Feed";
 import type { SharedConfig } from "./SharedConfig";
+import type { Studio } from "./Studio";
 import type { UserSettings } from "./UserSettings";
 
 export type RpcContext = { dbUser: DbUser; email: string; log: AppLog };
@@ -21,6 +22,7 @@ export const RpcContract = Rpc.define<{
   config: SharedConfig;
   feed: Feed;
   settings: UserSettings;
+  studio: Studio;
 }>()({
   path: `/api/rpc`,
   sync: { docs: { balance: `read`, config: `read`, settings: `readWrite` }, lists: { feed: 20 } },
