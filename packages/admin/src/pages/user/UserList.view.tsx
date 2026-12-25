@@ -16,7 +16,7 @@ export const UserListView = ({ items, page, pageSize, setPage, total }: UserList
       columns={([`email`, `balance`, `createdAt`, `emailVerified`, `actions`] as const).map(key => ({
         content: t(`users.list.columns.${key}`),
         key,
-        ...(key === `actions` || key === `balance` ? { align: `right` as const } : {}),
+        ...((key === `actions` || key === `balance`) && { align: `right` as const }),
       }))}
       rows={items.map(item => ({
         actions: (

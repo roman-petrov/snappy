@@ -144,8 +144,8 @@ export const HttpServer = () => {
         response,
         status,
         {
-          ...(type === undefined ? {} : { "content-type": type }),
-          ...(encoding === undefined ? {} : { "content-encoding": encoding }),
+          ...(type !== undefined && { "content-type": type }),
+          ...(encoding !== undefined && { "content-encoding": encoding }),
           ...headers,
         },
         payload,

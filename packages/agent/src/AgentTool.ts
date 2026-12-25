@@ -31,5 +31,5 @@ export const AgentTool = <TSchema extends z.ZodType>({
   description: _.isString(description) ? description : StructuredPrompt(description),
   execute,
   inputSchema,
-  ...(formatCall === undefined ? {} : { formatCall }),
+  ...(formatCall !== undefined && { formatCall }),
 });

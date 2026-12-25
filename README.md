@@ -6,8 +6,6 @@
 
 - ⌨️ [Cursor](https://cursor.com/)
   - 🔌 Install recommended workspace `VSCode` extensions.
-- 📥 [Node.js](https://nodejs.org/) — version from [`.node-version`](.node-version).
-- 📥 [Bun](https://bun.com/).
 - 📝 Fonts:
   - [Google Sans Code](https://fonts.google.com/specimen/Google+Sans+Code)
   - [Cascadia Code](https://fonts.microsoft.com/specimen/Cascadia+Code)
@@ -17,11 +15,11 @@
 
 ## 🔄 Workflow
 
-- ⚙️ `!setup.bat`: Configure git and install project dependencies.
+- ⚙️ `!setup.bat`: Prepare the project for local development.
 - ✅ `!check.bat`: Run all CI checks.
 - 🧹 `!cleanup.bat`: Clean up repository.
 - 📦 `!upgrade.bat`: Upgrade dependencies interactively.
-- 🔄 `!upgrade_actions.bat`: Upgrade GitHub Actions.
+- 🔄 `!upgrade-actions.bat`: Upgrade GitHub Actions.
 
 ### 🧬 Prisma workflow
 
@@ -112,9 +110,7 @@ locally.
 - ⚛️ [React](https://react.dev/)
 - 🔐 [Better Auth](https://www.better-auth.com/)
 - 🧬 [Prisma](https://www.prisma.io/)
-- 🧪 [Vitest](https://vitest.dev/)
 - ✨ [ESLint](https://eslint.org/)
-- 🎨 [Prettier](https://prettier.io/)
 - 🖌️ [Stylelint](https://stylelint.io/)
 - 🎯 [Lucide](https://lucide.dev/)
 - 📦 [Zod](https://zod.dev/)

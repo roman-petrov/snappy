@@ -130,9 +130,9 @@ export const Robokassa = ({
       SignatureValue: sign(signatureBase, shp),
       ...shp,
       ...returnUrls,
-      ...(culture === undefined ? {} : { Culture: culture }),
-      ...(email === undefined ? {} : { Email: email }),
-      ...(isTest ? { IsTest: `1` } : {}),
+      ...(culture !== undefined && { Culture: culture }),
+      ...(email !== undefined && { Email: email }),
+      ...(isTest && { IsTest: `1` }),
     });
 
     return PaymentResponse.success({ paymentId: invId, redirectUrl: `${paymentUrl}?${parameters.toString()}` });

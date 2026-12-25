@@ -26,7 +26,9 @@
     "source.organizeImports": "never"
   },
   "editor.fontFamily": "Google Sans Code, Cascadia Code",
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "eslint.options": {
+    "overrideConfigFile": "eslint.remaining.config.js"
+  },
   "editor.formatOnSave": true,
   "editor.linkedEditing": true,
   "editor.rulers": [120],

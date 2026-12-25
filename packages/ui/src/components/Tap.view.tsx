@@ -33,6 +33,7 @@ export const TapView = ({
         onClick={onLinkClick}
         rel={linkRelationship}
         target={linkTarget}
+        title={title}
       />
     );
   }

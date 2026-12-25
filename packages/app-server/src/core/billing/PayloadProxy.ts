@@ -56,21 +56,20 @@ export const PayloadProxy = async (
 
   await app.register(httpProxy, {
     prefix,
-    ...(gate === undefined
-      ? {}
-      : {
-          preHandler: async (request, reply) => {
-            const result = await gate(request.headers);
-            if (!result.allow) {
-              return reply.status(result.status).send(result.body);
-            }
-            if (result.state !== undefined) {
-              stateByRequest.set(request, result.state);
-            }
+    ...(gate !== undefined && {
+      preHandler: async (request, reply) => {
+        const result = await gate(request.headers);
+        if (!result.allow) {
+          return reply.status(result.status).send(result.body);
+        }
+        if (result.state !== undefined) {
+          stateByRequest.set(request, result.state);
+        }
 
-            return undefined;
-          },
-        }),
+        return undefined;
+      },
+    }),
+    http: {},
     proxyPayloads: false,
     replyOptions: {
       onResponse: (request, reply, upstreamResponse) => {

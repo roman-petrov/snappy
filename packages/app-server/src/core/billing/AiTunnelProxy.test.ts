@@ -36,7 +36,7 @@ const upstreamUrl = `https://api.aitunnel.ru`;
 type MockTunnel = { balance: Balance; betterAuth: BetterAuth; db: ReturnType<typeof Db>; dbUser: DbUser };
 
 const withUsage = (cost: number, name?: string) => ({
-  ...(name === undefined ? {} : { model: name }),
+  ...(name !== undefined && { model: name }),
   usage: { cost_rub: cost },
 });
 

@@ -49,9 +49,9 @@ export const DbCoreFeed = DbCoreLive<DbCoreFeedEvent>().from(
         take: limit,
         where: {
           userId,
-          ...(createdAt === undefined
-            ? {}
-            : { OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id ?? `` } }] }),
+          ...(createdAt !== undefined && {
+            OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id ?? `` } }],
+          }),
         },
       });
 

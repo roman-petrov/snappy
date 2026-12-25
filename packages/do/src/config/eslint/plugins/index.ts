@@ -1,7 +1,5 @@
 import pluginCheckFile from "./CheckFile";
-import pluginCore from "./Core";
 import pluginFunctional from "./Functional";
-import pluginImport from "./Import";
 import pluginPerfectionist from "./Perfectionist";
 import pluginPromise from "./Promise";
 import pluginReact from "./React";
@@ -19,14 +17,12 @@ export default [
   ...pluginPerfectionist,
   ...pluginTypeScriptESLint,
   ...pluginVitest,
-  ...pluginCore,
   ...pluginUnicorn,
   ...pluginFunctional,
   ...pluginCheckFile,
-  ...pluginImport,
   ...pluginUnusedImports,
-  ...pluginPromise,
   ...pluginRegExp,
+  ...pluginPromise,
   ...pluginReact,
   ...pluginReactHooks,
   ...pluginReactRefresh,

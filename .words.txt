@@ -10,6 +10,8 @@ modelcontextprotocol
 autoincrement
 glsl
 gradlew
+localappdata
+mise
 androidx
 proguard
 wouter
@@ -33,6 +35,12 @@ unstub
 browsable
 rescan
 metrica
+nonconstructor
+nonoctal
+textnodes
+multilines
+setstate
+classlist
 
 // Ai Models
 deepseek

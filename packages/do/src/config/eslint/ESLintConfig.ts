@@ -1,5 +1,4 @@
 /* eslint-disable unicorn/filename-case */
-import prettierConfig from "eslint-config-prettier";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 
@@ -16,13 +15,8 @@ export const ESLintConfig = defineConfig([
     `**/packages/app-android/**`,
   ]),
   {
-    languageOptions: {
-      globals: { ...globals.browser, ...globals.es2025, ...globals.node },
-      parserOptions: {
-        projectService: { allowDefaultProject: [`packages/*/vite.config.js`, `packages/*/vite.app.config.js`] },
-      },
-    },
-    rules: prettierConfig.rules,
+    languageOptions: { globals: { ...globals.browser, ...globals.es2025, ...globals.node } },
+    linterOptions: { reportUnusedDisableDirectives: `off` },
   },
   ...plugins,
 ]);

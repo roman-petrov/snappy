@@ -178,16 +178,14 @@ const completion = (
     messages: apiMessages,
     model,
     stream: true,
-    ...(reasoning === undefined ? {} : { reasoning }),
-    ...(tools.length === 0
-      ? {}
-      : {
-          tool_choice:
-            toolChoice === undefined || toolChoice === `auto` || toolChoice === `none`
-              ? toolChoice
-              : { function: { name: toolChoice.name }, type: `function` as const },
-          tools,
-        }),
+    ...(reasoning !== undefined && { reasoning }),
+    ...(tools.length > 0 && {
+      tool_choice:
+        toolChoice === undefined || toolChoice === `auto` || toolChoice === `none`
+          ? toolChoice
+          : { function: { name: toolChoice.name }, type: `function` as const },
+      tools,
+    }),
   };
 
   const costSlot: { usage?: unknown } = {};

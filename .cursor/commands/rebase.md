@@ -3,16 +3,16 @@
 # 🔄 Rebase: Feature Branch onto Main
 
 **Goal:** Rebase a chosen feature branch onto up-to-date `main`, resolve conflicts by carefully reintegrating `main`’s
-changes, fix only rebase-caused `tsc`/`test` failures, push the rebased branch, return to `main`.
+changes, fix only rebase-caused `check`/`test` failures, push the rebased branch, return to `main`.
 
-**Flow:** ensure `main` → AskQuestion (feature branch) → baseline `tsc`/`test` → rebase onto `main` → resolve conflicts
-→ `tsc`/`test` (no eslint) → fix rebase regressions only → verify diff → push → checkout `main`.
+**Flow:** ensure `main` → AskQuestion (feature branch) → baseline `check`/`test` → rebase onto `main` → resolve
+conflicts → `check`/`test` (no lint/eslint) → fix rebase regressions only → verify diff → push → checkout `main`.
 
 **Hard constraints:**
 
 - Minimal edits only — no drive-by cleanup, formatting-only churn, or unrelated refactors.
 - Prefer keeping feature intent while adopting improvements / API moves from `main`.
-- Do **not** run eslint / lint / knip / full `ci` as part of this command.
+- Do **not** run lint / eslint / knip / full `ci` as part of this command.
 - Do **not** merge the feature into `main` — only rebase the feature branch onto `main`.
 
 ---
@@ -63,9 +63,9 @@ git checkout <feature>
 
 1. Record tip: `git rev-parse HEAD` → `<pre-rebase-sha>`.
 2. Record divergence: `git log --oneline main..<feature>` and `git merge-base main <feature>`.
-3. MCP `workflow_run`: `tsc`, then `test`. Save the full failure set as **pre-rebase baseline** (file paths + error
+3. MCP `workflow_run`: `check`, then `test`. Save the full failure set as **pre-rebase baseline** (file paths + error
    signatures). Do **not** fix anything in this step — baseline only.
-4. If `tsc`/`test` cannot run at all (tooling broken) — stop and ask.
+4. If `check`/`test` cannot run at all (tooling broken) — stop and ask.
 
 ---
 
@@ -106,9 +106,9 @@ Abort path: on unrecoverable mess, `git rebase --abort`, report, leave the branc
 
 ---
 
-### 6️⃣ Verify — `tsc` + `test` (no eslint)
+### 6️⃣ Verify — `check` + `test` (no lint/eslint)
 
-MCP `workflow_run`: `tsc`, then `test`.
+MCP `workflow_run`: `check`, then `test`.
 
 Classify failures:
 
@@ -116,8 +116,8 @@ Classify failures:
 - **Present in pre-rebase baseline** — leave alone; mention in the summary
 - **Present on `main` alone** (optional check: checkout `main`, run same scripts, return) — leave alone
 
-Fix loop: change only what the new failures require → re-run `tsc` then `test` → repeat until no **new** failures remain
-(or stop and ask if stuck after a focused attempt).
+Fix loop: change only what the new failures require → re-run `check` then `test` → repeat until no **new** failures
+remain (or stop and ask if stuck after a focused attempt).
 
 Do **not** “improve” code that already passed. Do **not** silence failures with broad disables.
 
@@ -172,7 +172,7 @@ Short report (lists, not tables):
 
 1. **Branch** — `<feature>` rebased onto `main` (`<pre-rebase-sha>` → new tip).
 2. **Conflicts** — files resolved; how `main` changes were folded in (one line each if non-trivial).
-3. **Checks** — `tsc` / `test`: new failures fixed vs baseline left alone.
+3. **Checks** — `check` / `test`: new failures fixed vs baseline left alone.
 4. **Push** — `origin/<feature>` updated (or why not).
 5. **Checkout** — back on `main`.
 
@@ -185,6 +185,6 @@ Short report (lists, not tables):
 - **No feature branches** — stop
 - **Branch already based on current `main`** — still run Steps 6–9 if the user selected it; note “already up to date”
 - **Rebase conflict needs product choice** — AskQuestion; never invent product behavior
-- **Pre-existing red `tsc`/`test`** — document; fix only regressions introduced by the rebase
+- **Pre-existing red `check`/`test`** — document; fix only regressions introduced by the rebase
 - **Push rejected** — report remote tip; wait for user before any stronger force
 - **Detached HEAD / during rebase panic** — `git rebase --abort` if safe, return to `main`, explain )

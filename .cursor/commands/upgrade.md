@@ -6,7 +6,7 @@
 changelog-driven simplifications (including cosmetic ones that shorten code) → browser smoke → `ci` → detailed report.
 No commit.
 
-**Flow:** credentials → `upgradelock` + `bun outdated` → bulk `bun update --latest` → MCP `lint`/`test` → per-package
+**Flow:** credentials → `upgradelock` + `bun outdated` → bulk `bun update --latest` → MCP `verify`/`test` → per-package
 changelog pass (apply safe simplifies) → `bun do dev` + browser smoke → MCP `ci` → final report.
 
 **Hard constraints:**
@@ -18,7 +18,7 @@ changelog pass (apply safe simplifies) → `bun do dev` + browser smoke → MCP 
 - Code edits: **Required** (to pass checks) + **Safe simplify** from changelogs for our usage — including safe cosmetic
   updates when they shorten/simplify code. No AskQuestion for those.
 - Ask for local DB user credentials **before** any upgrades; block until answered.
-- Prefer MCP `workflow_run` for `lint`, `test`, `tsc`, `ci`. Use shell for `bun outdated` / `bun update` / `bun i` /
+- Prefer MCP `workflow_run` for `verify`, `test`, `check`, `ci`. Use shell for `bun outdated` / `bun update` / `bun i` /
   `bun do dev` (and other package-manager commands).
 
 ---
@@ -86,7 +86,7 @@ No application code changes in this step. Record `prev → new` per upgraded pac
 
 ### 3️⃣ Verify (lint + test)
 
-MCP `workflow_run`: `lint`, then `test`.
+MCP `workflow_run`: `verify`, then `test`.
 
 On failure — fix only breakages caused by the upgrade (**Required**). Re-run until green, or stop and explain if the
 user must choose (e.g. incompatible major with no clear migration).
@@ -113,7 +113,7 @@ For each package (`name`, `prev`, `new`):
   change that does not shorten/simplify
 
 **Apply rules:** surgical; only files/symbols from our usage; prefer deleting code; apply cosmetic edits only when they
-truly simplify; no new abstractions; do not change UX “for taste”. After a batch of edits for a package, run MCP `tsc`
+truly simplify; no new abstractions; do not change UX “for taste”. After a batch of edits for a package, run MCP `check`
 and/or `test` when risk warrants it.
 
 No AskQuestion before applying **Required** or **Safe simplify**.

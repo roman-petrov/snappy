@@ -234,7 +234,7 @@ const scope = ({ api }: SyncScopeConfig) => {
           asPage({
             ...page,
             items: page.items.filter(row => row.id !== id),
-            ...(page.total === undefined ? {} : { total: Math.max(0, page.total - 1) }),
+            ...(page.total !== undefined && { total: Math.max(0, page.total - 1) }),
           }),
         );
       }
@@ -370,8 +370,8 @@ const scope = ({ api }: SyncScopeConfig) => {
     config: ResourcesConfig<TDocs, TLists>,
   ): DocsOf<TDocs> & ListsOf<TLists> =>
     ({
-      ...(config.docs === undefined ? {} : docs(config.docs)),
-      ...(config.lists === undefined ? {} : lists(config.lists)),
+      ...(config.docs !== undefined && docs(config.docs)),
+      ...(config.lists !== undefined && lists(config.lists)),
     }) as DocsOf<TDocs> & ListsOf<TLists>;
 
   let unsubscribeReconnect: (() => void) | undefined;
@@ -526,12 +526,12 @@ const list = <const T extends ListSource, const TOptions extends ListOptions = o
 
   return {
     list: listProc,
-    ...(limit === undefined ? {} : { limit }),
-    ...(create === undefined ? {} : { create }),
-    ...(patch === undefined ? {} : { patch }),
-    ...(update === undefined ? {} : { update }),
-    ...(read === undefined ? {} : { read }),
-    ...(remove === undefined ? {} : { remove }),
+    ...(limit !== undefined && { limit }),
+    ...(create !== undefined && { create }),
+    ...(patch !== undefined && { patch }),
+    ...(update !== undefined && { update }),
+    ...(read !== undefined && { read }),
+    ...(remove !== undefined && { remove }),
   } as ListWired<T, TOptions>;
 };
 

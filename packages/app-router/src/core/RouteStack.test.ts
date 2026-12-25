@@ -96,7 +96,7 @@ const edge = (from: string, to: string, toPath?: string): NavigationEdge => ({
   from,
   history: `push`,
   to,
-  ...(toPath === undefined ? {} : { toPath }),
+  ...(toPath !== undefined && { toPath }),
 });
 
 describe(`stage`, () => {

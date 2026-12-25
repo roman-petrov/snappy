@@ -1,8 +1,10 @@
 import type { Command } from "../Command";
 
+import { Run } from "../Run";
+
 export const Lint: Command = {
-  children: [`tsc`, `eslint`, `prettier`, `java-format`, `stylelint`, `cspell`, `knip`, `markdownlint`, `jscpd`],
-  description: `Check all.`,
-  label: `🛡️ Lint`,
+  description: `Check lint issues.`,
+  label: `🔍 Lint`,
   name: `lint`,
+  run: Run.shell(`bun lint --no-script --type-aware --max-warnings=0`),
 };

@@ -10,7 +10,7 @@
     "fabiospampinato.vscode-highlight",
     "Prisma.prisma",
     "ms-azuretools.vscode-docker",
-    "vitest.explorer",
+    "oven.bun-vscode",
     "pflannery.vscode-versionlens",
     "slevesque.shader",
     // Java / Android
@@ -19,7 +19,6 @@
     // XML
     "redhat.vscode-xml",
     // Linters
-    "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
     "DavidAnson.vscode-markdownlint",
     "streetsidesoftware.code-spell-checker",

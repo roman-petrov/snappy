@@ -24,6 +24,8 @@ export * from "./BuildSsr";
 
 export * from "./Cert";
 
+export * from "./Check";
+
 export * from "./Ci";
 
 export * from "./Cspell";
@@ -54,6 +56,10 @@ export * from "./EslintFix";
 
 export * from "./FinishFeature";
 
+export * from "./Fmt";
+
+export * from "./FmtFix";
+
 export * from "./JavaFormat";
 
 export * from "./JavaFormatFix";
@@ -64,11 +70,9 @@ export * from "./Knip";
 
 export * from "./Lint";
 
+export * from "./LintFix";
+
 export * from "./Markdownlint";
-
-export * from "./Prettier";
-
-export * from "./PrettierFix";
 
 export * from "./RunCommand";
 
@@ -88,4 +92,4 @@ export * from "./StylelintFix";
 
 export * from "./Test";
 
-export * from "./Tsc";
+export * from "./Verify";

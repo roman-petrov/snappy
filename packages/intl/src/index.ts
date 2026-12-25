@@ -4,13 +4,9 @@
 /* eslint-disable functional/no-expression-statements */
 import { Locale } from "./Locale";
 
-export { Bilingual } from "./Bilingual";
+export * from "./Bilingual";
 
-export type * from "./Bilingual";
-
-export { Locale } from "./Locale";
-
-export type * from "./Locale";
+export * from "./Locale";
 
 let currentLocale: Locale | undefined;
 

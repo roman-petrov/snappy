@@ -71,10 +71,10 @@ export const McpToolColor: McpTool = server => {
           ok: true as const,
           ...formatted({
             ...toOklch(base),
-            ...(l === undefined ? {} : { l }),
-            ...(c === undefined ? {} : { c }),
-            ...(h === undefined ? {} : { h }),
-            ...(alpha === undefined ? {} : { alpha }),
+            ...(l !== undefined && { l }),
+            ...(c !== undefined && { c }),
+            ...(h !== undefined && { h }),
+            ...(alpha !== undefined && { alpha }),
             mode: `oklch` as const,
           }),
         };

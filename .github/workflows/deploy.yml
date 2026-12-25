@@ -71,7 +71,7 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
           ssh -o StrictHostKeyChecking=no "${SSH_USER}@${SSH_HOST}" "SECRETS_KEY=$(printf '%q' "${SECRETS_KEY}") bash -s" <<EOF
-          $(cat .github/scripts/setup_node.sh .github/scripts/setup_bun.sh .github/scripts/setup_pm2.sh .github/scripts/deploy.sh)
+          $(cat .github/scripts/setup_mise.sh .github/scripts/setup_pm2.sh .github/scripts/deploy.sh)
           EOF
 
       - name: 🩺 Health check

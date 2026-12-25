@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-misused-spread */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable functional/immutable-data */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-let */

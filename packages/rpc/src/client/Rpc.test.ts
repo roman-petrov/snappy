@@ -219,18 +219,21 @@ describe(`Rpc`, () => {
   it(`keeps signed out when signOut wins over in-flight signIn adopt`, async () => {
     state.clients.length = 0;
     const contract = Contract.define<Modules>()({ path: `/rpc` });
-    const box: { api?: Awaited<ReturnType<typeof connect>> } = {};
+    const hooks = { onOpen: () => undefined };
 
-    box.api = await connect(contract, {
+    const api = await connect(contract, {
       auth: { signedIn: async () => false, signIn: async () => ({ status: `ok` }), signOut: async () => undefined },
       onOpen: () => {
-        void box.api?.auth.signOut();
+        hooks.onOpen();
       },
     });
+    hooks.onOpen = () => {
+      void api.auth.signOut();
+    };
 
-    await box.api.auth.signIn();
+    await api.auth.signIn();
 
-    expect(box.api.auth()).toBe(false);
+    expect(api.auth()).toBe(false);
     expect(state.clients[0]?.close).toHaveBeenCalledWith();
   });
 

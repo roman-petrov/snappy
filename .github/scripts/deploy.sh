@@ -16,8 +16,7 @@ tar -xzf "${ARCHIVE}" -C "${DEPLOY_PATH}"
 rm -f "${ARCHIVE}"
 cd "${DEPLOY_PATH}"
 
-setup_node
-setup_bun
+setup_mise
 setup_pm2
 
 echo '.'

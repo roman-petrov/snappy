@@ -78,7 +78,7 @@ const spawnGradle = async (
 ) => {
   const command = process.platform === `win32` ? [`cmd.exe`, `/d`, `/c`, `gradlew.bat`, task] : [gradlew(root), task];
 
-  return Process.spawn(androidDir(root), command, { ...(capture ? { capture: true } : {}), env });
+  return Process.spawn(androidDir(root), command, { ...(capture && { capture: true }), env });
 };
 
 const gradle = async (root: string, task: string, capture: boolean, prefix: string) =>

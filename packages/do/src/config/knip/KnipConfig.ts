@@ -1,14 +1,15 @@
 import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
+  bun: { entry: [`**/*.{test,spec}.{ts,tsx}`] },
   ignore: [`packages/**/generated/**`],
   ignoreDependencies: [`@testing-library/react`, `vitest`],
   ignoreExportsUsedInFile: true,
   ignoreIssues: { "**/*.module.scss.d.ts": [`exports`], "**/entry-server.tsx": [`exports`] },
-  vitest: { config: [`vitest.config.ts`] },
+  vitest: false,
   workspaces: {
     ".": {
-      entry: [`auth.ts`, `cspell.config.js`, `eslint.config.js`, `prettier.config.js`, `stylelint.config.js`],
+      entry: [`auth.ts`, `cspell.config.js`, `eslint.remaining.config.js`, `stylelint.config.js`],
       ignoreDependencies: [`@knip/mcp`, `actions-up`, `@snappy/coder-cli`, `vite`],
     },
     "packages/admin": { entry: [`index.html`], ignoreDependencies: [`@snappy/theme`] },
@@ -23,10 +24,8 @@ const config: KnipConfig = {
         `@testing-library/dom`,
         `@typescript-eslint/parser`,
         `cspell`,
-        `eslint-import-resolver-typescript`,
         `jscpd`,
         `markdownlint-cli`,
-        `prettier-plugin-pkg`,
         `stylelint-config-recess-order`,
         `stylelint-config-standard-scss`,
         `stylelint-order`,

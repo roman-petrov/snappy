@@ -1,5 +1,4 @@
 /* eslint-disable functional/no-expression-statements */
-/* eslint-disable no-use-before-define */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */

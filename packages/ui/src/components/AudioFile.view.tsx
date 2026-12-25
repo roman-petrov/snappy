@@ -27,6 +27,10 @@ export const AudioFileView = ({ audioRef, cn, file, onEnded, playing, src, toggl
         </div>
       }
     />
-    {src === `` ? undefined : <audio className={styles.hidden} onEnded={onEnded} ref={audioRef} src={src} />}
+    {src === `` ? undefined : (
+      <audio className={styles.hidden} onEnded={onEnded} ref={audioRef} src={src}>
+        <track kind="captions" />
+      </audio>
+    )}
   </>
 );

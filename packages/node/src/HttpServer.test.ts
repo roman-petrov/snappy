@@ -138,7 +138,7 @@ describe(`HttpServer`, () => {
       const response = await fetch(`${url}/`);
 
       expect(response.status).toBe(HttpStatus.ok);
-      await expect(response.text()).rejects.toThrow(`terminated`);
+      await expect(response.text()).rejects.toThrow(`ECONNRESET`);
     });
   });
 });

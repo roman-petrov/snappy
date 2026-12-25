@@ -5,22 +5,25 @@
     "packages/*"
   ],
   "scripts": {
+    "check": "do check",
     "ci": "do ci",
     "cspell": "do cspell",
     "dev": "do dev",
     "eslint": "do eslint",
     "eslint-fix": "do eslint-fix",
+    "fmt": "do fmt",
+    "fmt-fix": "do fmt-fix",
     "java-format": "do java-format",
     "java-format-fix": "do java-format-fix",
     "jscpd": "do jscpd",
     "knip": "do knip",
+    "lint": "do lint",
+    "lint-fix": "do lint-fix",
     "markdownlint": "do markdownlint",
-    "prettier": "do prettier",
-    "prettier-fix": "do prettier-fix",
     "run": "do run",
     "stylelint": "do stylelint",
     "stylelint-fix": "do stylelint-fix",
-    "tsc": "do tsc"
+    "verify": "do verify"
   },
   "dependencies": {
     "@snappy/app-server": "workspace:*",
@@ -34,10 +37,11 @@
   "devDependencies": {
     "@knip/mcp": "^0.0.42",
     "actions-up": "^2.1.0",
-    "jsdom": "^31.3.0"
+    "jsdom": "^31.3.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "overrides": {
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "zod": "4.6.7"
   },
   "patchedDependencies": {

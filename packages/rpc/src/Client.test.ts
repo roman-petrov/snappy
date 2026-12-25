@@ -70,7 +70,12 @@ vi.stubGlobal(`location`, { host: `example.test`, protocol: `http:` });
 const clientModule = await import(`./Client`);
 const createClient = clientModule.Client;
 const builders = Procedure.scope<object, object>(() => ({}));
-const withInput = builders.query(z.object({ n: z.number() }), async ({ input }) => input.n);
+
+const withInput = builders.query(
+  z.lazy(() => z.object({ n: z.number() })),
+  async ({ input }) => input.n,
+);
+
 const withoutInput = builders.query(async () => `ok`);
 
 type Api = { a: { b: typeof withInput; c: typeof withoutInput } };

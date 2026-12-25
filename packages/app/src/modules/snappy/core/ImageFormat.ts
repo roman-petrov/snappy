@@ -121,8 +121,8 @@ const request = (answers: StaticFormAnswers, model: AiImageModel, format?: Stati
   const resolution = model.imageResolutions.find(value => value === resolutionValue);
 
   return ImageSize.request(model.imageConfigKind, {
-    ...(orientation === undefined ? {} : orientationFields(model, orientation)),
-    ...(resolution === undefined ? {} : { resolution }),
+    ...(orientation !== undefined && orientationFields(model, orientation)),
+    ...(resolution !== undefined && { resolution }),
   });
 };
 

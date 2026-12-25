@@ -19,7 +19,7 @@ const bind = <Type extends AiModelType, Bound>(
 ) => {
   const catalog: AiModelEntry & { type: Type } = {
     capabilities,
-    ...(cost === undefined ? {} : { cost }),
+    ...(cost !== undefined && { cost }),
     matches: Matches.name(name),
     name,
     source: `ai-tunnel`,

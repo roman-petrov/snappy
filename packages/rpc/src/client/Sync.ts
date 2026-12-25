@@ -134,11 +134,11 @@ const watchList = (store: ListStore, $revision: StoreType<number>) => {
   const methods = {
     append,
     load,
-    ...(create === undefined ? {} : { create }),
-    ...(patch === undefined ? {} : { patch }),
-    ...(read === undefined ? {} : { read }),
-    ...(remove === undefined ? {} : { remove }),
-    ...(update === undefined ? {} : { update }),
+    ...(create !== undefined && { create }),
+    ...(patch !== undefined && { patch }),
+    ...(read !== undefined && { read }),
+    ...(remove !== undefined && { remove }),
+    ...(update !== undefined && { update }),
   };
 
   const use = (input?: unknown) => {
@@ -184,15 +184,15 @@ const watchList = (store: ListStore, $revision: StoreType<number>) => {
       ...methods,
       hasMore,
       items,
-      ...(cursor === undefined ? {} : { cursor }),
-      ...(nextCursor === undefined ? {} : { nextCursor }),
-      ...(page === undefined ? {} : { page }),
-      ...(total === undefined ? {} : { total }),
+      ...(cursor !== undefined && { cursor }),
+      ...(nextCursor !== undefined && { nextCursor }),
+      ...(page !== undefined && { page }),
+      ...(total !== undefined && { total }),
     };
   };
 
-  return Object.assign(use, store, {
-    ...(read === undefined
+  const itemApi =
+    read === undefined
       ? {}
       : {
           item: (input: unknown) => {
@@ -239,8 +239,9 @@ const watchList = (store: ListStore, $revision: StoreType<number>) => {
               ? current
               : ([current, async (fields: object) => update({ ...fields, id })] as const);
           },
-        }),
-  });
+        };
+
+  return Object.assign(use, store, itemApi);
 };
 
 const wrapMap = <TIn extends Record<string, unknown>, TOut>(map: TIn, wrap: (value: TIn[keyof TIn & string]) => TOut) =>
@@ -275,8 +276,8 @@ const scope = ({
     lists?: TLists;
   }): DocsOf<TDocs> & ListsWithUseOf<TLists> =>
     ({
-      ...(config.docs === undefined ? {} : docs(config.docs)),
-      ...(config.lists === undefined ? {} : lists(config.lists)),
+      ...(config.docs !== undefined && docs(config.docs)),
+      ...(config.lists !== undefined && lists(config.lists)),
     }) as DocsOf<TDocs> & ListsWithUseOf<TLists>;
 
   return { ...sync, docs, lists, mirror, resources };

@@ -19,7 +19,7 @@ const request = (
   kind === `flux` && width !== undefined && height !== undefined
     ? { imageConfig: { height, width } }
     : kind === `gemini` && (aspectRatio !== undefined || resolution !== undefined)
-      ? { imageConfig: { aspectRatio: aspectRatio ?? `1:1`, ...(resolution === undefined ? {} : { resolution }) } }
+      ? { imageConfig: { aspectRatio: aspectRatio ?? `1:1`, ...(resolution !== undefined && { resolution }) } }
       : size === undefined
         ? {}
         : { size };
@@ -38,7 +38,7 @@ const apiBody = (imageConfig: AiImageConfig) =>
     ? { height: imageConfig.height, width: imageConfig.width }
     : {
         aspect_ratio: imageConfig.aspectRatio,
-        ...(imageConfig.resolution === undefined ? {} : { image_size: imageConfig.resolution }),
+        ...(imageConfig.resolution !== undefined && { image_size: imageConfig.resolution }),
       };
 
 export const ImageSize = { apiBody, orientation, orientationOf, request };

@@ -8,23 +8,23 @@ export type ImageToolInput = ImageToolFields & { prompt: string };
 const fluxMaxDimension = 4096;
 const fluxMinDimension = 64;
 
-const fluxDimension = z
-  .number()
-  .int()
-  .min(fluxMinDimension)
-  .max(fluxMaxDimension)
-  .multipleOf(16)
-  .optional()
-  .describe(`Output dimension in pixels: multiple of 16, up to 4 megapixels total. Pass width and height together.`);
-
 const sizeField = (model: AiImageModel) =>
   z
     .enum(model.imageSizes as [AiImageSize, ...AiImageSize[]])
     .optional()
     .describe(`Output size in pixels. Default: ${model.defaultImageSize}. Omit unless composition depends on it.`);
 
-const fields = (model: AiImageModel) =>
-  model.imageConfigKind === `flux`
+const fields = (model: AiImageModel) => {
+  const fluxDimension = z
+    .number()
+    .int()
+    .min(fluxMinDimension)
+    .max(fluxMaxDimension)
+    .multipleOf(16)
+    .optional()
+    .describe(`Output dimension in pixels: multiple of 16, up to 4 megapixels total. Pass width and height together.`);
+
+  return model.imageConfigKind === `flux`
     ? { height: fluxDimension, size: sizeField(model), width: fluxDimension }
     : model.imageConfigKind === `gemini`
       ? {
@@ -39,6 +39,7 @@ const fields = (model: AiImageModel) =>
           size: sizeField(model),
         }
       : { size: sizeField(model) };
+};
 
 const inputSchema = <TShape extends z.ZodRawShape = Record<string, never>>(
   model: AiImageModel,

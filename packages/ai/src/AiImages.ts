@@ -35,9 +35,9 @@ const generate = async (
     await AiHttp.postJson<ImageResponse>(http, `/images/generations`, {
       model,
       prompt,
-      ...(quality === undefined ? {} : { quality }),
-      ...(size === undefined ? {} : { size }),
-      ...(imageConfig === undefined ? {} : { image_config: ImageSize.apiBody(imageConfig) }),
+      ...(quality !== undefined && { quality }),
+      ...(size !== undefined && { size }),
+      ...(imageConfig !== undefined && { image_config: ImageSize.apiBody(imageConfig) }),
     }),
   );
 

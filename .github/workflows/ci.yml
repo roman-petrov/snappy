@@ -26,12 +26,14 @@ jobs:
             arg: build:app-android
           - name: 🧪 test
             arg: test
-          - name: 📘 tsc
-            arg: tsc
+          - name: 📘 check
+            arg: check
+          - name: 🔍 lint
+            arg: lint
           - name: 🔍 eslint
             arg: eslint
-          - name: ✨ prettier
-            arg: prettier
+          - name: ✨ fmt
+            arg: fmt
           - name: ☕ java-format
             arg: java-format
           - name: 📝 cspell

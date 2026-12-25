@@ -1,4 +1,3 @@
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/consistent-return */
 /* eslint-disable @typescript-eslint/no-invalid-void-type */
 /* eslint-disable functional/no-loop-statements */
@@ -94,9 +93,9 @@ export const AgentFeedHandle = ({ commit }: AgentFeedHandleConfig) => {
         model: model.name,
         src: ``,
         type: `image`,
-        ...(edit === undefined ? {} : { edit }),
-        ...(imageConfig === undefined ? {} : { imageConfig }),
-        ...(size === undefined ? {} : { size }),
+        ...(edit !== undefined && { edit }),
+        ...(imageConfig !== undefined && { imageConfig }),
+        ...(size !== undefined && { size }),
       },
       done: Promise.withResolvers(),
       locale,

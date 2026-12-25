@@ -48,7 +48,7 @@ export const Cover = ({ drag, onDismiss, onMove, onPhase, root, track, underlay 
     const faded = underlay?.fade?.() === true;
 
     return {
-      ...(faded ? { opacity: 1 - reveal } : {}),
+      ...(faded && { opacity: 1 - reveal }),
       transform: { scale: 1 - reveal * underlayScale, translateX: -width * reveal * underlayShift },
     };
   };

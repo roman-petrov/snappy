@@ -24,7 +24,7 @@ export const SiteHeaderMenu = ({ close, followSection, links, open, openMenu }: 
     </span>
     {open ? (
       <div className={styles.menu}>
-        <div className={styles.backdrop} onClick={close} />
+        <div className={styles.backdrop} onClick={close} role="presentation" />
         <div className={_.cn(styles.panel, $.surface(`surface`), $.elevation(`e2`), $.radius(`lg`))}>
           <div className={styles.panelHead}>
             <SystemButtons />

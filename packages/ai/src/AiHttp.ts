@@ -6,7 +6,7 @@ export type AiHttpConfig = { apiKey: string; baseUrl: string };
 
 const headers = (apiKey: string, contentType?: MimeType) => ({
   Authorization: `Bearer ${apiKey}`,
-  ...(contentType === undefined ? {} : { "Content-Type": contentType }),
+  ...(contentType !== undefined && { "Content-Type": contentType }),
 });
 
 const post = async (config: AiHttpConfig, path: string, body: BodyInit, contentType?: MimeType) => {
