@@ -5,4 +5,5 @@ export const Verify: Command = {
   description: `Check all.`,
   label: `🛡️ Verify`,
   name: `verify`,
+  parallel: true,
 };

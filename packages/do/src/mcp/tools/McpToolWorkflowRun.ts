@@ -26,7 +26,7 @@ export const McpToolWorkflowRun: McpTool = (server, { root }) => {
         `Run one monorepo script by name from the script field (each entry is name: what it does).`,
         `Use the smallest script that fits.`,
         `Names ending in -fix apply fixes; the same name without -fix only checks.`,
-        `Composite scripts run steps in order; on failure, fix and run again.`,
+        `Parallel composites run independent steps together and wait for every step; sequential composites still run in order. On failure, fix and run again.`,
         `Long-running scripts start in the background and return immediately with local URLs.`,
       ].join(` `),
       inputSchema,

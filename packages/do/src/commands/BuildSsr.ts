@@ -22,6 +22,7 @@ export const BuildSsrRun = async (root: string, { capture }: RunOptions): Promis
 export const BuildSsr: Command = {
   description: `Build site SSR for production.`,
   label: `⚡ SSR`,
+  locks: [`dist-site`],
   name: `build:ssr`,
   run: BuildSsrRun,
 };

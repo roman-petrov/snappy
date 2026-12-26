@@ -34,6 +34,8 @@ jobs:
             arg: eslint
           - name: ✨ fmt
             arg: fmt
+          - name: 🎨 stylelint
+            arg: stylelint
           - name: ☕ java-format
             arg: java-format
           - name: 📝 cspell

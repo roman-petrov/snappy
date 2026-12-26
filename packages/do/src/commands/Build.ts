@@ -5,4 +5,5 @@ export const Build: Command = {
   description: `Build site, app, admin, API server, and Android app for production.`,
   label: `📦 Build`,
   name: `build`,
+  parallel: true,
 };

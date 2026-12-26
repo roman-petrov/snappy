@@ -2,8 +2,16 @@ import type { SpawnResult } from "@snappy/node";
 import type { ChildProcess } from "node:child_process";
 
 export type Command =
-  | { children: readonly string[]; description: string; label: string; mcp?: false; name: string }
-  | { description: string; interactive?: true; label: string; mcp?: false; name: string; run: CommandRun };
+  | { children: readonly string[]; description: string; label: string; mcp?: false; name: string; parallel?: true }
+  | {
+      description: string;
+      interactive?: true;
+      label: string;
+      locks?: readonly string[];
+      mcp?: false;
+      name: string;
+      run: CommandRun;
+    };
 
 export type CommandRun = (root: string, options: RunOptions) => Promise<RunResult> | RunResult;
 

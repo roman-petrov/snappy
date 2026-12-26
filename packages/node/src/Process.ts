@@ -43,8 +43,16 @@ const readStream = async (stream: null | Readable): Promise<string> =>
 
 const waitExit = async (proc: ChildProcess): Promise<number> =>
   new Promise((resolve, reject) => {
-    proc.on(`close`, (code: null | number) => resolve(code ?? 0));
-    proc.on(`error`, reject);
+    if (proc.exitCode !== null || proc.signalCode !== null) {
+      resolve(proc.exitCode ?? 1);
+
+      return;
+    }
+
+    proc.once(`close`, (code: null | number) => {
+      resolve(code ?? 0);
+    });
+    proc.once(`error`, reject);
   });
 
 export type SpawnResult = { exitCode: number; stderr: string; stdout: string };
@@ -52,14 +60,15 @@ export type SpawnResult = { exitCode: number; stderr: string; stdout: string };
 const exitCode = (result: number | SpawnResult) => (_.isObject(result) ? result.exitCode : result);
 
 const waitOrCapture = async (proc: ChildProcess, capture: boolean): Promise<number | SpawnResult> => {
+  const closed = waitExit(proc);
+
   if (capture && proc.stdout !== null && proc.stderr !== null) {
-    const [stdout, stderr] = await Promise.all([readStream(proc.stdout), readStream(proc.stderr)]);
-    const code = await waitExit(proc);
+    const [stdout, stderr, code] = await Promise.all([readStream(proc.stdout), readStream(proc.stderr), closed]);
 
     return { exitCode: code, stderr, stdout };
   }
 
-  return waitExit(proc);
+  return closed;
 };
 
 const spawn = async (

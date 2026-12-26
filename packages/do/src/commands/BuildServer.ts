@@ -9,6 +9,7 @@ import { BuildSsrRun } from "./BuildSsr";
 export const BuildServer: Command = {
   description: `Build SSR and API server for production.`,
   label: `🏭 Server`,
+  locks: [`dist-site`],
   name: `build:server`,
   run: async (root, options) => {
     const ssr = await BuildSsrRun(root, options);

@@ -101,3 +101,8 @@ export const CommandRegistry = [
 ] as const;
 
 export type CommandName = (typeof CommandRegistry)[number][`name`];
+
+export const definitionOf = (name: string) => CommandRegistry.find(command => command.name === name);
+
+export const childNames = (children: readonly string[]) =>
+  children.filter((child): child is CommandName => CommandRegistry.some(command => command.name === child));

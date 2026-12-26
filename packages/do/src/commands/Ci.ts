@@ -5,4 +5,5 @@ export const Ci: Command = {
   description: `Run tests, check, and build for production.`,
   label: `🔁 CI`,
   name: `ci`,
+  parallel: true,
 };
