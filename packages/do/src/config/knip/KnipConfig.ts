@@ -9,8 +9,9 @@ const config: KnipConfig = {
   vitest: false,
   workspaces: {
     ".": {
-      entry: [`auth.ts`, `cspell.config.js`, `eslint.remaining.config.js`, `stylelint.config.js`],
+      entry: [`auth.ts`, `cspell.config.js`, `eslint.remaining.config.js`, `prisma.config.ts`, `stylelint.config.js`],
       ignoreDependencies: [`@knip/mcp`, `actions-up`, `@snappy/coder-cli`, `vite`],
+      prisma: { config: [], entry: [`packages/db-core/prisma/schema.prisma`] },
     },
     "packages/admin": { entry: [`index.html`], ignoreDependencies: [`@snappy/theme`] },
     "packages/ai-stream": { ignoreDependencies: [`@fontsource/google-sans-code`, `@snappy/theme`] },
