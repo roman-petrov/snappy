@@ -3,7 +3,7 @@ declare const __PresetFlowTap: {
   readonly fuchsia: "fuchsia";
   readonly art: "art";
   readonly content: "content";
-  readonly orange: "orange";
   readonly title: "title";
+  readonly orange: "orange";
 };
 export default __PresetFlowTap;

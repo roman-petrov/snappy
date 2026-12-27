@@ -3,6 +3,9 @@
 [install]
 linker = "hoisted"
 
+[serve.static]
+plugins = ["./packages/do/src/BunScss.ts"]
+
 [fmt]
 arrowParens = "avoid"
 endOfLine = "auto"
@@ -815,6 +818,19 @@ files = ["**/*.test.ts", "**/*.test.tsx"]
 "vitest/valid-title" = ["warn", { ignoreTypeOfDescribeName = false, allowArguments = false, disallowedWords = [] }]
 
 [[lint.overrides]]
+files = [
+  "packages/core/src/StructuredPrompt.test.ts",
+  "packages/router/src/Router.test.ts",
+  "packages/rpc/src/Endpoint.test.ts",
+  "packages/rpc/src/Procedure.test.ts",
+  "packages/rpc/src/SyncManifest.test.ts",
+]
+rules = { "vitest/expect-expect" = "off" }
+
+[[lint.overrides]]
+files = ["packages/motion/src/SlideTrack.test.ts"]
+rules = { "vitest/prefer-spy-on" = "off" }
+[[lint.overrides]]
 files = ["**/*.js"]
 
 [lint.overrides.rules]
@@ -827,7 +843,6 @@ files = ["**/*.js"]
 "@typescript-eslint/no-base-to-string" = "off"
 "@typescript-eslint/no-deprecated" = "off"
 "@typescript-eslint/no-duplicate-type-constituents" = "off"
-"@typescript-eslint/no-floating-promises" = "off"
 "@typescript-eslint/no-for-in-array" = "off"
 "@typescript-eslint/no-generated-empty-object-type" = "off"
 "@typescript-eslint/no-implied-eval" = "off"
@@ -940,3 +955,4 @@ environment = "node"
 globals = "vitest"
 pathIgnorePatterns = ["**/dist/**", "**/node_modules/**", "**/packages/app-android/**"]
 preload = ["./packages/do/src/bunTest.setup.ts"]
+

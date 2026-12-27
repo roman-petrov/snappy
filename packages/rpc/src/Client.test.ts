@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/require-await */
 /* eslint-disable func-names */
 /* eslint-disable prefer-arrow-callback */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { z } from "zod";
 

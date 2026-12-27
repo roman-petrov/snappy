@@ -1,5 +1,6 @@
 /* @vitest-environment jsdom */
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { act, render } from "@testing-library/react";
 import { type Ref, useImperativeHandle } from "react";
 import { describe, expect, it, vi } from "vitest";

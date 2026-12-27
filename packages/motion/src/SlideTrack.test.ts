@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 /* eslint-disable @typescript-eslint/max-params */
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
-/* eslint-disable vitest/prefer-spy-on */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { _, type Gesture } from "@snappy/core";
 import { describe, expect, it, vi } from "vitest";
 

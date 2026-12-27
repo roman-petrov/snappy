@@ -1,4 +1,5 @@
 /* @vitest-environment jsdom */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { describe, expect, it, vi } from "vitest";
 
 const { bridgeAvailable } = vi.hoisted(() => ({ bridgeAvailable: { value: false } }));

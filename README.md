@@ -105,7 +105,6 @@ locally.
 ## 🛠️ Technologies
 
 - 🟦 [TypeScript](https://www.typescriptlang.org/)
-- ⚡ [Vite](https://vite.dev/)
 - 📦 [Bun](https://bun.com/)
 - ⚛️ [React](https://react.dev/)
 - 🔐 [Better Auth](https://www.better-auth.com/)

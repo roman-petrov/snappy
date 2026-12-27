@@ -20,7 +20,6 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@snappy/do": "workspace:*",
     "@types/react": "^19.3.4"
   }
 }

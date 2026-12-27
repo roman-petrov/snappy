@@ -1,4 +1,3 @@
-/* eslint-disable vitest/expect-expect */
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { StructuredPrompt, type StructuredPromptSection } from "./StructuredPrompt";

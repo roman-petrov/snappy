@@ -1,11 +1,11 @@
-import code from "../fixtures/code.md?raw";
-import emphasis from "../fixtures/emphasis.md?raw";
-import headings from "../fixtures/headings.md?raw";
-import links from "../fixtures/links.md?raw";
-import lists from "../fixtures/lists.md?raw";
-import quotes from "../fixtures/quotes.md?raw";
-import showcase from "../fixtures/showcase.md?raw";
-import table from "../fixtures/table.md?raw";
+import code from "../fixtures/code.md" with { type: "text" };
+import emphasis from "../fixtures/emphasis.md" with { type: "text" };
+import headings from "../fixtures/headings.md" with { type: "text" };
+import links from "../fixtures/links.md" with { type: "text" };
+import lists from "../fixtures/lists.md" with { type: "text" };
+import quotes from "../fixtures/quotes.md" with { type: "text" };
+import showcase from "../fixtures/showcase.md" with { type: "text" };
+import table from "../fixtures/table.md" with { type: "text" };
 
 export const FixtureIds = [`showcase`, `emphasis`, `code`, `table`, `lists`, `quotes`, `links`, `headings`] as const;
 

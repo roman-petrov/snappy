@@ -18,6 +18,7 @@ wouter
 vectordrawable
 fileprovider
 selfsigned
+lightningcss
 ollama
 topup
 lancedb

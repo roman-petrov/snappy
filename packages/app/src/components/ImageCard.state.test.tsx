@@ -1,5 +1,6 @@
 /* @vitest-environment jsdom */
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import type { AiImageModel } from "@snappy/ai";
 
 import { act, render } from "@testing-library/react";

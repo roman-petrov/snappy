@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { Unicode } from "@snappy/core";
 import { describe, expect, it, vi } from "vitest";
 

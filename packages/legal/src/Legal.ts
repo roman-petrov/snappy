@@ -1,9 +1,9 @@
 import { i, type Locale } from "@snappy/intl";
 
-import privacyEn from "../content/privacy.en.html?raw";
-import privacyRu from "../content/privacy.ru.html?raw";
-import termsEn from "../content/terms.en.html?raw";
-import termsRu from "../content/terms.ru.html?raw";
+import privacyEn from "../content/privacy.en.html" with { type: "text" };
+import privacyRu from "../content/privacy.ru.html" with { type: "text" };
+import termsEn from "../content/terms.en.html" with { type: "text" };
+import termsRu from "../content/terms.ru.html" with { type: "text" };
 
 export type LegalVariant = `privacy` | `terms`;
 

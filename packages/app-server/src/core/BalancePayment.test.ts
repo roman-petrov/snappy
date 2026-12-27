@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import type { PaymentProvider } from "@snappy/payment";
 
 import { describe, expect, it, vi } from "vitest";

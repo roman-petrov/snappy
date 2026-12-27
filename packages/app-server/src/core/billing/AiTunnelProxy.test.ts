@@ -1,5 +1,6 @@
 // cspell:word aitunnel
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import type { Db, DbUser } from "@snappy/db";
 import type { FastifyInstance } from "fastify";
 

@@ -1,4 +1,5 @@
 /* @vitest-environment jsdom */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";

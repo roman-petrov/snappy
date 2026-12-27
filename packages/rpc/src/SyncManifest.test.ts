@@ -1,5 +1,4 @@
 /* @vitest-environment node */
-/* eslint-disable vitest/expect-expect */
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { type DocsFromSync, type ListsFromSync, SyncManifest } from "./SyncManifest";

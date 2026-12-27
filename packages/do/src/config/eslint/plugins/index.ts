@@ -10,13 +10,11 @@ import pluginStylistic from "./Stylistic";
 import pluginTypeScriptESLint from "./TypeScriptESLint";
 import pluginUnicorn from "./Unicorn";
 import pluginUnusedImports from "./UnusedImports";
-import pluginVitest from "./ViTest";
 
 export default [
   ...pluginStylistic,
   ...pluginPerfectionist,
   ...pluginTypeScriptESLint,
-  ...pluginVitest,
   ...pluginUnicorn,
   ...pluginFunctional,
   ...pluginCheckFile,

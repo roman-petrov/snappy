@@ -1,4 +1,5 @@
 /* @vitest-environment jsdom */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import type { ReactElement } from "react";
 
 import { _ } from "@snappy/core";

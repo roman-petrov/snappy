@@ -28,7 +28,7 @@
     "target": "ESNext",
     "useDefineForClassFields": true,
     "verbatimModuleSyntax": true,
-    "types": ["vite/client", "bun"]
+    "types": ["bun", "bun-types/vitest-globals"]
   },
   "exclude": [".jscpd", "**/dist/**", "**/migration-source/**", "**/node_modules/**"],
   "include": ["./**/*.*"]

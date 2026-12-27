@@ -1,4 +1,5 @@
 /* @vitest-environment jsdom */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 

@@ -1,6 +1,7 @@
 /* @vitest-environment node */
 /* eslint-disable unicorn/prefer-includes-over-repeated-comparisons */
 /* eslint-disable @typescript-eslint/require-await */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import type { RpcProcedure } from "../Procedure";

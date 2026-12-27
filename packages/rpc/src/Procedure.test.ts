@@ -1,6 +1,5 @@
 /* @vitest-environment node */
 /* eslint-disable @typescript-eslint/require-await */
-/* eslint-disable vitest/expect-expect */
 
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";

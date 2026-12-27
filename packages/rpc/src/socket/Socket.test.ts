@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 /* eslint-disable func-names */
 /* eslint-disable object-shorthand */
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { describe, expect, it, vi } from "vitest";
 
 import { Socket } from "./Socket";

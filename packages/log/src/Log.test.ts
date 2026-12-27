@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { describe, expect, it, vi } from "vitest";
 
 const paymentInfo = vi.hoisted(() => vi.fn());

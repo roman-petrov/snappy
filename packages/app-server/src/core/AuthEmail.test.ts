@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-floating-promises */
 import { Config } from "@snappy/config";
 import { _ } from "@snappy/core";
 import { APIError } from "better-auth/api";
