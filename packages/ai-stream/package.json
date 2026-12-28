@@ -14,13 +14,13 @@
     "@snappy/browser": "workspace:*",
     "@snappy/core": "workspace:*",
     "@snappy/platform": "workspace:*",
-    "@snappy/remend": "workspace:*",
     "@snappy/store": "workspace:*",
     "@snappy/theme": "workspace:*",
     "@snappy/ui": "workspace:*",
     "lucide-react": "^1.93.0",
     "marked": "^18.4.2",
     "react": "^19.3.1",
+    "remend": "^1.5.3",
     "shiki": "^4.6.1"
   },
   "devDependencies": {

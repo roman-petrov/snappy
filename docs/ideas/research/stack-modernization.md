@@ -1,4 +1,4 @@
-<!-- cspell:word bunfig oRPC TanStack Streamdown remend lockfile tsx globby LightningCSS PostCSS sass-embedded WebSocket postcss-selector-parser WebView Capacitor OpenAPI -->
+<!-- cspell:word bunfig oRPC TanStack Streamdown lockfile tsx globby LightningCSS PostCSS sass-embedded WebSocket postcss-selector-parser WebView Capacitor OpenAPI -->
 
 # 🧰 Stack modernization on Bun
 
@@ -13,7 +13,6 @@ quality bar.
 
 ## 🔍 Current stack
 
-- **Streaming markdown:** custom `@snappy/remend` (~1 000 production lines + ~1 000 test lines).
 - **RPC and Sync:** custom `@snappy/rpc` (~2.1k production lines + ~2.6k test lines).
 - **Styles build:** `BunScss` + PostCSS + `postcss-selector-parser` + LightningCSS + `sass-embedded`.
 - **Tooling:** `do` runner, `tsx`, `globby`, `yaml`, and ESLint for plugin and custom rules next to native `bun lint`.
@@ -21,16 +20,6 @@ quality bar.
 - **Android:** custom WebView host (~1.1k Java lines in `packages/app-android`).
 
 ## 🚀 Opportunities
-
-### 🩹 Remend
-
-**Custom markdown repair → npm `remend`** (medium impact, low risk).
-
-- `packages/remend` has ~1 000 production lines for fixing incomplete streaming Markdown.
-- `remend` from Vercel/Streamdown is a zero-dependency package with the same purpose.
-- Keep Snappy tests as a conformance suite; compare tables, nested lists, links, and emphasis edge cases.
-- Do **not** replace all of `ai-stream` with Streamdown: custom themes, interactive tables/lists, and streaming Shiki
-  highlighting are product-specific.
 
 ### 🛠️ Tooling quick wins
 
@@ -89,8 +78,7 @@ Small, safe simplifications:
 
 - **Phase 1 — quick wins:** remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for `bun check`;
   `--production` and binary analysis for `bun compile`.
-- **Phase 2 — code reduction:** replace custom `remend` with npm `remend` after conformance tests; optional YAML
-  cleanup; optional Bun CSS modules experiment.
+- **Phase 2 — cleanup:** optional YAML cleanup; optional Bun CSS modules experiment.
 - **Phase 3 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and further migration of supported
   ESLint rules to Bun lint as it evolves.
 

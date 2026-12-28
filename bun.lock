@@ -89,13 +89,13 @@
         "@snappy/browser": "workspace:*",
         "@snappy/core": "workspace:*",
         "@snappy/platform": "workspace:*",
-        "@snappy/remend": "workspace:*",
         "@snappy/store": "workspace:*",
         "@snappy/theme": "workspace:*",
         "@snappy/ui": "workspace:*",
         "lucide-react": "^1.93.0",
         "marked": "^18.4.2",
         "react": "^19.3.1",
+        "remend": "^1.5.3",
         "shiki": "^4.6.1",
       },
       "devDependencies": {
@@ -439,13 +439,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@snappy/browser": "workspace:*",
-        "@snappy/core": "workspace:*",
-      },
-    },
-    "packages/remend": {
-      "name": "@snappy/remend",
-      "version": "0.0.0",
-      "dependencies": {
         "@snappy/core": "workspace:*",
       },
     },
@@ -1280,8 +1273,6 @@
     "@snappy/payment": ["@snappy/payment@workspace:packages/payment"],
 
     "@snappy/platform": ["@snappy/platform@workspace:packages/platform"],
-
-    "@snappy/remend": ["@snappy/remend@workspace:packages/remend"],
 
     "@snappy/router": ["@snappy/router@workspace:packages/router"],
 
@@ -2368,6 +2359,8 @@
     "regexp.prototype.flags": ["regexp.prototype.flags@1.5.4", "", { "dependencies": { "call-bind": "^1.0.8", "define-properties": "^1.2.1", "es-errors": "^1.3.0", "get-proto": "^1.0.1", "gopd": "^1.2.0", "set-function-name": "^2.0.2" } }, "sha512-dYqgNSZbDwkaJ2ceRd9ojCGjBq+mOm9LmtXnAnEGyHhN/5R7iDW2TRw3h+o/jCFxus3P2LfWIIiwowAjANm7IA=="],
 
     "regjsparser": ["regjsparser@0.13.4", "", { "dependencies": { "jsesc": "~3.1.0" }, "bin": { "regjsparser": "bin/parser" } }, "sha512-EWV80YgFaVgFrjGCAsV7oybp4GOxbls5RzBg8OB0nKEVXsBJR1JlV8Di1JhCROg3MzTfe1RI8yitIm1eOs68iA=="],
+
+    "remend": ["remend@1.5.3", "", {}, "sha512-xoheGGccgQeXCZ9QxMOtew2R9SvYylVAbCQwSrWeNJrMpZ7FViSE/HPqZceDrVqXGs/NyBxTjLyyzCMpx/1oTw=="],
 
     "require-from-string": ["require-from-string@2.0.2", "", {}, "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="],
 

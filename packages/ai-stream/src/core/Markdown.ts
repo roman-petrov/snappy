@@ -3,14 +3,14 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 import { _ } from "@snappy/core";
-import { Remend } from "@snappy/remend";
 import { Marked, type Token, type Tokens } from "marked";
+import remend from "remend";
 
 import type { ListItem, ListPiece, Piece, TablePiece, TableRow } from "./Types";
 
 const marked = new Marked({ async: false, breaks: true, gfm: true });
 
-marked.use({ hooks: { preprocess: Remend.apply } });
+marked.use({ hooks: { preprocess: remend } });
 
 const tokenHtml = (token: Token) => {
   const html = marked.parser([token]);
@@ -66,7 +66,7 @@ const piecesFromTokens = (tokens: readonly Token[]): Piece[] =>
             : [{ html: tokenHtml(token), type: `html` }],
   );
 
-const pieces = (source: string) => piecesFromTokens(marked.lexer(Remend.apply(source)));
+const pieces = (source: string) => piecesFromTokens(marked.lexer(remend(source)));
 
 const html = (source: string) => {
   const parsed = marked.parse(source, { async: false });
