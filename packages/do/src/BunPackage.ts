@@ -258,7 +258,6 @@ const buildPackage = async (root: string, name: HtmlPage): Promise<number> => {
     outdir: out,
     plugins: [
       ScssPlugin({
-        minify: true,
         onModule: ({ classes, keyframes }) => {
           for (const className of classes) {
             generatedClasses.add(className);

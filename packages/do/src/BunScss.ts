@@ -8,21 +8,18 @@ import type { BunPlugin } from "bun";
 
 import { _ } from "@snappy/core";
 import { File } from "@snappy/node";
-import { transform } from "lightningcss";
 import { createHash } from "node:crypto";
 import { basename, dirname, relative, resolve } from "node:path";
 import postcss from "postcss";
-import selectorParser from "postcss-selector-parser";
 import * as sass from "sass-embedded";
 
 export type ScssPluginConfig = {
-  minify?: boolean;
   onModule?: (module: { classes: readonly string[]; keyframes: readonly string[] }) => void;
   root?: string;
 };
 
 // Workaround for https://github.com/oven-sh/bun/issues/18258
-export const ScssPlugin = ({ minify = false, onModule, root = process.cwd() }: ScssPluginConfig = {}): BunPlugin => {
+export const ScssPlugin = ({ onModule, root = process.cwd() }: ScssPluginConfig = {}): BunPlugin => {
   const compiled = new Map<string, string>();
 
   const renameModuleLocals = (css: string, path: string) => {
@@ -70,21 +67,13 @@ export const ScssPlugin = ({ minify = false, onModule, root = process.cwd() }: S
         return;
       }
 
-      rule.selector = selectorParser(selectors => {
-        selectors.walkClasses(node => {
-          let current = node.parent;
-          while (current !== undefined) {
-            if (current.type === `pseudo` && current.value === `:global`) {
-              return;
-            }
-            current = current.parent;
-          }
-          const name = _.camelCase(node.value);
-          const replacement = shortName(name);
-          classes[name] = replacement;
-          node.value = replacement;
-        });
-      }).processSync(selector);
+      rule.selector = selector.replaceAll(/\.(?<name>[A-Z_a-z][\w-]*)/gu, (_match, name: string) => {
+        const className = _.camelCase(name);
+        const replacement = shortName(className);
+        classes[className] = replacement;
+
+        return `.${replacement}`;
+      });
     });
 
     return { classes, css: rootNode.toString(), keyframes: [...keyframes.values()] };
@@ -156,9 +145,8 @@ export const ScssPlugin = ({ minify = false, onModule, root = process.cwd() }: S
           writeDeclarations(path, classes);
           onModule?.({ classes: Object.values(classes), keyframes });
 
-          const transformed = transform({ code: Buffer.from(css), filename: path, minify });
-          const version = createHash(`sha256`).update(transformed.code).digest(`hex`).slice(0, 8);
-          compiled.set(path, transformed.code.toString());
+          const version = createHash(`sha256`).update(css).digest(`hex`).slice(0, 8);
+          compiled.set(path, css);
 
           return {
             contents: [

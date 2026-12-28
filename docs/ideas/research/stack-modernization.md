@@ -1,4 +1,4 @@
-<!-- cspell:word bunfig oRPC TanStack Streamdown lockfile tsx globby LightningCSS PostCSS sass-embedded WebSocket postcss-selector-parser WebView Capacitor OpenAPI -->
+<!-- cspell:word bunfig oRPC TanStack Streamdown lockfile tsx globby PostCSS sass-embedded WebView Capacitor OpenAPI -->
 
 # 🧰 Stack modernization on Bun
 
@@ -14,7 +14,7 @@ quality bar.
 ## 🔍 Current stack
 
 - **RPC and Sync:** custom `@snappy/rpc` (~2.1k production lines + ~2.6k test lines).
-- **Styles build:** `BunScss` + PostCSS + `postcss-selector-parser` + LightningCSS + `sass-embedded`.
+- **Styles build:** `BunScss` + PostCSS + `sass-embedded`; Bun bundles and minifies CSS.
 - **Tooling:** `do` runner, `tsx`, `globby`, `yaml`, and ESLint for plugin and custom rules next to native `bun lint`.
 - **Deploy:** compiled server binary; the local development build is ~200 MB.
 - **Android:** custom WebView host (~1.1k Java lines in `packages/app-android`).
@@ -46,16 +46,6 @@ Small, safe simplifications:
 - Revisit only when external API/OpenAPI, more clients, or many more live screens justify the migration. Since the
   contract has only a few modules, keep it for now.
 
-### 🎨 CSS pipeline
-
-**Bun CSS modules experiment** (optional, measure first).
-
-- Bun has built-in CSS modules and a LightningCSS-compatible parser; SCSS still needs `sass-embedded`.
-- Possible reduction: keep SCSS compilation only; let Bun handle CSS modules, hashing, and minification; drop
-  `postcss-selector-parser` and `lightningcss` and part of `BunScss`.
-- Must compare CSS payload size: Snappy deliberately uses short deterministic class names, font extraction, and unused
-  CSS pruning. Keep the current pipeline if the bundle regresses.
-
 ### 📱 Android
 
 **WebView host → Capacitor** (optional, low priority).
@@ -69,13 +59,16 @@ Small, safe simplifications:
 - Custom `@snappy/router`, app-router/RouteStage, Store, and Motion/SlideTrack: small, SSR-aware, tailored to gestures
   and stack transitions; generic libraries add dependencies without covering the same behavior.
 - UI state/view pattern, SCSS theme system, Better Auth, Zod, React 19.
+- Custom short deterministic CSS module names with font extraction and unused CSS pruning: Bun native CSS modules
+  regressed browser CSS by ~5–7% raw and ~1–3% brotli (longer hashed names), so keep custom naming; Bun now handles CSS
+  minification after dropping `lightningcss` and `postcss-selector-parser`.
 - Stylelint, cspell, markdownlint, knip, jscpd: each checks a distinct concern and has no Bun-native replacement.
 - Streamdown replacement for the whole `ai-stream`: too coupled to custom interactive rendering.
 
 ## 🗺️ Rollout plan
 
 - **Phase 1 — quick wins:** remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for `bun check`.
-- **Phase 2 — cleanup:** optional YAML cleanup; optional Bun CSS modules experiment.
+- **Phase 2 — cleanup:** optional YAML cleanup.
 - **Phase 3 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and further migration of supported
   ESLint rules to Bun lint as it evolves.
 
