@@ -1,4 +1,4 @@
-<!-- cspell:word bunfig Drizzle drizzle-kit oRPC TanStack Streamdown remend lockfile Fastify tsx globby LightningCSS PostCSS sass-embedded WebSocket S3Client postcss-selector-parser WebView Capacitor OpenAPI -->
+<!-- cspell:word bunfig oRPC TanStack Streamdown remend lockfile tsx globby LightningCSS PostCSS sass-embedded WebSocket postcss-selector-parser WebView Capacitor OpenAPI -->
 
 # 🧰 Stack modernization on Bun
 
@@ -13,17 +13,6 @@ quality bar.
 
 ## 🔍 Current stack
 
-Already modern:
-
-- Bun 1.5 runtime and native `Bun.serve` server (Fastify removed), bundler, `bun check` / `bun lint` / `bun fmt` /
-  `bun test`, `bun compile --trim`.
-- React 19, Better Auth, Zod 4, MCP tooling, Vite removed.
-- Drizzle ORM + `Bun.sql` database with `drizzle-kit` migrations (Prisma removed).
-- Native `Bun.S3Client` storage (AWS SDK removed).
-- `bun lint --doctor`: 1 180 files and 659 rules run natively in Bun.
-
-Remaining heavy or custom areas:
-
 - **Streaming markdown:** custom `@snappy/remend` (~1 000 production lines + ~1 000 test lines).
 - **RPC and Sync:** custom `@snappy/rpc` (~2.1k production lines + ~2.6k test lines).
 - **Styles build:** `BunScss` + PostCSS + `postcss-selector-parser` + LightningCSS + `sass-embedded`.
@@ -32,28 +21,6 @@ Remaining heavy or custom areas:
 - **Android:** custom WebView host (~1.1k Java lines in `packages/app-android`).
 
 ## 🚀 Opportunities
-
-### 🗄️ Database
-
-**Prisma → Drizzle ORM + `Bun.sql`** (done).
-
-- Snappy has ~9 small models and ~600 lines of queries/transactions in `packages/db-core/src`.
-- Drizzle has an official `bun-sql` adapter and a Better Auth Drizzle adapter.
-- Removes the 16k generated lines, `prisma`, `@prisma/client`, `@prisma/adapter-pg`; smaller compiled binary and faster
-  cold start; native prepared statements and binary protocol via `Bun.sql`.
-- Keep schema and migrations explicit with `drizzle-kit`; baseline current schema before switching.
-- Must re-verify balance, idempotent top-up, Robokassa webhook, and user deletion tests — money and transactions are
-  involved.
-
-### 🪣 S3 storage
-
-**AWS SDK → native `Bun.S3Client`** (done).
-
-- `s3-core` only needs put, get, delete, list/purge.
-- `new Bun.S3Client({ endpoint, region, accessKeyId, secretAccessKey, bucket })` replaces `@aws-sdk/client-s3` and its
-  transitive packages.
-- Return `S3File` / `Bun.file` streams instead of Node `Readable`.
-- Verify Reg.ru endpoint (`https://s3.regru.cloud`), path style, region, and image streaming in integration tests.
 
 ### 🩹 Remend
 
@@ -120,13 +87,11 @@ Small, safe simplifications:
 
 ## 🗺️ Rollout plan
 
-- **Phase 1 — quick wins:** Bun S3 client (done); remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for
-  `bun check`; `--production` and binary analysis for `bun compile`.
+- **Phase 1 — quick wins:** remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for `bun check`;
+  `--production` and binary analysis for `bun compile`.
 - **Phase 2 — code reduction:** replace custom `remend` with npm `remend` after conformance tests; optional YAML
   cleanup; optional Bun CSS modules experiment.
-- **Phase 3 — database (done):** Drizzle schema and `drizzle-kit` migrations; migrated `db-core` and Better Auth
-  adapter; removed Prisma and generated client.
-- **Phase 4 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and further migration of supported
+- **Phase 3 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and further migration of supported
   ESLint rules to Bun lint as it evolves.
 
 ## ✅ Verification
@@ -134,5 +99,4 @@ Small, safe simplifications:
 - Each phase is a separate change set and must pass `bun do ci`.
 - Measure before/after: `bun.lock` package count, `dist/server` binary size, cold start, test/CI duration, and browser
   bundle size for CSS changes.
-- Keep behavior contracts covered by existing tests; add integration tests for S3 and database transactions before
-  removing old implementations.
+- Keep behavior contracts covered by existing tests.
