@@ -2,8 +2,8 @@
 import { AdminServer } from "@snappy/admin-server";
 import { AppServer } from "@snappy/app-server";
 import { Config, ConfigValues } from "@snappy/config";
-import { _, HttpConstants } from "@snappy/core";
-import { type RuntimeData, ServerApp } from "@snappy/server-module";
+import { HttpConstants } from "@snappy/core";
+import { ServerApp } from "@snappy/server-module";
 import { SiteServer } from "@snappy/site-server";
 import { join } from "node:path";
 
@@ -11,6 +11,7 @@ import { Html } from "./Html";
 import { HtmlCache } from "./HtmlCache";
 import { Modules } from "./Modules";
 import { ServerRuntime } from "./ServerRuntime";
+import { ServerServe } from "./ServerServe";
 import { Spa } from "./ServeSpa";
 import { Static } from "./Static";
 
@@ -33,12 +34,5 @@ export const Server = async () => {
     securityHeaders: true,
   });
 
-  Bun.serve<RuntimeData>({
-    fetch: runtime.fetch,
-    hostname: `0.0.0.0`,
-    maxRequestBodySize: _.mb(HttpConstants.bodyLimitMb),
-    port: HttpConstants.httpsPort,
-    tls: Config.ssl(),
-    websocket: runtime.websocket,
-  });
+  ServerServe.listen(runtime, { hostname: `0.0.0.0`, port: HttpConstants.httpsPort });
 };

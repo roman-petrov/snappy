@@ -9,11 +9,11 @@
 import { App as Admin } from "@snappy/admin-server";
 import { App, MountAppManifest } from "@snappy/app-server";
 import { Config } from "@snappy/config";
-import { _, HttpConstants, MimeType, Timer } from "@snappy/core";
+import { HttpConstants, MimeType, Timer } from "@snappy/core";
 import { BunPackage } from "@snappy/do/bundler";
 import { Console, Directory } from "@snappy/node";
-import { Html, Modules, ServerRuntime, Spa, TrustedHost } from "@snappy/server";
-import { type RuntimeData, ServerApp } from "@snappy/server-module";
+import { Html, Modules, ServerRuntime, ServerServe, Spa, TrustedHost } from "@snappy/server";
+import { ServerApp } from "@snappy/server-module";
 import { MountSeo, Ssr, type SsrEntry } from "@snappy/site-server";
 import { watch } from "node:fs";
 import { join } from "node:path";
@@ -63,7 +63,6 @@ export const ServerDev = async () => {
   await App({ app });
   await Admin({ app });
   const port = Number(process.env[`SNAPPY_DEV_PORT`] ?? HttpConstants.httpsPort);
-  const tls = Config.ssl();
   let rebuildChain = Promise.resolve();
 
   const rebuildSsr = () => {
@@ -140,14 +139,10 @@ export const ServerDev = async () => {
 
   const runtime = ServerRuntime(app, { allowLocalhost: true, host: Config.host, securityHeaders: true });
 
-  Bun.serve<RuntimeData>({
+  ServerServe.listen(runtime, {
     development: { allowedHosts: TrustedHost.hosts(Config.host, true), console: true, hmr: true },
-    fetch: runtime.fetch,
     hostname: `::`,
-    maxRequestBodySize: _.mb(HttpConstants.bodyLimitMb),
     port,
     routes: { "/__snappy/admin": adminHtml, "/__snappy/app": appHtml, "/__snappy/site": siteHtml },
-    tls,
-    websocket: runtime.websocket,
   });
 };

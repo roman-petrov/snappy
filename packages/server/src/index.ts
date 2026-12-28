@@ -4,6 +4,8 @@ export * from "./Modules";
 
 export * from "./ServerRuntime";
 
+export * from "./ServerServe";
+
 export * from "./ServeSpa";
 
 export * from "./TrustedHost";
