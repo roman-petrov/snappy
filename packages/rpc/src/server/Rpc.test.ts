@@ -1,85 +1,66 @@
 /* @vitest-environment node */
 
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 /* eslint-disable @typescript-eslint/require-await */
-import fastify, { type FastifyInstance } from "fastify";
+import { ServerApp } from "@snappy/server-module";
+import { TestServer, TestSocket } from "@snappy/server-module/test";
 import { describe, expect, it } from "vitest";
-import ws from "ws";
 import { z } from "zod";
 
 import { Rpc as Contract } from "../contract/Rpc";
 import { Protocol } from "../Protocol";
 import { Rpc } from "./Rpc";
 
+const { mount } = Rpc;
+
 type Context = { id: string | undefined };
 
 const scope = Contract.scope(({ id }: Context) => (id === undefined ? undefined : { id }));
 
-const listen = async (mount: (app: FastifyInstance) => Promise<void>) => {
-  const app = fastify();
-  await mount(app);
-  await app.listen({ host: `127.0.0.1`, port: 0 });
-  const address = app.server.address();
-  const port = address instanceof Object ? address.port : 0;
+const listen = async (configure: (app: ServerApp) => Promise<void> | void) => {
+  const app = ServerApp();
+  await configure(app);
+  const { close, port } = TestServer(app);
 
-  return { app, port };
+  return { close, port };
 };
 
-const connect = async (port: number, path: string) =>
-  new Promise<ws>((resolve, reject) => {
-    const socket = new ws(`ws://127.0.0.1:${port}${path}`);
-    socket.once(`open`, () => {
-      resolve(socket);
-    });
-    socket.once(`error`, reject);
-  });
+const connect = async (port: number, path: string) => TestSocket.open(`ws://127.0.0.1:${port}${path}`);
+const asText = (raw: unknown) => TestSocket.bytes(raw).toString(`utf8`);
 
-const asText = (raw: ws.RawData) => {
-  if (typeof raw === `string`) {
-    return raw;
-  }
-  if (Buffer.isBuffer(raw)) {
-    return raw.toString(`utf8`);
-  }
-  if (Array.isArray(raw)) {
-    return Buffer.concat(raw).toString(`utf8`);
-  }
-
-  return Buffer.from(new Uint8Array(raw)).toString(`utf8`);
-};
-
-const request = async (socket: ws, message: { id: string; input?: unknown; path: string }) => {
+const request = async (socket: WebSocket, message: { id: string; input?: unknown; path: string }) => {
   const pending = new Promise<unknown>((resolve, reject) => {
-    const onMessage = (raw: ws.RawData) => {
-      const wire = Protocol.parse(asText(raw));
+    const onMessage = (event: Event) => {
+      const wire = Protocol.parse(asText((event as MessageEvent).data));
       if (wire === undefined || !(`ok` in wire) || wire.id !== message.id) {
         return;
       }
-      socket.off(`message`, onMessage);
+      socket.removeEventListener(`message`, onMessage);
       if (wire.ok) {
         resolve(wire.data);
       } else {
         reject(Object.assign(new Error(wire.error.code), wire.error));
       }
     };
-    socket.on(`message`, onMessage);
+    socket.addEventListener(`message`, onMessage);
   });
   socket.send(Protocol.stringify(message));
 
   return pending;
 };
 
-const nextEvent = async (socket: ws) =>
+const nextEvent = async (socket: WebSocket) =>
   new Promise<{ data: unknown; path: string; seq: number }>((resolve, reject) => {
-    const onMessage = (raw: ws.RawData) => {
-      const wire = Protocol.parse(asText(raw));
+    const onMessage = (event: Event) => {
+      const wire = Protocol.parse(asText((event as MessageEvent).data));
       if (wire === undefined || !(`type` in wire)) {
         return;
       }
-      socket.off(`message`, onMessage);
+      socket.removeEventListener(`message`, onMessage);
       resolve({ data: wire.data, path: wire.path, seq: wire.seq });
     };
-    socket.on(`message`, onMessage);
-    socket.once(`error`, reject);
+    socket.addEventListener(`message`, onMessage);
+    socket.addEventListener(`error`, () => reject(new Error(`socket error`)), { once: true });
   });
 
 describe(`mount`, () => {
@@ -97,8 +78,8 @@ describe(`mount`, () => {
 
     const contract = Contract.define<{ root: typeof root }>()({ path: `/rpc` });
 
-    const { app, port } = await listen(async appInstance =>
-      Rpc.mount(appInstance, contract, {
+    const { close, port } = await listen(async appInstance =>
+      mount(appInstance, contract, {
         context: (): Context => ({ id: `1` }),
         modules: { root },
         userId: ({ id }) => id,
@@ -118,15 +99,15 @@ describe(`mount`, () => {
     await expect(request(socket, { id: `6`, path: `missing` })).rejects.toMatchObject({ code: `BAD_REQUEST` });
 
     socket.close();
-    await app.close();
+    await close();
   });
 
   it(`rejects when connection context has no user`, async () => {
     const root = { rpc: { read: scope.query(async ({ id }) => id) } };
     const contract = Contract.define<{ root: typeof root }>()({ path: `/rpc` });
 
-    const { app, port } = await listen(async appInstance =>
-      Rpc.mount(appInstance, contract, {
+    const { close, port } = await listen(async appInstance =>
+      mount(appInstance, contract, {
         context: (): Context => ({ id: undefined }),
         modules: { root },
         userId: ({ id }) => id,
@@ -138,15 +119,15 @@ describe(`mount`, () => {
     await expect(request(socket, { id: `1`, path: `root.read` })).rejects.toMatchObject({ code: `UNAUTHORIZED` });
 
     socket.close();
-    await app.close();
+    await close();
   });
 
   it(`rejects when connection context is undefined`, async () => {
     const root = { rpc: { read: scope.query(async ({ id }) => id) } };
     const contract = Contract.define<{ root: typeof root }>()({ path: `/rpc` });
 
-    const { app, port } = await listen(async appInstance =>
-      Rpc.mount(appInstance, contract, { context: () => undefined, modules: { root }, userId: ({ id }) => id }),
+    const { close, port } = await listen(async appInstance =>
+      mount(appInstance, contract, { context: () => undefined, modules: { root }, userId: ({ id }) => id }),
     );
 
     const socket = await connect(port, `/rpc`);
@@ -154,15 +135,15 @@ describe(`mount`, () => {
     await expect(request(socket, { id: `1`, path: `root.read` })).rejects.toMatchObject({ code: `UNAUTHORIZED` });
 
     socket.close();
-    await app.close();
+    await close();
   });
 
   it(`pushes live mut results`, async () => {
     const root = { rpc: { bump: scope.mut(async ({ id }) => `${id}-x`) } };
     const contract = Contract.define<{ root: typeof root }>()({ path: `/rpc` });
 
-    const { app, port } = await listen(async appInstance =>
-      Rpc.mount(appInstance, contract, {
+    const { close, port } = await listen(async appInstance =>
+      mount(appInstance, contract, {
         context: (): Context => ({ id: `1` }),
         modules: { root },
         userId: ({ id }) => id,
@@ -176,7 +157,7 @@ describe(`mount`, () => {
     await expect(event).resolves.toMatchObject({ data: `1-x`, path: `root.bump` });
 
     socket.close();
-    await app.close();
+    await close();
   });
 
   it(`builds context once per connection`, async () => {
@@ -184,8 +165,8 @@ describe(`mount`, () => {
     const contract = Contract.define<{ root: typeof root }>()({ path: `/rpc` });
     let builds = 0;
 
-    const { app, port } = await listen(async appInstance =>
-      Rpc.mount(appInstance, contract, {
+    const { close, port } = await listen(async appInstance =>
+      mount(appInstance, contract, {
         context: (): Context => {
           builds += 1;
 
@@ -205,6 +186,6 @@ describe(`mount`, () => {
     expect(builds).toBe(1);
 
     socket.close();
-    await app.close();
+    await close();
   });
 });

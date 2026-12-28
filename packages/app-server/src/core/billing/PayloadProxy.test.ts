@@ -1,22 +1,18 @@
 /* @vitest-environment node */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { HttpStatus, MimeType } from "@snappy/core";
 import { HttpServer } from "@snappy/node";
-import fastifyFactory, { type InjectOptions } from "fastify";
+import { ServerApp } from "@snappy/server-module";
 import { setImmediate } from "node:timers/promises";
 import { brotliDecompressSync, gunzipSync, zstdDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
+import { type InjectOptions, type InjectResponse, TestRequest } from "../test/Request";
 import { PayloadProxy } from "./PayloadProxy";
 
 const proxyPath = `/proxy/resource`;
 
 type Fixture = {
-  inject: (options?: InjectOptions) => ReturnType<ReturnType<typeof fastifyFactory>[`inject`]>;
+  inject: (options?: InjectOptions) => Promise<InjectResponse>;
   payloads: unknown[];
   upstream: ReturnType<typeof HttpServer>;
 };
@@ -29,7 +25,7 @@ const withFixture = async (run: (fixture: Fixture) => Promise<void> | void) => {
   const upstream = HttpServer();
   const { url } = await upstream.start();
   const payloads: unknown[] = [];
-  const app = fastifyFactory();
+  const app = ServerApp();
   await PayloadProxy(app, {
     onPayload: payload => {
       payloads.push(payload);
@@ -37,12 +33,19 @@ const withFixture = async (run: (fixture: Fixture) => Promise<void> | void) => {
     prefix: `/proxy`,
     upstream: url,
   });
-  await app.ready();
+  const request = TestRequest(app);
 
   try {
-    await run({ inject: async options => app.inject({ url: proxyPath, ...options }), payloads, upstream });
+    await run({
+      inject: async options => {
+        const response = await request(proxyPath, options);
+
+        return response;
+      },
+      payloads,
+      upstream,
+    });
   } finally {
-    await app.close();
     await upstream.stop();
   }
 };

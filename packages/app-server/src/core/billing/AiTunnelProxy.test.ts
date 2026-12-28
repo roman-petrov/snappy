@@ -2,9 +2,9 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 /* eslint-disable @typescript-eslint/no-floating-promises */
 import type { Db, DbUser } from "@snappy/db";
-import type { FastifyInstance } from "fastify";
 
 import { HttpStatus } from "@snappy/core";
+import { ServerApp } from "@snappy/server-module";
 import { setImmediate } from "node:timers/promises";
 import { describe, expect, it, vi } from "vitest";
 
@@ -57,30 +57,35 @@ const mockTunnel = (userId = `user-1`): MockTunnel => ({
 const setup = async ({
   authorized = true,
   blocked = false,
-}: { authorized?: boolean; blocked?: boolean } = {}): Promise<{ api: MockTunnel; config: PayloadProxyConfig }> => {
+}: { authorized?: boolean; blocked?: boolean } = {}): Promise<{
+  api: MockTunnel;
+  app: ServerApp;
+  config: PayloadProxyConfig;
+}> => {
   vi.mocked(PayloadProxy).mockClear();
   vi.mocked(Session.resolve).mockReset();
   const api = mockTunnel();
   const log = AppLog();
   vi.mocked(Session.resolve).mockResolvedValue(authorized ? { dbUser: api.dbUser, log } : undefined);
   vi.mocked(api.balance.isLlmBlocked).mockResolvedValue(blocked);
+  const app = ServerApp();
 
-  await AiTunnelProxy({} as FastifyInstance, { balance: api.balance, betterAuth: api.betterAuth, db: api.db });
+  await AiTunnelProxy(app, { balance: api.balance, betterAuth: api.betterAuth, db: api.db });
 
   const config = vi.mocked(PayloadProxy).mock.calls.at(-1)?.[1];
   if (config === undefined) {
     throw new Error(`PayloadProxy was not called`);
   }
 
-  return { api, config };
+  return { api, app, config };
 };
 
 describe(`AiTunnelProxy`, () => {
   it(`registers PayloadProxy with prefix and upstream url`, async () => {
-    await setup();
+    const { app } = await setup();
 
     expect(PayloadProxy).toHaveBeenCalledWith(
-      {},
+      app,
       expect.objectContaining({ prefix: `/api/ai-tunnel`, upstream: upstreamUrl }),
     );
   });

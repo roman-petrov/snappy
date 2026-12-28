@@ -5,10 +5,8 @@
 /* eslint-disable functional/no-let */
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-try-statements */
-/* eslint-disable init-declarations */
 /* eslint-disable no-continue */
-import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { WebSocket } from "ws";
+import type { ServerApp } from "@snappy/server-module";
 
 import { _ } from "@snappy/core";
 
@@ -16,14 +14,13 @@ import type { RpcApi } from "../Endpoint";
 
 import { Procedure, type RpcApiTree, type RpcProcedure } from "../Procedure";
 import { Protocol, type RpcErrorCode } from "../Protocol";
-import { Socket } from "../socket";
 import { Hub } from "./Hub";
 
 export type ContextFor<T> = [ContextsOf<T>] extends [never] ? object : object & UnionToIntersection<ContextsOf<T>>;
 
 export type RegisterConfig<TContext extends object, TModules extends object> = {
-  app: FastifyInstance;
-  context: (input: { req: FastifyRequest }) => Promise<TContext | undefined> | TContext | undefined;
+  app: ServerApp;
+  context: (input: { ip: string; req: Request }) => Promise<TContext | undefined> | TContext | undefined;
   modules: TModules;
   path: string;
   userId: (context: TContext) => string | undefined;
@@ -122,7 +119,7 @@ const run = async (
   }
 };
 
-export const Register = async <TContext extends object, TModules extends object>({
+export const Register = <TContext extends object, TModules extends object>({
   app,
   context: buildContext,
   modules,
@@ -131,24 +128,22 @@ export const Register = async <TContext extends object, TModules extends object>
 }: RegisterConfig<TContext, TModules>) => {
   const api = rpcApi(modules) as RpcApi<TModules> & RpcApiTree;
   bindLive(api, sharedHub);
-  await Socket.fastify(app);
 
-  await app.register(plugin => {
-    plugin.get(path, { websocket: true }, (socket: WebSocket, httpRequest) => {
-      const connection = Socket.node(socket);
+  app.webSocket({
+    connect: (connection, request, context) => {
       let boundUserId: string | undefined;
       let closed = false;
 
-      const contextPromise = Promise.resolve(buildContext({ req: httpRequest })).then(context => {
-        if (context !== undefined) {
-          const resolvedUserId = userId(context);
+      const contextPromise = Promise.resolve(buildContext({ ip: context.ip, req: request })).then(contextValue => {
+        if (contextValue !== undefined) {
+          const resolvedUserId = userId(contextValue);
           if (!closed && resolvedUserId !== undefined) {
             boundUserId = resolvedUserId;
             sharedHub.add(resolvedUserId, connection);
           }
         }
 
-        return context;
+        return contextValue;
       });
 
       connection.on(`close`, () => {
@@ -166,7 +161,7 @@ export const Register = async <TContext extends object, TModules extends object>
           ? message
           : Buffer.isBuffer(message)
             ? message.toString(`utf8`)
-            : Buffer.from(message as ArrayBuffer).toString(`utf8`);
+            : Buffer.from(message).toString(`utf8`);
 
         const wire = Protocol.parse(text);
         if (wire === undefined || `ok` in wire || `type` in wire) {
@@ -174,11 +169,11 @@ export const Register = async <TContext extends object, TModules extends object>
         }
 
         void (async () => {
-          const context = await contextPromise;
+          const contextValue = await contextPromise;
           if (closed) {
             return;
           }
-          if (context === undefined) {
+          if (contextValue === undefined) {
             connection.send(Protocol.stringify({ error: { code: `UNAUTHORIZED` }, id: wire.id, ok: false }));
 
             return;
@@ -192,7 +187,7 @@ export const Register = async <TContext extends object, TModules extends object>
             return;
           }
 
-          const result = await run(procedure, context, wire.input);
+          const result = await run(procedure, contextValue, wire.input);
           if (`error` in result) {
             connection.send(Protocol.stringify({ error: result.error, id: wire.id, ok: false }));
 
@@ -206,6 +201,7 @@ export const Register = async <TContext extends object, TModules extends object>
           }
         })();
       });
-    });
+    },
+    path,
   });
 };

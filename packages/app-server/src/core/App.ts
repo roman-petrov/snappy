@@ -1,5 +1,5 @@
 /* eslint-disable functional/no-expression-statements */
-import type { FastifyInstance } from "fastify";
+import type { ServerApp } from "@snappy/server-module";
 
 import { Config, ConfigValues } from "@snappy/config";
 import { Db } from "@snappy/db";
@@ -18,7 +18,7 @@ import { Session } from "./Session";
 import { SharedConfig } from "./SharedConfig";
 import { UserSettings } from "./UserSettings";
 
-export type AppConfig = { app: FastifyInstance };
+export type AppConfig = { app: ServerApp };
 
 export const App = async ({ app }: AppConfig) => {
   const db = Db(Config.dbUrl());
@@ -41,31 +41,17 @@ export const App = async ({ app }: AppConfig) => {
   const paymentLog = PaymentLog(db);
   const billing = BalancePayment({ balance, db, payment, paymentLog });
 
-  app.route({
-    handler: async (request, reply) => {
-      const url = new URL(request.url, `http://${request.hostname}`);
-      const authHeaders = Session.headers(request.headers);
-      authHeaders.set(`x-forwarded-for`, request.ip);
+  app.route([`GET`, `POST`], `/api/auth/*`, async (request, context) => {
+    const headers = new Headers(request.headers);
+    headers.set(`x-forwarded-for`, context.ip);
+    const authRequest = new Request(request, { headers });
 
-      const authRequest = new Request(url.toString(), {
-        body: request.body === undefined ? undefined : JSON.stringify(request.body),
-        headers: authHeaders,
-        method: request.method,
-      });
-
-      const response = await betterAuth.handler(authRequest);
-      reply.status(response.status);
-      reply.headers(Object.fromEntries(response.headers.entries()));
-      const text = await response.text();
-      await reply.send(text === `` ? undefined : text);
-    },
-    method: [`GET`, `POST`],
-    url: `/api/auth/*`,
+    return betterAuth.handler(authRequest);
   });
 
   await AiTunnelProxy(app, { balance, betterAuth, db });
 
-  await Rpc.mount(app, RpcContract, {
+  Rpc.mount(app, RpcContract, {
     context: async ({ req }) => Session.context(betterAuth, req.headers, db),
     modules: { balance, billing, config, feed, settings },
     userId: ({ dbUser }) => dbUser.id,

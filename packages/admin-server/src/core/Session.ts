@@ -1,9 +1,7 @@
 /* eslint-disable functional/no-try-statements */
 /* eslint-disable unicorn/try-complexity */
-import type { FastifyReply } from "fastify";
-
 import { Config } from "@snappy/config";
-import { _, Cookie } from "@snappy/core";
+import { _, Cookie, Json } from "@snappy/core";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export type SessionPayload = { exp: number };
@@ -11,20 +9,13 @@ export type SessionPayload = { exp: number };
 const cookieName = `snappy-admin`;
 const cookiePath = `/api/admin`;
 const ttlMs = _.day * _.daysInWeek;
-
-const cookieOptions = {
-  httpOnly: true,
-  maxAge: ttlMs / _.second,
-  path: cookiePath,
-  sameSite: `lax` as const,
-  secure: true,
-};
+const maxAgeSec = ttlMs / _.second;
 
 const isPayload = (value: unknown): value is SessionPayload =>
   value !== null && _.isObject(value) && `exp` in value && _.isNumber(value.exp);
 
 const signPayload = (payload: SessionPayload) => {
-  const body = Buffer.from(JSON.stringify(payload)).toString(`base64url`);
+  const body = Buffer.from(Json.stringify(payload)).toString(`base64url`);
   const signature = createHmac(`sha256`, Config.adminSessionSecret()).update(body).digest(`base64url`);
 
   return `${body}.${signature}`;
@@ -42,7 +33,7 @@ const parseToken = (token: string): SessionPayload | undefined => {
     return undefined;
   }
   try {
-    const payload: unknown = JSON.parse(Buffer.from(body, `base64url`).toString(`utf8`));
+    const payload = Json.parse<unknown>(Buffer.from(body, `base64url`).toString(`utf8`));
 
     return isPayload(payload) ? payload : undefined;
   } catch {
@@ -66,19 +57,22 @@ const token = (cookie?: string) => Cookie.decoded(cookie, cookieName);
 
 const verify = (cookie?: string) => {
   const value = token(cookie);
-  if (value === undefined) {
-    return false;
-  }
-  const payload = parseToken(value);
-  if (payload === undefined) {
-    return false;
-  }
+  const payload = value === undefined ? undefined : parseToken(value);
 
-  return payload.exp > _.now();
+  return payload !== undefined && payload.exp > _.now();
 };
 
 const issue = () => signPayload({ exp: _.now() + ttlMs });
-const apply = (reply: FastifyReply, value: string) => reply.setCookie(cookieName, value, cookieOptions);
-const clear = (reply: FastifyReply) => reply.clearCookie(cookieName, { path: cookiePath });
+
+const apply = (value: string) =>
+  new Bun.Cookie(cookieName, value, {
+    httpOnly: true,
+    maxAge: maxAgeSec,
+    path: cookiePath,
+    sameSite: `lax`,
+    secure: true,
+  }).toString();
+
+const clear = () => new Bun.Cookie(cookieName, ``, { maxAge: 0, path: cookiePath }).toString();
 
 export const Session = { apply, clear, credentialsMatch, issue, verify };

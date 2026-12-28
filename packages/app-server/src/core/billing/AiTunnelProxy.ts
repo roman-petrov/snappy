@@ -4,7 +4,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 /* eslint-disable promise/always-return */
 import type { Db, DbUser } from "@snappy/db";
-import type { FastifyInstance } from "fastify";
+import type { ServerApp } from "@snappy/server-module";
 
 import { Config } from "@snappy/config";
 import { _, HttpStatus } from "@snappy/core";
@@ -24,17 +24,14 @@ export type AiTunnelProxyConfig = {
   upstream?: string;
 };
 
-export const AiTunnelProxy = async (
-  app: FastifyInstance,
-  { balance, betterAuth, db, upstream }: AiTunnelProxyConfig,
-) => {
+export const AiTunnelProxy = async (app: ServerApp, { balance, betterAuth, db, upstream }: AiTunnelProxyConfig) => {
   type State = { billingDone?: boolean; dbUser: DbUser; log: AppLog };
 
   const upstreamHost = `api.aitunnel.ru`;
 
   await PayloadProxy(app, {
     gate: async headers => {
-      const resolved = await Session.resolve(betterAuth, headers, db);
+      const resolved = await Session.resolve(betterAuth, new Headers(headers as HeadersInit), db);
       if (resolved === undefined) {
         return { allow: false, body: { status: `unauthorized` }, status: HttpStatus.unauthorized };
       }

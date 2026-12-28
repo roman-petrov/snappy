@@ -14,6 +14,7 @@ import { Time } from "./Time";
 const base64decode = (s: string) => Buffer.from(s, `base64`).toString(`utf8`);
 const camelCase = (s: string) => s.replaceAll(/-(?<c>[a-z])/gu, (_, c: string) => c.toUpperCase());
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const escapeRegExp = (value: string) => value.replaceAll(/[$()*+.?[\\\]^{|}]/gu, `\\$&`);
 
 const kebabCase = (s: string) =>
   s
@@ -130,6 +131,7 @@ export const _ = {
   daysInWeek: Time.daysInWeek,
   daysInYear: Time.daysInYear,
   dec,
+  escapeRegExp,
   gb,
   gen,
   hex,

@@ -1,53 +1,48 @@
 /* eslint-disable functional/immutable-data */
 /* eslint-disable functional/no-expression-statements */
-import type { HtmlCache, InjectTheme } from "@snappy/server-module";
-import type { FastifyReply, FastifyRequest } from "fastify";
-
-import { MimeType } from "@snappy/core";
 import { File } from "@snappy/node";
-import { Settings } from "@snappy/ui-core";
+import { type HtmlCache, HtmlResponse, type InjectTheme } from "@snappy/server-module";
 import { join } from "node:path";
 
 import { SsrBundle } from "../SsrBundle";
 import { SiteSsr, type SsrEntry } from "./SiteSsr";
 
-export type SsrConfig = { injectTheme: InjectTheme };
+export type SsrConfig = { cache?: HtmlCache; injectTheme: InjectTheme; source?: SsrSource };
 
-export const Ssr = ({ injectTheme }: SsrConfig) => {
-  const loadTemplateAndEntry = async (clientRoot: string): Promise<{ entry: SsrEntry; template: string }> => {
-    const templatePath = join(clientRoot, `index.html`);
-    const template = File.read(templatePath);
+type SsrSource = { entry: () => Promise<SsrEntry> | SsrEntry; template: () => Promise<string> | string };
+
+export const Ssr = ({ cache, injectTheme, source }: SsrConfig) => {
+  const loadDefault = async (clientRoot: string): Promise<{ entry: SsrEntry; template: string }> => {
     const entry = await SsrBundle.load();
+    const template = File.read(join(clientRoot, `index.html`));
 
     return { entry, template };
   };
 
-  const createCachedSsrHandler = (clientRoot: string, cache: HtmlCache, path: string) => {
-    const loadedRef: { promise?: Promise<{ entry: SsrEntry; template: string }> } = {};
+  const handler = (path: string, clientRoot = ``) => {
+    const loaded: { promise?: Promise<{ entry: SsrEntry; template: string }> } = {};
 
-    const ensureLoaded = async (): Promise<{ entry: SsrEntry; template: string }> => {
-      loadedRef.promise ??= loadTemplateAndEntry(clientRoot);
+    const load = async () => {
+      if (source !== undefined) {
+        return { entry: await source.entry(), template: await source.template() };
+      }
+      loaded.promise ??= loadDefault(clientRoot);
 
-      return loadedRef.promise;
+      return loaded.promise;
     };
 
-    return async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
-      const { locale, theme } = Settings(request);
-      const key = `ssr:${path}:${locale}:${theme ?? `system`}`;
-      await cache({
-        contentType: MimeType.textHtml,
-        key,
-        load: async () => {
-          const { entry: ssrEntry, template } = await ensureLoaded();
+    return HtmlResponse({
+      cache,
+      key: `ssr:${path}`,
+      load: async (locale, theme) => {
+        const { entry, template } = await load();
 
-          return SiteSsr.build(path, locale, theme, template, ssrEntry, injectTheme);
-        },
-        reply,
-      });
-    };
+        return SiteSsr.build(path, locale, theme, template, entry, injectTheme);
+      },
+    });
   };
 
-  return { createCachedSsrHandler };
+  return { handler };
 };
 
 export type Ssr = ReturnType<typeof Ssr>;

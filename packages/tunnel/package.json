@@ -10,11 +10,9 @@
   "dependencies": {
     "@snappy/core": "workspace:*",
     "@snappy/rpc": "workspace:*",
-    "fastify": "^5.12.10"
+    "@snappy/server-module": "workspace:*"
   },
   "devDependencies": {
-    "@snappy/node": "workspace:*",
-    "@types/ws": "^8.18.2",
-    "ws": "^8.23.3"
+    "@snappy/node": "workspace:*"
   }
 }

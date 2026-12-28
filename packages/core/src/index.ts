@@ -14,6 +14,8 @@ export * from "./Env";
 
 export * from "./Gesture";
 
+export * from "./HtmlHead";
+
 export * from "./HttpConstants";
 
 export * from "./HttpStatus";

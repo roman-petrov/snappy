@@ -1,24 +1,15 @@
 import type { MimeType } from "@snappy/core";
 import type { Locale } from "@snappy/intl";
 import type { ResolvedTheme } from "@snappy/ui-core";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
-export type HtmlCache = (input: HtmlCacheReply) => Promise<void>;
+import type { HttpHandler, RoutesInput } from "./Route";
+import type { ServerApp } from "./ServerApp";
 
-export type HtmlCacheReply = {
-  contentType: MimeType;
-  key: string;
-  load: () => Buffer | Promise<Buffer | string> | string;
-  reply: FastifyReply;
-};
+export type HtmlCache = (input: HtmlCacheInput) => Promise<Response>;
 
 export type InjectTheme = (html: string, theme: ResolvedTheme | undefined) => string;
 
 export type PrepareIndex = (html: string, locale: Locale, theme: ResolvedTheme | undefined) => string;
-
-import type { RoutesInput } from "./Route";
-
-export type RoutesConfig = Pick<ServerModuleConfig, `distDir` | `site`>;
 
 export type ServerModule = (distDir: string) => {
   mount: StaticMount;
@@ -27,7 +18,7 @@ export type ServerModule = (distDir: string) => {
 };
 
 export type ServerModuleConfig = {
-  app: FastifyInstance;
+  app: ServerApp;
   distDir: string;
   htmlCache: HtmlCache;
   injectTheme: InjectTheme;
@@ -40,9 +31,15 @@ export type ServeSpa = (config: ServeSpaConfig) => void;
 
 export type ServeSpaConfig = { cacheKeyPrefix: string; distName: string; prefix: string };
 
-export type SiteHandlers = {
-  pages: { paths: readonly string[] };
-  route?: (path: string) => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
-};
+export type SiteHandlers = { pages: { paths: readonly string[] }; route?: (path: string) => HttpHandler };
 
 export type StaticMount = { prefix: string; root: string };
+
+type HtmlCacheInput = {
+  contentType: MimeType;
+  key: string;
+  load: () => Buffer | Promise<Buffer | string> | string;
+  request: Request;
+};
+
+type RoutesConfig = Pick<ServerModuleConfig, `distDir` | `site`>;

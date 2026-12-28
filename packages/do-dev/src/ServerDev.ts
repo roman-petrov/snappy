@@ -7,14 +7,14 @@
 /* eslint-disable functional/no-try-statements */
 /* eslint-disable unicorn/try-complexity */
 import { App as Admin } from "@snappy/admin-server";
-import { App } from "@snappy/app-server";
+import { App, MountAppManifest } from "@snappy/app-server";
 import { Config } from "@snappy/config";
-import { _, HttpConstants, MimeType } from "@snappy/core";
+import { _, HttpConstants, MimeType, Timer } from "@snappy/core";
 import { BunPackage } from "@snappy/do/bundler";
 import { Console, Directory } from "@snappy/node";
-import { Fastify, Html } from "@snappy/server";
-import { SiteSsr, type SsrEntry } from "@snappy/site-server";
-import { Settings } from "@snappy/ui-core";
+import { Html, Modules, ServerRuntime, Spa, TrustedHost } from "@snappy/server";
+import { type RuntimeData, ServerApp } from "@snappy/server-module";
+import { MountSeo, Ssr, type SsrEntry } from "@snappy/site-server";
 import { watch } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -23,41 +23,7 @@ import adminHtml from "../../admin/index.html";
 import appHtml from "../../app/index.html";
 import siteHtml from "../../site/index.html";
 
-type HeaderWebSocket = new (url: string, options: { headers: Record<string, string> }) => WebSocket;
-
-type HtmlPackage = `admin` | `app`;
-
-type ProxySocketData = {
-  headers: Record<string, string>;
-  path: string;
-  pending: (ArrayBuffer | string)[];
-  upstream?: WebSocket;
-};
-
-const webSocketWithHeaders = WebSocket as unknown as HeaderWebSocket;
 const rebuildDelayMs = 150;
-
-const websocketForwardedHeaders = new Set([
-  `connection`,
-  `sec-websocket-extensions`,
-  `sec-websocket-key`,
-  `sec-websocket-version`,
-  `upgrade`,
-]);
-
-const toPayload = (data: ArrayBuffer | ArrayBufferView | Buffer | string): ArrayBuffer | string => {
-  if (typeof data === `string` || data instanceof ArrayBuffer) {
-    return data;
-  }
-
-  const view = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-
-  return Uint8Array.from(view).buffer;
-};
-
-const isProxyRequest = (pathname: string) => pathname === `/api` || pathname.startsWith(`/api/`);
-const isWebSocketUpgrade = (request: Request) => request.headers.get(`upgrade`)?.toLowerCase() === `websocket`;
-const htmlHeaders = { "content-type": `text/html; charset=utf-8` };
 
 const relevantSource = (file: string) => {
   const normalized = file.replaceAll(`\\`, `/`);
@@ -93,10 +59,9 @@ export const ServerDev = async () => {
   const initial = await buildSiteEntry(generation);
   let siteEntry = initial.entry;
   let siteEntryDir = initial.out;
-  const apiApp = await Fastify();
-  await App({ app: apiApp });
-  await Admin({ app: apiApp });
-  const apiPort = Number(new URL(await apiApp.listen({ host: HttpConstants.loopback, port: 0 })).port);
+  const app = ServerApp();
+  await App({ app });
+  await Admin({ app });
   const port = Number(process.env[`SNAPPY_DEV_PORT`] ?? HttpConstants.httpsPort);
   const tls = Config.ssl();
   let rebuildChain = Promise.resolve();
@@ -118,27 +83,21 @@ export const ServerDev = async () => {
     });
   };
 
-  let debounce: ReturnType<typeof setTimeout> | undefined;
+  let cancelRebuild: (() => void) | undefined;
 
   const watcher = watch(packageDir(``), { recursive: true }, (_event, file) => {
     if (file === null || !relevantSource(`packages/${file}`)) {
       return;
     }
-    if (debounce !== undefined) {
-      clearTimeout(debounce);
-    }
-    debounce = setTimeout(() => {
-      rebuildSsr();
-    }, rebuildDelayMs);
+    cancelRebuild?.();
+    cancelRebuild = Timer.timeout(rebuildSsr, rebuildDelayMs);
   });
   watcher.on(`error`, error => {
     Console.errorLine(error instanceof Error ? (error.stack ?? error.message) : String(error));
   });
 
-  const internalPath = (path: string) => `https://localhost:${port}${path}`;
-
   const fetchInternalHtml = async (path: string) => {
-    const response = await fetch(internalPath(path), { tls: { rejectUnauthorized: false } });
+    const response = await fetch(`https://localhost:${port}${path}`, { tls: { rejectUnauthorized: false } });
     if (!response.ok) {
       throw new Error(`Dev HTML route failed: ${response.status}`);
     }
@@ -146,141 +105,49 @@ export const ServerDev = async () => {
     return response.text();
   };
 
-  const proxyApi = async (request: Request): Promise<Response> => {
-    const url = new URL(request.url);
-    const headers = new Headers(request.headers);
-    headers.delete(`connection`);
-    headers.set(`host`, `${HttpConstants.loopback}:${apiPort}`);
-    const hasBody = request.method !== `GET` && request.method !== `HEAD` && request.body !== null;
+  const favicon = () => new Response(Bun.file(faviconPath), { headers: { "content-type": MimeType.imageSvg } });
 
-    const upstream = await fetch(`http://${HttpConstants.loopback}:${apiPort}${url.pathname}${url.search}`, {
-      body: hasBody ? request.body : undefined,
-      headers,
-      method: request.method,
-      redirect: `manual`,
-    });
+  const serveSpa = Spa({
+    app,
+    favicon,
+    loadHtml: async ({ distName }) => {
+      const raw = await fetchInternalHtml(`/__snappy/${distName}`);
 
-    return new Response(upstream.body, {
-      headers: new Headers(upstream.headers),
-      status: upstream.status,
-      statusText: upstream.statusText,
-    });
-  };
+      return Html.injectLinks(raw, distName === `admin` ? `admin` : `app`);
+    },
+    prepareIndex: Html.prepareIndex,
+  });
+  serveSpa({ cacheKeyPrefix: `dev:app`, distName: `app`, prefix: `/app` });
+  serveSpa({ cacheKeyPrefix: `dev:admin`, distName: `admin`, prefix: `/admin` });
+  app.get(`/favicon.svg`, favicon);
+  Modules.register(app, { localeTexts: [MountAppManifest()], texts: MountSeo(initial.entry.pages.paths) });
 
-  const upgradeApi = (request: Request, currentServer: Bun.Server<ProxySocketData>) => {
-    const url = new URL(request.url);
-    const headers = _.fromEntries([...request.headers]);
-
-    return currentServer.upgrade(request, { data: { headers, path: `${url.pathname}${url.search}`, pending: [] } });
-  };
-
-  const serveHtml = async (name: HtmlPackage, request: Request) => {
-    const raw = await fetchInternalHtml(`/__snappy/${name}`);
-    const { locale, theme } = Settings({ headers: request.headers });
-
-    const links = [
-      `<link rel="icon" type="image/svg+xml" href="favicon.svg" />`,
-      ...(name === `app` ? [`<link rel="manifest" href="manifest.webmanifest" />`] : []),
-    ].join(`\n    `);
-
-    const html = Html.prepareIndex(raw, locale, theme).replace(`</head>`, `    ${links}\n  </head>`);
-
-    return new Response(html, { headers: htmlHeaders });
-  };
-
-  const serveSite = async (path: string, request: Request) => {
-    const entry = siteEntry;
-    if (!entry.pages.paths.includes(path)) {
+  const ssr = Ssr({
+    injectTheme: Html.injectTheme,
+    source: {
+      entry: () => siteEntry,
+      template: async () => Html.injectLinks(await fetchInternalHtml(`/__snappy/site`), `site`),
+    },
+  });
+  app.get(`/*`, async request => {
+    const { pathname } = new URL(request.url);
+    if (!siteEntry.pages.paths.includes(pathname)) {
       return new Response(`Not found`, { status: 404 });
     }
-    const raw = await fetchInternalHtml(`/__snappy/site`);
 
-    const template = raw.replace(
-      `<!-- HTML-HEAD-PLACEHOLDER -->`,
-      `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />`,
-    );
+    return ssr.handler(pathname)(request);
+  });
 
-    const { locale, theme } = Settings({ headers: request.headers });
+  const runtime = ServerRuntime(app, { allowLocalhost: true, host: Config.host, securityHeaders: true });
 
-    return new Response(SiteSsr.build(path, locale, theme, template, entry, Html.injectTheme), {
-      headers: htmlHeaders,
-    });
-  };
-
-  Bun.serve<ProxySocketData>({
-    development: { allowedHosts: [Config.host, `localhost`, `127.0.0.1`], console: true, hmr: true },
-    fetch: async (request, currentServer) => {
-      const { pathname } = new URL(request.url);
-
-      if (isProxyRequest(pathname)) {
-        if (isWebSocketUpgrade(request)) {
-          return upgradeApi(request, currentServer) ? undefined : new Response(`Upgrade failed`, { status: 400 });
-        }
-
-        return proxyApi(request);
-      }
-
-      try {
-        if ([`/admin/favicon.svg`, `/app/favicon.svg`, `/favicon.svg`].includes(pathname)) {
-          return new Response(Bun.file(faviconPath), { headers: { "content-type": MimeType.imageSvg } });
-        }
-
-        if (pathname === `/app` || pathname.startsWith(`/app/`)) {
-          return await serveHtml(`app`, request);
-        }
-
-        if (pathname === `/admin` || pathname.startsWith(`/admin/`)) {
-          return await serveHtml(`admin`, request);
-        }
-
-        return await serveSite(pathname, request);
-      } catch (error: unknown) {
-        Console.errorLine(error instanceof Error ? (error.stack ?? error.message) : String(error));
-
-        return new Response(error instanceof Error ? error.message : String(error), { status: 500 });
-      }
-    },
+  Bun.serve<RuntimeData>({
+    development: { allowedHosts: TrustedHost.hosts(Config.host, true), console: true, hmr: true },
+    fetch: runtime.fetch,
     hostname: `::`,
+    maxRequestBodySize: _.mb(HttpConstants.bodyLimitMb),
     port,
     routes: { "/__snappy/admin": adminHtml, "/__snappy/app": appHtml, "/__snappy/site": siteHtml },
     tls,
-    websocket: {
-      close: ws => {
-        ws.data.upstream?.close();
-      },
-      message: (ws, message) => {
-        const payload = toPayload(message);
-        if (ws.data.upstream?.readyState === WebSocket.OPEN) {
-          ws.data.upstream.send(payload);
-        } else {
-          ws.data.pending.push(payload);
-        }
-      },
-      open: ws => {
-        const headers = _.filterEntries(ws.data.headers, name => !websocketForwardedHeaders.has(name.toLowerCase()));
-        headers[`host`] = `${HttpConstants.loopback}:${apiPort}`;
-        const upstream = new webSocketWithHeaders(`ws://${HttpConstants.loopback}:${apiPort}${ws.data.path}`, {
-          headers,
-        });
-        upstream.binaryType = `arraybuffer`;
-        ws.data.upstream = upstream;
-        upstream.addEventListener(`open`, () => {
-          for (const message of ws.data.pending.splice(0)) {
-            upstream.send(message);
-          }
-        });
-        upstream.addEventListener(`message`, event => {
-          if (typeof event.data === `string` || event.data instanceof ArrayBuffer || ArrayBuffer.isView(event.data)) {
-            ws.send(toPayload(event.data));
-          }
-        });
-        upstream.addEventListener(`close`, () => {
-          ws.close();
-        });
-        upstream.addEventListener(`error`, () => {
-          ws.close();
-        });
-      },
-    },
+    websocket: runtime.websocket,
   });
 };

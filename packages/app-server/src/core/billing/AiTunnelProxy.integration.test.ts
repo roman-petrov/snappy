@@ -1,17 +1,12 @@
 /* @vitest-environment node */
 /* cspell:word aitunnel */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 /* eslint-disable @typescript-eslint/no-floating-promises */
 import type { Db, DbUser } from "@snappy/db";
 
 import { HttpStatus, MimeType } from "@snappy/core";
 import { HttpServer } from "@snappy/node";
-import fastifyFactory, { type InjectOptions } from "fastify";
+import { ServerApp } from "@snappy/server-module";
 import { setImmediate } from "node:timers/promises";
 import { gunzipSync, zstdDecompressSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
@@ -22,6 +17,7 @@ import type { BetterAuth } from "../BetterAuth";
 import { AppLog } from "../AppLog";
 import { Session } from "../Session";
 import { Mock } from "../test/Mock";
+import { type InjectOptions, type InjectResponse, TestRequest } from "../test/Request";
 import { AiTunnelProxy } from "./AiTunnelProxy";
 
 vi.mock(`../Session`, () => ({ Session: { resolve: vi.fn() } }));
@@ -43,7 +39,7 @@ const model = `gpt-image-2.6-flare`;
 const tunnelKey = `test-ai-tunnel-key`;
 const upstreamError = { status: `upstreamError` };
 
-type Inject = (path: string, options?: InjectOptions) => ReturnType<ReturnType<typeof fastifyFactory>[`inject`]>;
+type Inject = (path: string, options?: InjectOptions) => Promise<InjectResponse>;
 
 type Tunnel = { balance: Balance; betterAuth: BetterAuth; db: ReturnType<typeof Db>; dbUser: DbUser };
 
@@ -75,18 +71,21 @@ const withTunnel = async (
   vi.mocked(Session.resolve).mockResolvedValue(authorized ? { dbUser: api.dbUser, log: AppLog() } : undefined);
   vi.mocked(api.balance.isLlmBlocked).mockResolvedValue(blocked);
 
-  const app = fastifyFactory();
+  const app = ServerApp();
   await AiTunnelProxy(app, { balance: api.balance, betterAuth: api.betterAuth, db: api.db, upstream: url });
-  await app.ready();
+  const request = TestRequest(app);
 
   try {
     await run({
       api,
-      inject: async (path, options) => app.inject({ method: `POST`, url: path, ...options }),
+      inject: async (path, options) => {
+        const response = await request(path, { ...options, method: `POST` });
+
+        return response;
+      },
       upstream,
     });
   } finally {
-    await app.close();
     await upstream.stop();
   }
 };

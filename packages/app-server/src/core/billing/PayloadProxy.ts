@@ -1,17 +1,14 @@
-/* eslint-disable unicorn/no-null */
+/* eslint-disable @typescript-eslint/require-await */
+/* eslint-disable functional/immutable-data */
 /* eslint-disable functional/no-let */
+/* eslint-disable unicorn/try-complexity */
+/* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-try-statements */
-/* eslint-disable functional/no-expression-statements */
-/* eslint-disable functional/immutable-data */
-/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
-import type { FastifyInstance } from "fastify";
-import type { IncomingHttpHeaders } from "node:http";
-import type { IncomingHttpHeaders as Http2IncomingHttpHeaders } from "node:http2";
+import type { ServerApp } from "@snappy/server-module";
 
-import httpProxy, { type FastifyHttpProxyOptions } from "@fastify/http-proxy";
-import { _, HttpStatus, MimeType } from "@snappy/core";
-import { type Readable, Transform } from "node:stream";
+import { AiSse } from "@snappy/ai";
+import { _, HttpStatus, Json, MimeType } from "@snappy/core";
 import { brotliDecompressSync, gunzipSync, zstdDecompressSync } from "node:zlib";
 
 export type PayloadProxyConfig = {
@@ -22,132 +19,107 @@ export type PayloadProxyConfig = {
   upstream: string;
 };
 
-export type PayloadProxyGateResult =
+type PayloadProxyGateResult =
   { allow: false; body: unknown; status: number } | { allow: true; state?: PayloadProxyState };
 
-export type PayloadProxyHeaders = Record<string, string | string[] | undefined>;
+type PayloadProxyHeaders = Record<string, string | string[] | undefined>;
 
-export type PayloadProxyState = Record<string, unknown>;
-
-const decodedBody = (encoding: string | string[] | undefined, raw: Buffer) => {
-  if (!_.isString(encoding)) {
-    return raw;
-  }
-  if (encoding.includes(`zstd`)) {
-    return zstdDecompressSync(raw);
-  }
-  if (encoding.includes(`gzip`)) {
-    return gunzipSync(raw);
-  }
-  if (encoding.includes(`br`)) {
-    return brotliDecompressSync(raw);
-  }
-
-  return raw;
-};
+type PayloadProxyState = Record<string, unknown>;
 
 export const PayloadProxy = async (
-  app: FastifyInstance,
+  app: ServerApp,
   { gate, headers, onPayload, prefix, upstream }: PayloadProxyConfig,
 ) => {
-  const stateByRequest = new WeakMap<object, PayloadProxyState>();
-
-  app.addContentTypeParser(/^multipart\/form-data/iu, (_request, payload, done) => done(null, payload));
-
-  await app.register(httpProxy, {
-    prefix,
-    ...(gate !== undefined && {
-      preHandler: async (request, reply) => {
-        const result = await gate(request.headers);
-        if (!result.allow) {
-          return reply.status(result.status).send(result.body);
+  const toHeaders = (record: PayloadProxyHeaders) => {
+    const result = new Headers();
+    for (const [name, value] of Object.entries(record)) {
+      if (_.isString(value)) {
+        result.set(name, value);
+      } else if (_.isArray(value)) {
+        for (const item of value) {
+          result.append(name, item);
         }
-        if (result.state !== undefined) {
-          stateByRequest.set(request, result.state);
-        }
+      }
+    }
 
-        return undefined;
-      },
-    }),
-    http: {},
-    proxyPayloads: false,
-    replyOptions: {
-      onResponse: (request, reply, upstreamResponse) => {
-        const { headers: upstreamHeaders, stream } = upstreamResponse as unknown as {
-          headers: Http2IncomingHttpHeaders | IncomingHttpHeaders;
-          stream: null | Readable | undefined;
-        };
+    return result;
+  };
 
-        const path = request.url;
-        const state = stateByRequest.get(request);
+  const decodedBody = (encoding: null | string, raw: Buffer) => {
+    if (encoding === null) {
+      return raw;
+    }
+    if (encoding.includes(`zstd`)) {
+      return zstdDecompressSync(raw);
+    }
+    if (encoding.includes(`gzip`)) {
+      return gunzipSync(raw);
+    }
+    if (encoding.includes(`br`)) {
+      return brotliDecompressSync(raw);
+    }
 
-        if (stream === undefined || stream === null) {
-          void reply.send();
+    return raw;
+  };
 
-          return;
-        }
+  const parseSse = async (body: ReadableStream<Uint8Array>, path: string, state?: PayloadProxyState) => {
+    try {
+      for await (const payload of AiSse.jsonChunks(body)) {
+        onPayload(payload, path, state);
+      }
+    } catch {
+      /* Upstream aborted */
+    }
+  };
 
-        if ((upstreamHeaders[`content-type`] ?? ``).includes(MimeType.eventStream)) {
-          const decoder = new TextDecoder();
-          let carry = ``;
+  const upstreamError = () => Response.json({ status: `upstreamError` }, { status: HttpStatus.badGateway });
 
-          const emitLine = (line: string) => {
-            if (!line.startsWith(`data: `)) {
-              return;
-            }
-            const raw = line.slice(`data: `.length).trim();
-            if (raw === `[DONE]` || raw === ``) {
-              return;
-            }
-            try {
-              onPayload(JSON.parse(raw) as unknown, path, stateByRequest.get(request));
-            } catch {
-              /* Non-JSON chunk */
-            }
-          };
+  const forward = (body: BodyInit, response: Response) =>
+    new Response(body, { headers: response.headers, status: response.status, statusText: response.statusText });
 
-          const passThrough = new Transform({
-            flush(callback) {
-              carry += decoder.decode(new Uint8Array(), { stream: false });
-              if (carry !== ``) {
-                emitLine(carry);
-              }
-              callback();
-            },
-            transform(chunk: Buffer, _encoding, callback) {
-              carry += decoder.decode(chunk, { stream: true });
-              const lines = carry.split(`\n`);
-              carry = lines.at(-1) ?? ``;
-              for (const line of lines.slice(0, -1)) {
-                emitLine(line);
-              }
-              callback(undefined, chunk);
-            },
-          });
+  app.route([`DELETE`, `GET`, `PATCH`, `POST`, `PUT`], `${prefix}/*`, async request => {
+    const incomingHeaders = _.fromEntries([...request.headers]);
+    const gated: PayloadProxyGateResult = gate === undefined ? { allow: true } : await gate(incomingHeaders);
+    if (!gated.allow) {
+      return Response.json(gated.body, { status: gated.status });
+    }
+    const { state } = gated;
+    const outgoingHeaders = toHeaders(headers === undefined ? incomingHeaders : headers(incomingHeaders));
+    if (headers === undefined) {
+      outgoingHeaders.delete(`host`);
+    }
 
-          stream.once(`error`, (error: Error) => passThrough.destroy(error));
-          stream.pipe(passThrough);
-          reply.send(passThrough);
+    const url = new URL(request.url);
+    const callPath = `${url.pathname}${url.search}`;
+    const stripped = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : url.pathname;
+    const target = `${upstream}${stripped === `` ? `/` : stripped}${url.search}`;
 
-          return;
-        }
+    const response = await fetch(target, {
+      body: request.method === `GET` || request.method === `HEAD` || request.body === null ? undefined : request.body,
+      decompress: false,
+      headers: outgoingHeaders,
+      method: request.method,
+      redirect: `manual`,
+    }).catch(() => undefined);
+    if (response === undefined) {
+      return upstreamError();
+    }
 
-        const chunks: Buffer[] = [];
-        stream.on(`data`, (chunk: Buffer | string) => chunks.push(Buffer.from(chunk)));
-        stream.once(`end`, async () => {
-          const raw = Buffer.concat(chunks);
-          try {
-            const decoded = decodedBody(upstreamHeaders[`content-encoding`], raw);
-            onPayload(JSON.parse(decoded.toString(`utf8`)) as unknown, path, state);
-            await reply.send(raw);
-          } catch {
-            await reply.status(HttpStatus.badGateway).send({ status: `upstreamError` });
-          }
-        });
-        stream.once(`error`, async () => reply.status(HttpStatus.badGateway).send({ status: `upstreamError` }));
-      },
-      rewriteRequestHeaders: headers === undefined ? undefined : (_request, outgoing) => headers(outgoing),
-    },
-    upstream,
-  } satisfies FastifyHttpProxyOptions);
+    if ((response.headers.get(`content-type`) ?? ``).includes(MimeType.eventStream) && response.body !== null) {
+      const [toClient, toParse] = response.body.tee();
+      void parseSse(toParse, callPath, state);
+
+      return forward(toClient, response);
+    }
+
+    try {
+      const raw = Buffer.from(await response.arrayBuffer());
+      const json = decodedBody(response.headers.get(`content-encoding`), raw).toString(`utf8`);
+      onPayload(Json.parse<unknown>(json), callPath, state);
+
+      return forward(raw, response);
+    } catch {
+      return upstreamError();
+    }
+  });
 };

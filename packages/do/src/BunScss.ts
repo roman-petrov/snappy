@@ -48,8 +48,6 @@ export const ScssPlugin = ({ minify = false, onModule, root = process.cwd() }: S
       return /^\d/u.test(raw) ? `_${raw}` : raw;
     };
 
-    const escapeRegExp = (value: string) => value.replaceAll(/[$()*+.?[\\\]^{|}]/gu, `\\$&`);
-
     rootNode.walkAtRules(/keyframes$/u, rule => {
       const name = rule.params.trim();
       const replacement = shortName(name);
@@ -59,7 +57,10 @@ export const ScssPlugin = ({ minify = false, onModule, root = process.cwd() }: S
 
     rootNode.walkDecls(/^animation(?:-name)?$/u, decl => {
       for (const [name, replacement] of keyframes) {
-        decl.value = decl.value.replaceAll(new RegExp(`(?<![\\w-])${escapeRegExp(name)}(?![\\w-])`, `gu`), replacement);
+        decl.value = decl.value.replaceAll(
+          new RegExp(`(?<![\\w-])${_.escapeRegExp(name)}(?![\\w-])`, `gu`),
+          replacement,
+        );
       }
     });
 

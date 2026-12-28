@@ -5,8 +5,6 @@
   "private": true,
   "main": "./src/index.ts",
   "dependencies": {
-    "@fastify/cookie": "^11.1.5",
-    "@fastify/static": "^11.0.0",
     "@snappy/admin-server": "workspace:*",
     "@snappy/app-server": "workspace:*",
     "@snappy/config": "workspace:*",
@@ -17,7 +15,6 @@
     "@snappy/node": "workspace:*",
     "@snappy/server-module": "workspace:*",
     "@snappy/site-server": "workspace:*",
-    "@snappy/ui-core": "workspace:*",
-    "fastify": "^5.12.10"
+    "@snappy/ui-core": "workspace:*"
   }
 }

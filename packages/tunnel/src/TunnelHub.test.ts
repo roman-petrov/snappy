@@ -1,11 +1,12 @@
 /* @vitest-environment node */
-/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
+/* eslint-disable functional/no-expression-statements */
+/* eslint-disable functional/immutable-data */
 import { _, HttpConstants, HttpStatus, Json } from "@snappy/core";
 import { HttpServer } from "@snappy/node";
-import fastifyFactory from "fastify";
+import { ServerApp } from "@snappy/server-module";
+import { TestServer, TestSocket } from "@snappy/server-module/test";
 import net from "node:net";
 import { describe, expect, it } from "vitest";
-import ws from "ws";
 
 import { TunnelHub } from "./TunnelHub";
 
@@ -20,14 +21,8 @@ const frame = (id: number, chunk: Buffer) => {
   return Buffer.concat([header, chunk]);
 };
 
-const bytes = (raw: ws.RawData) => (Buffer.isBuffer(raw) ? raw : Buffer.from(raw as ArrayBuffer));
-
 const peer = async (url: string, localPort: number) => {
-  const socket = new ws(url);
-  await new Promise<void>((resolve, reject) => {
-    socket.once(`open`, () => resolve());
-    socket.once(`error`, reject);
-  });
+  const socket = await TestSocket.open(url);
   socket.send(Json.stringify({ key, type: `auth` }));
   socket.send(Json.stringify({ port: localPort, type: `ready` }));
 
@@ -51,9 +46,10 @@ const peer = async (url: string, localPort: number) => {
     });
   };
 
-  socket.on(`message`, (raw, isBinary) => {
-    if (!isBinary) {
-      const message: unknown = Json.parse(bytes(raw).toString(`utf8`));
+  socket.addEventListener(`message`, event => {
+    const raw: unknown = event.data;
+    if (typeof raw === `string`) {
+      const message: unknown = Json.parse(raw);
       if (!_.isObject(message) || !(`type` in message) || message.type !== `open`) {
         return;
       }
@@ -73,7 +69,7 @@ const peer = async (url: string, localPort: number) => {
 
       return;
     }
-    const buffer = bytes(raw);
+    const buffer = TestSocket.bytes(raw);
     if (buffer.length < idSize) {
       return;
     }
@@ -103,16 +99,15 @@ const peer = async (url: string, localPort: number) => {
 describe(`proxy`, () => {
   it(`returns bad gateway when the client is offline`, async () => {
     const hub = TunnelHub({ key });
-    const app = fastifyFactory();
-    await hub.register(app, wsPath);
-    app.post(`/probe`, async (_request, reply) => hub.proxy(reply, `/`, { json: {} }));
-    await app.listen({ host: HttpConstants.loopback, port: 0 });
+    const app = ServerApp();
+    hub.register(app, wsPath);
+    app.post(`/probe`, async () => hub.proxy(`/`, { json: {} }));
+    const server = TestServer(app);
+    const response = await fetch(`http://${HttpConstants.loopback}:${server.port}/probe`, { method: `POST` });
 
-    const response = await app.inject({ method: `POST`, url: `/probe` });
+    expect(response.status).toBe(HttpStatus.badGateway);
 
-    expect(response.statusCode).toBe(HttpStatus.badGateway);
-
-    await app.close();
+    await server.close();
   });
 
   it(`forwards to the local server when a peer is online`, async () => {
@@ -121,29 +116,27 @@ describe(`proxy`, () => {
     local.on(local.respond({ body: { ok: true } }));
 
     const hub = TunnelHub({ key });
-    const app = fastifyFactory();
-    await hub.register(app, wsPath);
-    app.post(`/probe`, async (_request, reply) => hub.proxy(reply, `/`, { json: { ping: true } }));
-    await app.listen({ host: HttpConstants.loopback, port: 0 });
-    const address = app.server.address();
-    const hubPort = address !== null && typeof address === `object` ? address.port : 0;
-    const client = await peer(`ws://${HttpConstants.loopback}:${hubPort}${wsPath}`, localPort);
+    const app = ServerApp();
+    hub.register(app, wsPath);
+    app.post(`/probe`, async () => hub.proxy(`/`, { json: { ping: true } }));
+    const server = TestServer(app);
+    const client = await peer(`ws://${HttpConstants.loopback}:${server.port}${wsPath}`, localPort);
 
     await expect
       .poll(async () => {
-        const response = await app.inject({ method: `POST`, url: `/probe` });
+        const response = await fetch(`http://${HttpConstants.loopback}:${server.port}/probe`, { method: `POST` });
 
-        return response.statusCode;
+        return response.status;
       })
       .toBe(HttpStatus.ok);
 
-    const response = await app.inject({ method: `POST`, url: `/probe` });
+    const response = await fetch(`http://${HttpConstants.loopback}:${server.port}/probe`, { method: `POST` });
 
-    expect(Json.parse(response.body)).toStrictEqual({ ok: true });
+    await expect(response.json()).resolves.toStrictEqual({ ok: true });
     expect(local.lastRequest()?.method).toBe(`POST`);
 
     client.stop();
-    await app.close();
+    await server.close();
     await local.stop();
   });
 });
@@ -151,24 +144,18 @@ describe(`proxy`, () => {
 describe(`register`, () => {
   it(`closes the socket when auth key is wrong`, async () => {
     const hub = TunnelHub({ key });
-    const app = fastifyFactory();
-    await hub.register(app, wsPath);
-    await app.listen({ host: HttpConstants.loopback, port: 0 });
-    const address = app.server.address();
-    const hubPort = address !== null && typeof address === `object` ? address.port : 0;
-    const socket = new ws(`ws://${HttpConstants.loopback}:${hubPort}${wsPath}`);
-    await new Promise<void>((resolve, reject) => {
-      socket.once(`open`, () => resolve());
-      socket.once(`error`, reject);
-    });
+    const app = ServerApp();
+    hub.register(app, wsPath);
+    const server = TestServer(app);
+    const socket = await TestSocket.open(`ws://${HttpConstants.loopback}:${server.port}${wsPath}`);
 
     const closed = new Promise<number>(resolve => {
-      socket.once(`close`, resolve);
+      socket.addEventListener(`close`, event => resolve(event.code), { once: true });
     });
     socket.send(Json.stringify({ key: `wrong`, type: `auth` }));
 
     await expect(closed).resolves.toBeTypeOf(`number`);
 
-    await app.close();
+    await server.close();
   });
 });

@@ -10,7 +10,6 @@
     "@snappy/intl": "workspace:*",
     "@snappy/node": "workspace:*",
     "@snappy/server-module": "workspace:*",
-    "@snappy/ui-core": "workspace:*",
-    "fastify": "^5.12.10"
+    "@snappy/ui-core": "workspace:*"
   }
 }

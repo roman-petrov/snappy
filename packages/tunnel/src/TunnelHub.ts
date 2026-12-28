@@ -5,10 +5,9 @@
 /* eslint-disable init-declarations */
 /* eslint-disable no-empty-function */
 /* eslint-disable unicorn/no-null */
-import type { FastifyInstance, FastifyReply } from "fastify";
+import type { ServerApp, ServerSocket } from "@snappy/server-module";
 
 import { HttpStatus } from "@snappy/core";
-import { Socket } from "@snappy/rpc/socket";
 import { Duplex } from "node:stream";
 
 import { type TunnelFetchInit, TunnelHttp } from "./TunnelHttp";
@@ -40,10 +39,10 @@ export const TunnelHub = ({ key, onAuthFailed, onOffline, onReady }: TunnelHubCo
     onOffline?.();
   };
 
-  const accept = (socket: Parameters<typeof Socket.node>[0]) => {
+  const accept = (socket: ServerSocket) => {
     let authenticated = false;
 
-    const tunnel = TunnelSocket(Socket.node(socket), {
+    const tunnel = TunnelSocket(socket, {
       onClose: () => dropSession(tunnel),
       onControl: message => {
         if (!authenticated) {
@@ -123,25 +122,16 @@ export const TunnelHub = ({ key, onAuthFailed, onOffline, onReady }: TunnelHubCo
 
   const fetch = async (path: string, init: TunnelFetchInit = {}) => TunnelHttp.fetch(connect, path, init);
 
-  const proxy = async (reply: FastifyReply, path: string, init: TunnelFetchInit = {}) => {
+  const proxy = async (path: string, init: TunnelFetchInit = {}): Promise<Response> => {
     const response = await fetch(path, init).catch(() => undefined);
-    if (response === undefined) {
-      await reply.status(HttpStatus.badGateway).send();
 
-      return false;
-    }
-    await reply.status(response.status).send(Buffer.from(await response.arrayBuffer()));
-
-    return true;
+    return response ?? new Response(null, { status: HttpStatus.badGateway });
   };
 
   const online = () => session !== undefined;
 
-  const register = async (app: FastifyInstance, path: string) => {
-    await Socket.fastify(app);
-    await app.register(scoped => {
-      scoped.get(path, { websocket: true }, accept);
-    });
+  const register = (app: ServerApp, path: string) => {
+    app.webSocket({ connect: accept, path });
 
     return { online, proxy };
   };

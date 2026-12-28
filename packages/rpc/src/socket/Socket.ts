@@ -1,48 +1,17 @@
-/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
+/* eslint-disable functional/immutable-data */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-let */
 /* eslint-disable init-declarations */
-import type { FastifyInstance } from "fastify";
-
-import websocket from "@fastify/websocket";
 import { _, Timer } from "@snappy/core";
-import ws, { type WebSocket as NodeWebSocket } from "ws";
 
 import type { SocketRaw } from "./SocketRaw";
+
+import { Browser } from "./Browser";
 
 export type SocketReconnectConfig = {
   delayMs?: number;
   onSocket: (socket: SocketRaw) => (() => void) | undefined;
   url: string;
-};
-
-const registered = new WeakSet<FastifyInstance>();
-
-const node = (socket: NodeWebSocket): SocketRaw => {
-  const close = () => socket.close();
-
-  const on: SocketRaw[`on`] = (event, listener) => {
-    if (event === `message`) {
-      socket.on(`message`, (raw, isBinary) => {
-        listener(raw, isBinary);
-      });
-
-      return;
-    }
-    socket.on(event, listener as () => void);
-  };
-
-  const send = (data: Buffer | string) => socket.send(data);
-
-  return { close, on, send };
-};
-
-const fastify = async (app: FastifyInstance) => {
-  if (registered.has(app)) {
-    return;
-  }
-  registered.add(app);
-  await app.register(websocket);
 };
 
 const reconnect = ({ delayMs = 2 * _.second, onSocket, url }: SocketReconnectConfig) => {
@@ -52,7 +21,9 @@ const reconnect = ({ delayMs = 2 * _.second, onSocket, url }: SocketReconnectCon
   let current: SocketRaw | undefined;
 
   const attach = () => {
-    const socket = node(new ws(url));
+    const native = new WebSocket(url);
+    native.binaryType = `arraybuffer`;
+    const socket = Browser.wrap(native);
     current = socket;
     let cleaned = false;
 
@@ -101,4 +72,4 @@ const reconnect = ({ delayMs = 2 * _.second, onSocket, url }: SocketReconnectCon
 
 export type SocketReconnect = ReturnType<typeof reconnect>;
 
-export const Socket = { fastify, node, reconnect };
+export const Socket = { reconnect };

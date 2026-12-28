@@ -5,6 +5,7 @@
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-try-statements */
 /* eslint-disable regexp/no-super-linear-backtracking */
+import { HtmlHead, type HtmlPage } from "@snappy/core";
 import { Console, Directory, File } from "@snappy/node";
 import { build, type BuildArtifact } from "bun";
 import { readdirSync, renameSync, rmSync, statSync } from "node:fs";
@@ -16,12 +17,10 @@ import type { CommandRun } from "./Command";
 
 import { ScssPlugin } from "./BunScss";
 
-type PackageName = `admin` | `app` | `site`;
-
-const packageConfig: Record<PackageName, { base: string; faviconHref: string; manifest: boolean }> = {
-  admin: { base: `/admin/`, faviconHref: `favicon.svg`, manifest: false },
-  app: { base: `/app/`, faviconHref: `favicon.svg`, manifest: true },
-  site: { base: `/`, faviconHref: `/favicon.svg`, manifest: false },
+const packageConfig: Record<HtmlPage, { base: string }> = {
+  admin: { base: `/admin/` },
+  app: { base: `/app/` },
+  site: { base: `/` },
 };
 
 type BuildLog = { message: string; position?: null | { file: string; line: number } };
@@ -168,19 +167,13 @@ const pruneUnusedCss = (out: string, moduleClasses: ReadonlySet<string>, moduleK
   }
 };
 
-const injectHtml = (html: string, name: PackageName, fontPreloads: readonly string[]) => {
-  const config = packageConfig[name];
-
+const injectHtml = (html: string, name: HtmlPage, fontPreloads: readonly string[]) => {
   const links = [
     ...fontPreloads.map(
       href => `<link rel="preload" as="font" type="font/woff2" href="${href}" crossorigin="anonymous" />`,
     ),
-    `<link rel="icon" type="image/svg+xml" href="${config.faviconHref}" />`,
+    ...HtmlHead.links(name),
   ];
-
-  if (config.manifest) {
-    links.push(`<link rel="manifest" href="manifest.webmanifest" />`);
-  }
 
   const result = html.replace(`<!-- HTML-HEAD-PLACEHOLDER -->`, links.join(`\n    `));
 
@@ -245,7 +238,7 @@ const writeAnalyze = (root: string, name: string, outputs: readonly BuildArtifac
   );
 };
 
-const buildPackage = async (root: string, name: PackageName): Promise<number> => {
+const buildPackage = async (root: string, name: HtmlPage): Promise<number> => {
   const cwd = join(root, `packages`, name);
   const out = join(root, `dist`, name);
   const config = packageConfig[name];
@@ -306,7 +299,7 @@ const buildPackage = async (root: string, name: PackageName): Promise<number> =>
 };
 
 const run =
-  (name: PackageName): CommandRun =>
+  (name: HtmlPage): CommandRun =>
   async root => {
     try {
       return await buildPackage(root, name);

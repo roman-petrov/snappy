@@ -1,32 +1,19 @@
 /* eslint-disable functional/no-expression-statements */
-/* eslint-disable unicorn/no-null */
-import type { FastifyReply, FastifyRequest, HookHandlerDoneFunction } from "fastify";
+/* eslint-disable functional/no-try-statements */
+const hosts = (host: string, allowLocalhost = false) => [
+  `www.${host.toLowerCase()}`,
+  host.toLowerCase(),
+  ...(allowLocalhost ? [`localhost`, `127.0.0.1`] : []),
+];
 
-import tls, { type SecureContextOptions } from "node:tls";
+const allows = (host: string, request: Request, allowLocalhost = false) => {
+  try {
+    const { hostname } = new URL(request.url);
 
-const allowedHosts = (host: string) => new Set([`www.${host.toLowerCase()}`, host.toLowerCase()]);
-
-const sni = (host: string, ssl: SecureContextOptions) => {
-  const context = tls.createSecureContext(ssl);
-  const trusted = allowedHosts(host);
-
-  return (servername: string, callback: (error: Error | null, context?: tls.SecureContext) => void) => {
-    if (!trusted.has(servername.toLowerCase())) {
-      callback(new Error(`untrusted SNI host: ${servername}`));
-
-      return;
-    }
-    callback(null, context);
-  };
-};
-
-const onRequest = (host: string) => (request: FastifyRequest, _reply: FastifyReply, done: HookHandlerDoneFunction) => {
-  if (!allowedHosts(host).has(request.hostname.toLowerCase())) {
-    request.socket.destroy();
-
-    return;
+    return hosts(host, allowLocalhost).includes(hostname.toLowerCase());
+  } catch {
+    return false;
   }
-  done();
 };
 
-export const TrustedHost = { onRequest, sni };
+export const TrustedHost = { allows, hosts };

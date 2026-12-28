@@ -9,8 +9,8 @@ export const HtmlCache = (): HtmlCacheFn => {
 
   const store = Cache<Entry>();
 
-  return async ({ contentType, key, load, reply }) => {
-    const accept = reply.request.headers[`accept-encoding`];
+  return async ({ contentType, key, load, request }) => {
+    const accept = request.headers.get(`accept-encoding`) ?? ``;
     const hit = store.get(key);
 
     const cached =
@@ -22,12 +22,13 @@ export const HtmlCache = (): HtmlCacheFn => {
         return store.set(key, { br: brotliCompressSync(raw), gzip: gzipSync(raw), raw });
       })());
 
-    const header = accept ?? ``;
-    const encoding = header.includes(`br`) ? `br` : header.includes(`gzip`) ? `gzip` : undefined;
+    const encoding = accept.includes(`br`) ? `br` : accept.includes(`gzip`) ? `gzip` : undefined;
     const body = encoding === `br` ? cached.br : encoding === `gzip` ? cached.gzip : cached.raw;
+    const headers = new Headers({ "content-type": contentType });
     if (encoding !== undefined) {
-      reply.header(`content-encoding`, encoding);
+      headers.set(`content-encoding`, encoding);
     }
-    await reply.type(contentType).send(body);
+
+    return new Response(new Uint8Array(body), { headers });
   };
 };

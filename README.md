@@ -94,7 +94,7 @@ On a phone: copy `ca.pem` to the device and install it as a CA certificate (Sett
 
 Server logs go to **`.logs/`** in the repo root (created automatically; gitignored):
 
-- `http` — Fastify request/access logs (`HttpLog`)
+- `http` — HTTP request/access logs (`HttpLog`)
 - `payment` — top-up, settle, credit, Robokassa webhook / tunnel (`Log.payment`)
 - `auth` — signup reject / bonus, email send failures (`Log.auth`)
 - `ai` — LLM proxy gate / debit (`Log.ai`)

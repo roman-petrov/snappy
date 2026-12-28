@@ -1,20 +1,17 @@
 // cspell:word nosniff
 /* eslint-disable functional/no-expression-statements */
-import type { FastifyInstance } from "fastify";
-
-import { ConfigValues } from "@snappy/config";
 import { YandexMetricaIntegration } from "@snappy/metrics";
 
-const register = (app: FastifyInstance) => {
-  app.addHook(`onSend`, (_request, reply, _payload, done) => {
-    reply.header(`Content-Security-Policy`, YandexMetricaIntegration.frameAncestors);
-    reply.header(`Referrer-Policy`, `strict-origin-when-cross-origin`);
-    reply.header(`X-Content-Type-Options`, `nosniff`);
-    if (ConfigValues.production()) {
-      reply.header(`Strict-Transport-Security`, `max-age=31536000; includeSubDomains`);
-    }
-    done();
-  });
+const apply = (response: Response, production = false): Response => {
+  const headers = new Headers(response.headers);
+  headers.set(`Content-Security-Policy`, YandexMetricaIntegration.frameAncestors);
+  headers.set(`Referrer-Policy`, `strict-origin-when-cross-origin`);
+  headers.set(`X-Content-Type-Options`, `nosniff`);
+  if (production) {
+    headers.set(`Strict-Transport-Security`, `max-age=31536000; includeSubDomains`);
+  }
+
+  return new Response(response.body, { headers, status: response.status, statusText: response.statusText });
 };
 
-export const SecurityHeaders = { register };
+export const SecurityHeaders = { apply };

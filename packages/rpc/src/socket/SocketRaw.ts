@@ -1,8 +1,3 @@
-export type SocketRaw = {
-  close: () => void;
-  on: {
-    (event: `close` | `error` | `open`, listener: () => void): void;
-    (event: `message`, listener: (raw: ArrayBuffer | Buffer | Buffer[] | string, isBinary: boolean) => void): void;
-  };
-  send: (data: Buffer | string) => void;
-};
+import type { ServerSocket } from "@snappy/server-module";
+
+export type SocketRaw = ServerSocket;

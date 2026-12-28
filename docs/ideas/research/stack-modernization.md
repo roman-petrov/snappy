@@ -15,14 +15,13 @@ quality bar.
 
 Already modern:
 
-- Bun 1.5 runtime, bundler, `bun check` / `bun lint` / `bun fmt` / `bun test`, `bun compile --trim`.
+- Bun 1.5 runtime and native `Bun.serve` server (Fastify removed), bundler, `bun check` / `bun lint` / `bun fmt` /
+  `bun test`, `bun compile --trim`.
 - React 19, Better Auth, Zod 4, MCP tooling, Vite removed.
 - `bun lint --doctor`: 1 180 files and 659 rules run natively in Bun.
 
 Remaining heavy or custom areas:
 
-- **Server:** Fastify 5 + `@fastify/{cookie,static,websocket,http-proxy}` + `ws`; dev server already runs on `Bun.serve`
-  (`packages/do-dev/src/ServerDev.ts`).
 - **Database:** Prisma 7 generates 17 files / ~16 000 lines for 9 small models (`packages/db-core/src/generated`), 66
   Prisma entries in `bun.lock`.
 - **Storage:** `@aws-sdk/client-s3` (~88 lock entries) behind the 104-line `packages/s3-core/src/S3Core.ts`.
@@ -34,20 +33,6 @@ Remaining heavy or custom areas:
 - **Android:** custom WebView host (~1.1k Java lines in `packages/app-android`).
 
 ## 🚀 Opportunities
-
-### 🖥️ Server runtime
-
-**Fastify → `Bun.serve`** (high impact, medium risk).
-
-- Replace Fastify with `Bun.serve`: native `routes`, WebSocket, `CookieMap`, `Bun.file`, TLS.
-- Remove `fastify`, `@fastify/cookie`, `@fastify/static`, `@fastify/websocket`, `@fastify/http-proxy`, `ws`,
-  `@types/ws`.
-- Better Auth already accepts `Request` and returns `Response`; mount its handler directly.
-- Simplify `packages/rpc/src/socket/Socket.ts`: native `ServerWebSocket` replaces `ws` + `Socket.node`.
-- Unify development and production routing/proxy code instead of maintaining two servers.
-- Caveats: production enables HTTP/2 and a custom SNI callback (`TrustedHost.sni`); verify `Bun.serve` support. Billing
-  proxy (`packages/app-server/src/core/billing/PayloadProxy.ts`) must be rewritten on `fetch` + streaming while keeping
-  payload parsing tests green. Static files, HTML cache, SPA fallback, and security headers need adaptation.
 
 ### 🗄️ Database
 
@@ -90,8 +75,7 @@ Small, safe simplifications:
 - Replace `yaml` parsing in `packages/config/src/Secrets.ts` with `Bun.YAML` where document-preserving edits are not
   required.
 - Migrate `packages/node/src/Process.ts` and background spawning from `node:child_process` to `Bun.spawn`.
-- Remove dead `packages/node/src/HttpProxy.ts` (used only by its own test); move test helpers from `HttpServer.ts` to
-  `Bun.serve` if convenient.
+- Move test helpers from `HttpServer.ts` to `Bun.serve` if convenient.
 - Add `--incremental` to `bun check` in `packages/do/src/commands/Check.ts`.
 - Add `--production` and consider `--trim-locales` to `bun compile`; inspect binary size with `--explain=trim` /
   `--metafile`.
@@ -138,18 +122,16 @@ Small, safe simplifications:
 
 - **Phase 1 — quick wins:** Bun S3 client; remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for
   `bun check`; `--production` and binary analysis for `bun compile`.
-- **Phase 2 — code reduction:** replace custom `remend` with npm `remend` after conformance tests; remove dead
-  `HttpProxy`; optional YAML cleanup; optional Bun CSS modules experiment.
+- **Phase 2 — code reduction:** replace custom `remend` with npm `remend` after conformance tests; optional YAML
+  cleanup; optional Bun CSS modules experiment.
 - **Phase 3 — database:** introduce Drizzle schema and `drizzle-kit`; migrate `db-core` and Better Auth adapter; remove
   Prisma and generated client; run billing and auth tests.
-- **Phase 4 — server runtime:** implement production `Bun.serve` (and unify dev), move RPC/tunnel sockets to native Bun
-  WebSocket, rewrite billing proxy streaming, remove Fastify and `ws` packages.
-- **Phase 5 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and ESLint removal as Bun lint evolves.
+- **Phase 4 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and ESLint removal as Bun lint evolves.
 
 ## ✅ Verification
 
 - Each phase is a separate change set and must pass `bun do ci`.
 - Measure before/after: `bun.lock` package count, `dist/server` binary size, cold start, test/CI duration, and browser
   bundle size for CSS changes.
-- Keep behavior contracts covered by existing tests; add integration tests for S3, billing proxy, and database
-  transactions before removing old implementations.
+- Keep behavior contracts covered by existing tests; add integration tests for S3 and database transactions before
+  removing old implementations.

@@ -41,10 +41,10 @@ export const SiteServer: ServerModule = distDir => {
       const list = await paths(site);
 
       if (site === undefined) {
-        const ssr = Ssr({ injectTheme });
+        const ssr = Ssr({ cache: htmlCache, injectTheme });
 
         for (const path of list) {
-          app.get(path, ssr.createCachedSsrHandler(siteRoot, htmlCache, path));
+          app.get(path, ssr.handler(path, siteRoot));
         }
       } else if (site.route !== undefined) {
         for (const path of list) {

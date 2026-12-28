@@ -31,14 +31,8 @@ export const TunnelSocket = (
 ) => {
   const idSize = 4;
 
-  const bytes = (raw: ArrayBuffer | Buffer | Buffer[] | string) =>
-    Buffer.isBuffer(raw)
-      ? raw
-      : Array.isArray(raw)
-        ? Buffer.concat(raw)
-        : _.isString(raw)
-          ? Buffer.from(raw)
-          : Buffer.from(new Uint8Array(raw));
+  const bytes = (raw: ArrayBuffer | Buffer | string) =>
+    Buffer.isBuffer(raw) ? raw : _.isString(raw) ? Buffer.from(raw) : Buffer.from(new Uint8Array(raw));
 
   const isControl = (value: unknown): value is ControlMessage => {
     if (!_.isObject(value) || !(`type` in value) || !_.isString(value.type)) {

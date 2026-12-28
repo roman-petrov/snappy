@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/require-await */
 /* eslint-disable functional/no-expression-statements */
-import type { FastifyInstance } from "fastify";
+import type { ServerApp } from "@snappy/server-module";
 
 import { z } from "zod";
 
@@ -11,25 +11,19 @@ export const Auth = () => {
   const signInBody = z.object({ password: z.string(), username: z.string() });
   const session = RpcScope.open(async ({ ctx }) => ({ ok: ctx.admin === true }));
 
-  const registerHttp = (app: FastifyInstance) => {
-    app.post(`/api/admin/session`, (request, reply) => {
-      const parsed = signInBody.safeParse(request.body);
-      if (!parsed.success) {
-        return { status: `invalidCredentials` as const };
+  const registerHttp = (app: ServerApp) => {
+    app.post(`/api/admin/session`, async request => {
+      const parsed = signInBody.safeParse(await request.json().catch(() => undefined));
+      if (!parsed.success || !Session.credentialsMatch(parsed.data.username, parsed.data.password)) {
+        return Response.json({ status: `invalidCredentials` as const });
       }
-      if (!Session.credentialsMatch(parsed.data.username, parsed.data.password)) {
-        return { status: `invalidCredentials` as const };
-      }
-      Session.apply(reply, Session.issue());
 
-      return { status: `ok` as const };
+      return Response.json({ status: `ok` as const }, { headers: { "set-cookie": Session.apply(Session.issue()) } });
     });
 
-    app.delete(`/api/admin/session`, (_request, reply) => {
-      Session.clear(reply);
-
-      return { ok: true as const };
-    });
+    app.route(`DELETE`, `/api/admin/session`, () =>
+      Response.json({ ok: true as const }, { headers: { "set-cookie": Session.clear() } }),
+    );
   };
 
   const rpc = { session };

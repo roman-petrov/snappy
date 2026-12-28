@@ -1,40 +1,44 @@
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 /* eslint-disable functional/no-expression-statements */
+/* eslint-disable unicorn/no-null */
 import type { Db } from "@snappy/db";
-import type { FastifyInstance } from "fastify";
+import type { ServerApp } from "@snappy/server-module";
 
 import { Config } from "@snappy/config";
 import { HttpStatus, MimeType } from "@snappy/core";
+import { Readable } from "node:stream";
 
 import type { BetterAuth } from "./BetterAuth";
 
 import { ImageRoute } from "./ImageRoute";
 import { Session } from "./Session";
 
-export type ImagesMountConfig = { app: FastifyInstance; betterAuth: BetterAuth; db: Db };
+export type ImagesConfig = { app: ServerApp; betterAuth: BetterAuth; db: Db };
 
-const mount = ({ app, betterAuth, db }: ImagesMountConfig) => {
-  // eslint-disable-next-line @typescript-eslint/naming-convention -- Fastify route generic
-  app.get<{ Params: { file: string } }>(ImageRoute.mount, async (request, reply) => {
+const mount = ({ app, betterAuth, db }: ImagesConfig) => {
+  app.get(ImageRoute.mount, async (request, context) => {
     const resolved = await Session.resolve(betterAuth, request.headers, db);
 
     if (resolved === undefined) {
-      await reply.status(HttpStatus.unauthorized).send();
-
-      return;
+      return new Response(null, { status: HttpStatus.unauthorized });
     }
 
-    const { file } = request.params;
+    const file = context.params[`file`];
+    if (file === undefined) {
+      return new Response(null, { status: HttpStatus.notFound });
+    }
     const stream = await resolved.dbUser.feed.image(file);
 
     if (stream === undefined) {
-      reply.callNotFound();
-
-      return;
+      return new Response(null, { status: HttpStatus.notFound });
     }
 
-    reply.header(`Cache-Control`, `private, max-age=${Config.s3ObjectMaxAgeSec}, immutable`);
-    reply.type(MimeType.imagePng);
-    await reply.send(stream);
+    const headers = new Headers({
+      "cache-control": `private, max-age=${Config.s3ObjectMaxAgeSec}, immutable`,
+      "content-type": MimeType.imagePng,
+    });
+
+    return new Response(Readable.toWeb(stream) as unknown as BodyInit, { headers });
   });
 };
 

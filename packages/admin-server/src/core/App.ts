@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/require-await */
 /* eslint-disable functional/no-expression-statements */
-import type { FastifyInstance } from "fastify";
+import type { ServerApp } from "@snappy/server-module";
 
 import { Config } from "@snappy/config";
 import { AdminDb, Db } from "@snappy/db";
@@ -10,7 +11,7 @@ import { RpcContract } from "./RpcContract";
 import { Session } from "./Session";
 import { Users } from "./Users";
 
-export type AppConfig = { app: FastifyInstance };
+export type AppConfig = { app: ServerApp };
 
 export const App = async ({ app }: AppConfig) => {
   const room = `admin`;
@@ -20,8 +21,10 @@ export const App = async ({ app }: AppConfig) => {
 
   auth.registerHttp(app);
 
-  await Rpc.mount(app, RpcContract, {
-    context: ({ req }) => ({ admin: Session.verify(req.headers.cookie) ? (true as const) : undefined }),
+  Rpc.mount(app, RpcContract, {
+    context: ({ req }) => ({
+      admin: Session.verify(req.headers.get(`cookie`) ?? undefined) ? (true as const) : undefined,
+    }),
     modules: { auth, users: Users({ adminDb, db, room }) },
     userId: () => room,
   });
