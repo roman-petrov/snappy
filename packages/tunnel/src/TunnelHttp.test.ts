@@ -20,7 +20,7 @@ const connectTo = async (port: number) =>
 describe(`fetch`, () => {
   it(`posts json and returns the upstream response`, async () => {
     const upstream = HttpServer();
-    const { port } = await upstream.start();
+    const { port } = upstream.start();
     upstream.on(upstream.respond({ body: { ok: true }, status: HttpStatus.ok }));
 
     const response = await fetch(async () => connectTo(port), `/hook`, { json: { a: 1 } });
@@ -36,7 +36,7 @@ describe(`fetch`, () => {
 
   it(`posts without a body when json is omitted`, async () => {
     const upstream = HttpServer();
-    const { port } = await upstream.start();
+    const { port } = upstream.start();
     upstream.on(upstream.respond({ body: Buffer.from(`empty`), status: HttpStatus.ok }));
 
     const response = await fetch(async () => connectTo(port), `/plain`);

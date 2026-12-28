@@ -12,7 +12,7 @@ const jsonContentType = MimeType.json;
 
 const withServer = async (run: (context: ServerContext) => Promise<void> | void) => {
   const server = HttpServer();
-  const { url } = await server.start();
+  const { url } = server.start();
   try {
     await run({ server, url });
   } finally {

@@ -66,7 +66,7 @@ const withTunnel = async (
   run: (fixture: { api: Tunnel; inject: Inject; upstream: ReturnType<typeof HttpServer> }) => Promise<void> | void,
 ) => {
   const upstream = HttpServer();
-  const { url } = await upstream.start();
+  const { url } = upstream.start();
   const api = tunnel();
   vi.mocked(Session.resolve).mockResolvedValue(authorized ? { dbUser: api.dbUser, log: AppLog() } : undefined);
   vi.mocked(api.balance.isLlmBlocked).mockResolvedValue(blocked);

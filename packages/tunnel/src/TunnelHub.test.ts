@@ -112,7 +112,7 @@ describe(`proxy`, () => {
 
   it(`forwards to the local server when a peer is online`, async () => {
     const local = HttpServer();
-    const { port: localPort } = await local.start();
+    const { port: localPort } = local.start();
     local.on(local.respond({ body: { ok: true } }));
 
     const hub = TunnelHub({ key });

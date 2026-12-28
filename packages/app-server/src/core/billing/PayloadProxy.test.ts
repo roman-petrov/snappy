@@ -23,7 +23,7 @@ const waitPayloads = async (payloads: unknown[], count = 1) => {
 
 const withFixture = async (run: (fixture: Fixture) => Promise<void> | void) => {
   const upstream = HttpServer();
-  const { url } = await upstream.start();
+  const { url } = upstream.start();
   const payloads: unknown[] = [];
   const app = ServerApp();
   await PayloadProxy(app, {

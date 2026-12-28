@@ -1,17 +1,8 @@
 /* eslint-disable init-declarations */
-/* eslint-disable functional/no-promise-reject */
-/* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-let */
 /* eslint-disable functional/immutable-data */
 import { _, HttpConstants, HttpStatus, MimeType } from "@snappy/core";
-import {
-  createServer,
-  type IncomingHttpHeaders,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from "node:http";
 import { brotliCompressSync, gzipSync, zstdCompressSync } from "node:zlib";
 
 export type HttpServerBody = (Buffer | string)[] | Buffer | string;
@@ -25,11 +16,10 @@ export type HttpServerReply = {
 };
 
 export const HttpServer = () => {
-  type Handler = (request: IncomingMessage, response: ServerResponse) => void;
+  type Handler = (request: Request) => Response;
 
-  type RequestRecord = { headers: IncomingHttpHeaders; method: string; url: string };
+  type RequestRecord = { headers: Record<string, string> & { cookie?: string }; method: string; url: string };
 
-  const host = `http://${HttpConstants.loopback}`;
   const chunkSize = 16_384;
   const parts = (body: HttpServerBody): (Buffer | string)[] => (_.isArray(body) ? body : [body]);
 
@@ -49,79 +39,74 @@ export const HttpServer = () => {
     return brotliCompressSync(bytes);
   };
 
-  const toBytes = (body: unknown) =>
-    Buffer.isBuffer(body)
-      ? body
-      : _.isString(body)
-        ? Buffer.from(body)
-        : _.isArray(body)
-          ? Buffer.concat(
-              body.map(part => (Buffer.isBuffer(part) ? part : Buffer.from(_.isString(part) ? part : String(part)))),
-            )
-          : Buffer.from(JSON.stringify(body));
+  const bodyParts = (body: unknown): (Buffer | string)[] => {
+    const raw = isRawBody(body);
 
-  const chunked = (bytes: Buffer): HttpServerBody => {
-    const partCount = Math.ceil(bytes.length / chunkSize);
-
-    return partCount <= 1
-      ? bytes
-      : _.gen(partCount, index => bytes.subarray(index * chunkSize, (index + 1) * chunkSize));
+    return raw ? parts(body) : [JSON.stringify(body)];
   };
 
-  const write = (response: ServerResponse, status: number, headers: Record<string, string>, body: HttpServerBody) => {
-    response.writeHead(status, headers);
-    for (const chunk of parts(body)) {
-      response.write(chunk);
+  const bodyChunks = (body: unknown, encoding?: HttpServerReply[`encoding`]): (Buffer | string)[] => {
+    const list = bodyParts(body);
+    if (encoding === undefined) {
+      return list;
     }
-    response.end();
+
+    const bytes = compress(encoding, Buffer.concat(list.map(part => Buffer.from(part))));
+
+    return _.gen(Math.ceil(bytes.length / chunkSize), index =>
+      bytes.subarray(index * chunkSize, (index + 1) * chunkSize),
+    );
+  };
+
+  const stream = (chunks: (Buffer | string)[]) => {
+    let index = 0;
+
+    return new ReadableStream<Uint8Array>({
+      pull: controller => {
+        const chunk = chunks[index];
+        index += 1;
+        if (chunk === undefined) {
+          controller.close();
+
+          return;
+        }
+        controller.enqueue(_.isString(chunk) ? Buffer.from(chunk) : chunk);
+      },
+    });
   };
 
   const requests: RequestRecord[] = [];
-  let server: Server | undefined;
+  let server: ReturnType<typeof Bun.serve> | undefined;
   let handler: Handler | undefined;
 
-  const start = async () => {
-    const bound = await new Promise<{ port: number; url: string }>((resolve, reject) => {
-      server = createServer((request, response) => {
-        const { headers, method = `GET`, url: requestUrl = `/` } = request;
-        const { pathname } = new URL(requestUrl, host);
-        requests.push({ headers, method, url: pathname });
-        if (handler === undefined) {
-          response.statusCode = HttpStatus.notFound;
-          response.end(`not found`);
+  const start = () => {
+    server = Bun.serve({
+      fetch: request => {
+        requests.push({
+          headers: Object.fromEntries(request.headers),
+          method: request.method,
+          url: new URL(request.url).pathname,
+        });
 
-          return;
-        }
-        handler(request, response);
-      });
-
-      server.once(`error`, reject);
-      server.listen(0, HttpConstants.loopback, () => {
-        const address = server?.address();
-        if (address === null || address === undefined || _.isString(address)) {
-          reject(new Error(`http server failed to bind`));
-
-          return;
-        }
-        const { port } = address;
-        resolve({ port, url: `${host}:${port}` });
-      });
+        return handler?.(request) ?? new Response(`not found`, { status: HttpStatus.notFound });
+      },
+      hostname: HttpConstants.loopback,
+      port: 0,
     });
 
-    return bound;
+    const { port } = server;
+    if (port === undefined) {
+      throw new Error(`http server failed to bind`);
+    }
+
+    return { port, url: `http://${HttpConstants.loopback}:${port}` };
   };
 
   const stop = async () => {
-    await new Promise<void>((resolve, reject) => {
-      if (server === undefined) {
-        resolve();
-
-        return;
-      }
-      server.close(error => (error === undefined ? resolve() : reject(error)));
-    });
+    const running = server;
     server = undefined;
     handler = undefined;
+    await running?.stop(true);
   };
 
   const on = (fn: Handler) => {
@@ -130,37 +115,42 @@ export const HttpServer = () => {
 
   const respond =
     ({ body, contentType, encoding, headers = {}, status = HttpStatus.ok }: HttpServerReply) =>
-    (_request: IncomingMessage, response: ServerResponse) => {
-      const payload =
-        encoding === undefined
-          ? isRawBody(body)
-            ? body
-            : JSON.stringify(body)
-          : chunked(compress(encoding, toBytes(body)));
+    () => {
+      const raw = isRawBody(body);
+      const chunks = bodyChunks(body, encoding);
+      const type = contentType ?? (raw ? undefined : MimeType.json);
 
-      const type = contentType ?? (isRawBody(body) ? undefined : MimeType.json);
-
-      write(
-        response,
-        status,
-        {
+      return new Response(stream(chunks), {
+        headers: {
           ...(type !== undefined && { "content-type": type }),
           ...(encoding !== undefined && { "content-encoding": encoding }),
           ...headers,
         },
-        payload,
-      );
+        status,
+      });
     };
 
   const sse = (lines: string[], headers: Record<string, string> = {}) =>
     respond({ body: lines.join(`\n`), contentType: MimeType.eventStream, headers });
 
-  const abort = () => (_request: IncomingMessage, response: ServerResponse) => {
-    response.writeHead(HttpStatus.ok, { "content-type": MimeType.json });
-    response.write(`{"partial":`);
-    queueMicrotask(() => {
-      response.socket?.destroy(new Error(`upstream`));
-    });
+  const abort = () => () => {
+    let sent = false;
+
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        pull: controller => {
+          if (sent) {
+            return;
+          }
+          sent = true;
+          controller.enqueue(Buffer.from(`{"partial":`));
+          setTimeout(() => {
+            controller.error();
+          }, 0);
+        },
+      }),
+      { headers: { "content-type": MimeType.json }, status: HttpStatus.ok },
+    );
   };
 
   const lastRequest = () => requests.at(-1);
