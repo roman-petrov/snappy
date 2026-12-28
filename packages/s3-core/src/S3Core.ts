@@ -1,95 +1,47 @@
 /* eslint-disable init-declarations */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-let */
-import {
-  DeleteObjectCommand,
-  DeleteObjectsCommand,
-  GetObjectCommand,
-  ListObjectsV2Command,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
-import { Config, ConfigValues, SecretKeys, type SecretValues } from "@snappy/config";
+import { ConfigValues, SecretKeys, type SecretValues } from "@snappy/config";
 import { _, MimeType } from "@snappy/core";
-import { Readable } from "node:stream";
 
-const clientFrom = (source: SecretValues) => ({
-  bucket: ConfigValues.required(source, SecretKeys.s3Bucket),
-  sdk: new S3Client({
-    credentials: {
-      accessKeyId: ConfigValues.required(source, SecretKeys.s3AccessKey),
-      secretAccessKey: ConfigValues.required(source, SecretKeys.s3SecretKey),
-    },
+const clientFrom = (source: SecretValues) =>
+  new Bun.S3Client({
+    accessKeyId: ConfigValues.required(source, SecretKeys.s3AccessKey),
+    bucket: ConfigValues.required(source, SecretKeys.s3Bucket),
     endpoint: `https://s3.regru.cloud`,
-    forcePathStyle: true,
     region: `ru-1`,
-  }),
-});
+    secretAccessKey: ConfigValues.required(source, SecretKeys.s3SecretKey),
+    virtualHostedStyle: false,
+  });
 
-let cached: ReturnType<typeof clientFrom> | undefined;
-
-const withClient = async <T>(fn: (client: ReturnType<typeof clientFrom>) => Promise<T>) => {
-  cached ??= clientFrom(ConfigValues.values());
-
-  return fn(cached);
-};
+let cached: Bun.S3Client | undefined;
+const client = () => (cached ??= clientFrom(ConfigValues.values()));
+const imageData = (src: Buffer | string) => (_.isString(src) ? Buffer.from(src.split(`,`)[1] ?? ``, `base64`) : src);
 
 const user = (userId: string) => {
   const key = (path: string) => `public/${userId}/${path}`;
 
   const putPng = async (path: string, src: Buffer | string) =>
-    withClient(async ({ bucket, sdk }) =>
-      sdk.send(
-        new PutObjectCommand({
-          Body: _.isString(src) ? Buffer.from(src.split(`,`)[1] ?? ``, `base64`) : src,
-          Bucket: bucket,
-          CacheControl: `private, max-age=${Config.s3ObjectMaxAgeSec}, immutable`,
-          ContentType: MimeType.imagePng,
-          Key: key(path),
+    client().write(key(path), imageData(src), { type: MimeType.imagePng });
+
+  const stream = (path: string) => client().file(key(path)).stream();
+  const remove = async (path: string) => client().delete(key(path));
+
+  const purge = async () => {
+    const list = async (token?: string) => {
+      const listed = await client().list({ continuationToken: token, prefix: key(``) });
+      await Promise.all(
+        (listed.contents ?? []).map(async item => {
+          await client().delete(item.key);
         }),
-      ),
-    );
-
-  const stream = async (path: string) =>
-    withClient(async ({ bucket, sdk }) => {
-      const result = await sdk.send(new GetObjectCommand({ Bucket: bucket, Key: key(path) }));
-      const body = result.Body;
-
-      if (body === undefined || !(body instanceof Readable)) {
-        return undefined;
+      );
+      if (listed.isTruncated === true && listed.nextContinuationToken !== undefined) {
+        await list(listed.nextContinuationToken);
       }
+    };
 
-      return body;
-    });
-
-  const remove = async (path: string) =>
-    withClient(async ({ bucket, sdk }) => sdk.send(new DeleteObjectCommand({ Bucket: bucket, Key: key(path) })));
-
-  const purge = async () =>
-    withClient(async ({ bucket, sdk }) => {
-      const page = async (token?: string) => {
-        const listed = await sdk.send(
-          new ListObjectsV2Command({ Bucket: bucket, ContinuationToken: token, Prefix: key(``) }),
-        );
-
-        const keys = (listed.Contents ?? []).map(item => item.Key).filter((item): item is string => item !== undefined);
-
-        if (keys.length > 0) {
-          await sdk.send(
-            new DeleteObjectsCommand({
-              Bucket: bucket,
-              Delete: { Objects: keys.map(objectKey => ({ Key: objectKey })), Quiet: true },
-            }),
-          );
-        }
-
-        if (listed.IsTruncated === true) {
-          await page(listed.NextContinuationToken);
-        }
-      };
-
-      await page();
-    });
+    await list();
+  };
 
   return { id: userId, purge, putPng, remove, stream };
 };

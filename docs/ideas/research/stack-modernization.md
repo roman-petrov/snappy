@@ -19,11 +19,11 @@ Already modern:
   `bun test`, `bun compile --trim`.
 - React 19, Better Auth, Zod 4, MCP tooling, Vite removed.
 - Drizzle ORM + `Bun.sql` database with `drizzle-kit` migrations (Prisma removed).
+- Native `Bun.S3Client` storage (AWS SDK removed).
 - `bun lint --doctor`: 1 180 files and 659 rules run natively in Bun.
 
 Remaining heavy or custom areas:
 
-- **Storage:** `@aws-sdk/client-s3` (~88 lock entries) behind the 104-line `packages/s3-core/src/S3Core.ts`.
 - **Streaming markdown:** custom `@snappy/remend` (~1 000 production lines + ~1 000 test lines).
 - **RPC and Sync:** custom `@snappy/rpc` (~2.1k production lines + ~2.6k test lines).
 - **Styles build:** `BunScss` + PostCSS + `postcss-selector-parser` + LightningCSS + `sass-embedded`.
@@ -47,7 +47,7 @@ Remaining heavy or custom areas:
 
 ### 🪣 S3 storage
 
-**AWS SDK → native `Bun.S3Client`** (high impact, low risk).
+**AWS SDK → native `Bun.S3Client`** (done).
 
 - `s3-core` only needs put, get, delete, list/purge.
 - `new Bun.S3Client({ endpoint, region, accessKeyId, secretAccessKey, bucket })` replaces `@aws-sdk/client-s3` and its
@@ -120,7 +120,7 @@ Small, safe simplifications:
 
 ## 🗺️ Rollout plan
 
-- **Phase 1 — quick wins:** Bun S3 client; remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for
+- **Phase 1 — quick wins:** Bun S3 client (done); remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for
   `bun check`; `--production` and binary analysis for `bun compile`.
 - **Phase 2 — code reduction:** replace custom `remend` with npm `remend` after conformance tests; optional YAML
   cleanup; optional Bun CSS modules experiment.

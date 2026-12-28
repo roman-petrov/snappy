@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable unicorn/no-null */
 import type { Db } from "@snappy/db";
@@ -6,7 +5,6 @@ import type { ServerApp } from "@snappy/server-module";
 
 import { Config } from "@snappy/config";
 import { HttpStatus, MimeType } from "@snappy/core";
-import { Readable } from "node:stream";
 
 import type { BetterAuth } from "./BetterAuth";
 
@@ -38,7 +36,7 @@ const mount = ({ app, betterAuth, db }: ImagesConfig) => {
       "content-type": MimeType.imagePng,
     });
 
-    return new Response(Readable.toWeb(stream) as unknown as BodyInit, { headers });
+    return new Response(stream, { headers });
   });
 };
 

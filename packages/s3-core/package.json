@@ -5,7 +5,6 @@
   "private": true,
   "main": "./src/index.ts",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1191.0",
     "@snappy/config": "workspace:*",
     "@snappy/core": "workspace:*"
   }
