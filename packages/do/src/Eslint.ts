@@ -5,7 +5,7 @@ import { Run } from "./Run";
 const run = (fix = false): CommandRun =>
   Run.tool(`eslint`, [
     `--config`,
-    `eslint.remaining.config.js`,
+    `eslint.rules.config.js`,
     `--concurrency`,
     `auto`,
     ...(fix ? [`--fix`] : []),

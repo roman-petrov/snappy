@@ -28,7 +28,7 @@ Remaining heavy or custom areas:
 - **Streaming markdown:** custom `@snappy/remend` (~1 000 production lines + ~1 000 test lines).
 - **RPC and Sync:** custom `@snappy/rpc` (~2.1k production lines + ~2.6k test lines).
 - **Styles build:** `BunScss` + PostCSS + `postcss-selector-parser` + LightningCSS + `sass-embedded`.
-- **Tooling:** `do` runner, `tsx`, `globby`, `yaml`, and an ESLint remainder next to native `bun lint`.
+- **Tooling:** `do` runner, `tsx`, `globby`, `yaml`, and ESLint for plugin and custom rules next to native `bun lint`.
 - **Deploy:** compiled server binary; the local development build is ~200 MB.
 - **Android:** custom WebView host (~1.1k Java lines in `packages/app-android`).
 
@@ -79,8 +79,9 @@ Small, safe simplifications:
 - Add `--incremental` to `bun check` in `packages/do/src/commands/Check.ts`.
 - Add `--production` and consider `--trim-locales` to `bun compile`; inspect binary size with `--explain=trim` /
   `--metafile`.
-- Keep checking `bun lint --doctor` after Bun updates; migrate remaining rules from `eslint.remaining.config.js` and
-  `packages/do/src/config/eslint` into `bunfig.toml` to eventually remove ESLint and its plugins.
+- Keep checking `bun lint --doctor` after Bun updates; migrate rules that Bun supports natively from
+  `eslint.rules.config.js` and `packages/do/src/config/eslint` into `bunfig.toml`. Keep ESLint for plugin and custom
+  rules that Bun lint does not support natively.
 
 ### 🔌 RPC and Sync
 
@@ -126,7 +127,8 @@ Small, safe simplifications:
   cleanup; optional Bun CSS modules experiment.
 - **Phase 3 — database:** introduce Drizzle schema and `drizzle-kit`; migrate `db-core` and Better Auth adapter; remove
   Prisma and generated client; run billing and auth tests.
-- **Phase 4 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and ESLint removal as Bun lint evolves.
+- **Phase 4 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and further migration of supported
+  ESLint rules to Bun lint as it evolves.
 
 ## ✅ Verification
 

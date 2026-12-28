@@ -37,6 +37,7 @@ type TouchPhase = `touchcancel` | `touchend` | `touchmove` | `touchstart`;
 
 const pageWidth = 300;
 const pageCount = 3;
+const activeCleanup: { current: (() => void) | undefined } = { current: undefined };
 
 const resizeObserver = function resizeObserver(callback: ResizeObserverCallback) {
   resizeObserver.callback = callback;
@@ -56,6 +57,8 @@ const flushMicrotasks = async (rounds = 12) => {
 const gesture = (record: SnapRecord | undefined) => record?.release?.gesture;
 
 const harness = (index = 0): Harness => {
+  activeCleanup.current?.();
+  activeCleanup.current = undefined;
   document.body.replaceChildren();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -154,7 +157,7 @@ const harness = (index = 0): Harness => {
 
   motion.layout();
   motion.resize();
-  motion.pointer();
+  activeCleanup.current = motion.pointer();
 
   const touches = new Map<number, { target: EventTarget; x: number; y: number }>();
 

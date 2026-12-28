@@ -27,7 +27,7 @@
   },
   "editor.fontFamily": "Google Sans Code, Cascadia Code",
   "eslint.options": {
-    "overrideConfigFile": "eslint.remaining.config.js"
+    "overrideConfigFile": "eslint.rules.config.js"
   },
   "editor.formatOnSave": true,
   "editor.linkedEditing": true,
