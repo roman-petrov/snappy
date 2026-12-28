@@ -8,8 +8,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@fontsource/google-sans-code": "^5.3.3",
-    "@shikijs/stream": "^4.6.1",
+    "@fontsource/google-sans-code": "^6.0.1",
+    "@shikijs/stream": "^4.8.2",
     "@snappy/ai": "workspace:*",
     "@snappy/browser": "workspace:*",
     "@snappy/core": "workspace:*",
@@ -17,11 +17,11 @@
     "@snappy/store": "workspace:*",
     "@snappy/theme": "workspace:*",
     "@snappy/ui": "workspace:*",
-    "lucide-react": "^1.93.0",
-    "marked": "^18.4.2",
+    "lucide-react": "^1.96.0",
+    "marked": "^18.4.4",
     "react": "^19.3.1",
     "remend": "^1.5.3",
-    "shiki": "^4.6.1"
+    "shiki": "^4.8.2"
   },
   "devDependencies": {
     "@types/react": "^19.3.4"

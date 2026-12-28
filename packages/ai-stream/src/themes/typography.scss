@@ -1,5 +1,4 @@
 /* stylelint-disable property-disallowed-list */
-@use "sass:list";
 @use "sass:map";
 @use "sass:math";
 @use "pkg:@snappy/theme/core" as *;
@@ -102,7 +101,7 @@ $-headings: (
 }
 
 @mixin font($weight, $size, $line, $tracking: null) {
-  font: $weight #{list.slash(r($size), $line)} var(--font-sans);
+  font: $weight #{r($size) / $line} var(--font-sans);
 
   @if $tracking {
     letter-spacing: $tracking;

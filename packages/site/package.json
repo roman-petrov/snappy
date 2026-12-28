@@ -14,7 +14,7 @@
     "@snappy/theme": "workspace:*",
     "@snappy/ui": "workspace:*",
     "@snappy/ui-core": "workspace:*",
-    "lucide-react": "^1.93.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

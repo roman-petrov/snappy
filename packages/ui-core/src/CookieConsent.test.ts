@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CookieConsent } from "./CookieConsent";
 
 const { cookieSet } = vi.hoisted(() => ({
-  cookieSet: vi.fn(({ name, path, value }: { expires: number; name: string; path: string; value: string }) => {
+  cookieSet: vi.fn(({ name, path, value }: { name: string; path: string; value: string }) => {
     document.cookie = `${name}=${value}; path=${path}`;
   }),
 }));
