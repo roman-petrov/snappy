@@ -32,8 +32,6 @@ Small, safe simplifications:
 - Migrate `packages/node/src/Process.ts` and background spawning from `node:child_process` to `Bun.spawn`.
 - Move test helpers from `HttpServer.ts` to `Bun.serve` if convenient.
 - Add `--incremental` to `bun check` in `packages/do/src/commands/Check.ts`.
-- Add `--production` and consider `--trim-locales` to `bun compile`; inspect binary size with `--explain=trim` /
-  `--metafile`.
 - Keep checking `bun lint --doctor` after Bun updates; migrate rules that Bun supports natively from
   `eslint.rules.config.js` and `packages/do/src/config/eslint` into `bunfig.toml`. Keep ESLint for plugin and custom
   rules that Bun lint does not support natively.
@@ -76,8 +74,7 @@ Small, safe simplifications:
 
 ## 🗺️ Rollout plan
 
-- **Phase 1 — quick wins:** remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for `bun check`;
-  `--production` and binary analysis for `bun compile`.
+- **Phase 1 — quick wins:** remove `tsx` / `globby`; `Bun.spawn` in `Process`; `--incremental` for `bun check`.
 - **Phase 2 — cleanup:** optional YAML cleanup; optional Bun CSS modules experiment.
 - **Phase 3 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and further migration of supported
   ESLint rules to Bun lint as it evolves.
