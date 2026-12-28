@@ -1,5 +1,5 @@
-import { prismaAdapter } from "better-auth/adapters/prisma";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
-import type { PrismaClient } from "./generated/client";
+import type { DbCoreDb } from "./DbCoreClient";
 
-export const DbCoreAuthAdapter = (prisma: PrismaClient) => prismaAdapter(prisma, { provider: `postgresql` });
+export const DbCoreAuthAdapter = (db: DbCoreDb) => drizzleAdapter(db, { provider: `pg` });

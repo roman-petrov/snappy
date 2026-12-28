@@ -1,45 +1,58 @@
 /* eslint-disable functional/no-expression-statements */
 import { S3Core } from "@snappy/s3-core";
+import { count, desc, eq, getTableColumns } from "drizzle-orm";
 
-import type { PrismaClient } from "./generated/client";
+import type { DbCoreDb } from "./DbCoreClient";
 
 import { DbCoreConvert } from "./DbCoreConvert";
+import { user, userBalance } from "./DbCoreSchema";
 
 type ListInput = { page: number; pageSize: number };
 
-export const DbCoreUsers = (prisma: PrismaClient) => {
+export const DbCoreUsers = (db: DbCoreDb) => {
   const list = async ({ page, pageSize }: ListInput) => {
     const skip = (page - 1) * pageSize;
 
-    const [rows, total] = await Promise.all([
-      prisma.user.findMany({ include: { userBalance: true }, orderBy: { createdAt: `desc` }, skip, take: pageSize }),
-      prisma.user.count(),
+    const [rows, totals] = await Promise.all([
+      db
+        .select({ ...getTableColumns(user), balance: userBalance.amount })
+        .from(user)
+        .leftJoin(userBalance, eq(userBalance.userId, user.id))
+        .orderBy(desc(user.createdAt))
+        .offset(skip)
+        .limit(pageSize),
+      db.select({ total: count() }).from(user),
     ]);
 
-    const items = rows.map(({ createdAt, userBalance, ...user }) => ({
-      ...user,
-      balance: DbCoreConvert.amount(userBalance?.amount),
+    const items = rows.map(({ balance, createdAt, ...item }) => ({
+      ...item,
+      balance: DbCoreConvert.amount(balance),
       createdAt: DbCoreConvert.time(createdAt),
     }));
 
-    return { items, page, total };
+    return { items, page, total: totals[0]?.total ?? 0 };
   };
 
   const read = async (id: string) => {
-    const row = await prisma.user.findUnique({ include: { userBalance: true }, where: { id } });
+    const [row] = await db
+      .select({ ...getTableColumns(user), balance: userBalance.amount })
+      .from(user)
+      .leftJoin(userBalance, eq(userBalance.userId, user.id))
+      .where(eq(user.id, id))
+      .limit(1);
 
-    if (row === null) {
+    if (row === undefined) {
       return undefined;
     }
 
-    const { userBalance, ...user } = row;
+    const { balance, ...item } = row;
 
-    return { ...user, balance: DbCoreConvert.amount(userBalance?.amount) };
+    return { ...item, balance: DbCoreConvert.amount(balance) };
   };
 
   const remove = async (id: string) => {
     await S3Core.user(id).purge();
-    await prisma.user.delete({ where: { id } });
+    await db.delete(user).where(eq(user.id, id));
   };
 
   return { list, read, remove };

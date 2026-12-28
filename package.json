@@ -30,14 +30,15 @@
     "@snappy/coder-cli": "workspace:*",
     "@snappy/config": "workspace:*",
     "@snappy/db": "workspace:*",
-    "@snappy/do": "workspace:*",
-    "prisma": "^7.10.1"
+    "@snappy/do": "workspace:*"
   },
   "devDependencies": {
     "@knip/mcp": "^0.0.42",
     "actions-up": "^2.1.0",
     "bun-types": "^1.5.0",
+    "drizzle-kit": "^0.31.11",
     "jsdom": "^31.3.0",
+    "pg": "^8.23.1",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "overrides": {

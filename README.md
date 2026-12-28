@@ -21,14 +21,14 @@
 - 📦 `!upgrade.bat`: Upgrade dependencies interactively.
 - 🔄 `!upgrade-actions.bat`: Upgrade GitHub Actions.
 
-### 🧬 Prisma workflow
+### 🐘 Drizzle workflow
 
-Schema source of truth: `packages/db-core/prisma/schema.prisma`.
+Schema source of truth: `packages/db-core/src/DbCoreSchema.ts`.
 
 #### 🌿 Feature branch
 
 1. Run `bun do dev`.
-2. Modify `schema.prisma` and restart dev server during development.
+2. Modify `DbCoreSchema.ts` and restart dev server during development.
 
 #### ✅ Before merge
 
@@ -37,7 +37,7 @@ Schema source of truth: `packages/db-core/prisma/schema.prisma`.
 3. Review changes.
 4. Commit if ok.
 
-⚠️ Note: after `bun do finish-feature`, do not modify `schema.prisma`. If schema changed, run `bun do finish-feature`
+⚠️ Note: after `bun do finish-feature`, do not modify `DbCoreSchema.ts`. If schema changed, run `bun do finish-feature`
 again.
 
 ## 🚀 Deploy
@@ -108,7 +108,7 @@ locally.
 - 📦 [Bun](https://bun.com/)
 - ⚛️ [React](https://react.dev/)
 - 🔐 [Better Auth](https://www.better-auth.com/)
-- 🧬 [Prisma](https://www.prisma.io/)
+- 🐘 [Drizzle](https://orm.drizzle.team/) + [Bun.sql](https://bun.com/docs/runtime/sql)
 - ✨ [ESLint](https://eslint.org/)
 - 🖌️ [Stylelint](https://stylelint.io/)
 - 🎯 [Lucide](https://lucide.dev/)

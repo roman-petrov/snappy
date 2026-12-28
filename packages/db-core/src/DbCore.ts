@@ -1,7 +1,5 @@
 import { S3Core } from "@snappy/s3-core";
 
-import type { Prisma } from "./generated/client";
-
 import { DbCoreAuthAdapter } from "./DbCoreAuth";
 import { DbCoreClient } from "./DbCoreClient";
 import { DbCoreFeed } from "./DbCoreFeed";
@@ -17,20 +15,20 @@ export type { DbCoreSettings } from "./DbCoreUserSettings";
 
 export type DbCoreAuth = ReturnType<typeof DbCoreAuthAdapter>;
 
-export type DbCoreBalanceHistoryMeta = Prisma.InputJsonValue;
+export type DbCoreBalanceHistoryMeta = Record<string, unknown>;
 
 export type DbCorePaymentLogEntry = Omit<DbCorePaymentLogRow, `userId`>;
 
 export const DbCore = (connectionString: string) => {
-  const prisma = DbCoreClient(connectionString);
-  const paymentLog = DbCorePaymentLog(prisma);
-  const auth = DbCoreAuthAdapter(prisma);
+  const db = DbCoreClient(connectionString);
+  const paymentLog = DbCorePaymentLog(db);
+  const auth = DbCoreAuthAdapter(db);
 
   const user = (id: string) => {
     const storage = S3Core.user(id);
-    const balance = DbCoreUserBalance(prisma, id);
-    const feed = DbCoreFeed(prisma, storage);
-    const settings = DbCoreUserSettings(prisma, id);
+    const balance = DbCoreUserBalance(db, id);
+    const feed = DbCoreFeed(db, storage);
+    const settings = DbCoreUserSettings(db, id);
     const log = { create: async (entry: DbCorePaymentLogEntry) => paymentLog.create({ ...entry, userId: id }) };
 
     return { balance, feed, id, paymentLog: log, settings };

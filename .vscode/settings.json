@@ -94,9 +94,6 @@
   "npm.autoDetect": "off",
 
   // Formatters
-  "[prisma]": {
-    "editor.defaultFormatter": "Prisma.prisma"
-  },
   "[java]": {
     "editor.defaultFormatter": "josevseb.google-java-format-for-vs-code"
   },

@@ -4,10 +4,13 @@
 import type { S3CoreUser } from "@snappy/s3-core";
 
 import { Png } from "@snappy/core";
+import { and, desc, eq, lt, or } from "drizzle-orm";
 
-import type { FeedArtifact, PrismaClient } from "./generated/client";
+import type { DbCoreDb } from "./DbCoreClient";
 
+import { DbCoreConvert } from "./DbCoreConvert";
 import { DbCoreLive } from "./DbCoreLive";
+import { feedArtifact } from "./DbCoreSchema";
 
 export type DbCoreFeedArtifact = DbCoreFeedPatch & { generationPrompt: string; id: string };
 
@@ -17,16 +20,18 @@ export type DbCoreFeedEvent = DbCoreFeedArtifact | { id: string };
 
 export type DbCoreFeedPatch = { src: string; type: `image` } | { text: string; type: `text` };
 
+type FeedRow = typeof feedArtifact.$inferSelect;
+
 export const DbCoreFeed = DbCoreLive<DbCoreFeedEvent>().from(
-  (_prisma: PrismaClient, storage: S3CoreUser) => storage.id,
-  (emit, prisma, storage) => {
+  (_db: DbCoreDb, storage: S3CoreUser) => storage.id,
+  (emit, db, storage) => {
     const userId = storage.id;
     const s3 = (file: string) => `feed/${file}`;
 
-    const fromRow = ({ generationPrompt, id, src, text, type }: FeedArtifact): DbCoreFeedArtifact =>
+    const fromRow = ({ generationPrompt, id, src, text, type }: FeedRow): DbCoreFeedArtifact =>
       type === `image` ? { generationPrompt, id, src, type: `image` } : { generationPrompt, id, text, type: `text` };
 
-    const publish = (row: FeedArtifact) => {
+    const publish = (row: FeedRow) => {
       const item = fromRow(row);
       emit(item);
 
@@ -40,20 +45,29 @@ export const DbCoreFeed = DbCoreLive<DbCoreFeedEvent>().from(
       return file;
     };
 
+    const byId = (id: string) => and(eq(feedArtifact.id, id), eq(feedArtifact.userId, userId));
+    const item = async (id: string) => (await db.select().from(feedArtifact).where(byId(id)).limit(1))[0];
+
     const list = async ({ cursor, limit }: { cursor?: string; limit: number }) => {
       const [at, id] = cursor?.split(`|`) ?? [];
       const createdAt = at === undefined ? undefined : new Date(at);
 
-      const rows = await prisma.feedArtifact.findMany({
-        orderBy: [{ createdAt: `desc` }, { id: `desc` }],
-        take: limit,
-        where: {
-          userId,
-          ...(createdAt !== undefined && {
-            OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id ?? `` } }],
-          }),
-        },
-      });
+      const rows = await db
+        .select()
+        .from(feedArtifact)
+        .where(
+          and(
+            eq(feedArtifact.userId, userId),
+            createdAt === undefined
+              ? undefined
+              : or(
+                  lt(feedArtifact.createdAt, createdAt),
+                  and(eq(feedArtifact.createdAt, createdAt), lt(feedArtifact.id, id ?? ``)),
+                ),
+          ),
+        )
+        .orderBy(desc(feedArtifact.createdAt), desc(feedArtifact.id))
+        .limit(limit);
 
       const last = rows.at(-1);
 
@@ -70,20 +84,34 @@ export const DbCoreFeed = DbCoreLive<DbCoreFeedEvent>().from(
         const file = await storePng(input.src);
 
         try {
-          return publish(await prisma.feedArtifact.create({ data: { ...input, id, src: file, userId } }));
+          return publish(
+            DbCoreConvert.first(
+              await db
+                .insert(feedArtifact)
+                .values({ ...input, id, src: file, userId })
+                .returning(),
+            ),
+          );
         } catch (error) {
           await storage.remove(s3(file));
           throw error;
         }
       }
 
-      return publish(await prisma.feedArtifact.create({ data: { ...input, userId } }));
+      return publish(
+        DbCoreConvert.first(
+          await db
+            .insert(feedArtifact)
+            .values({ ...input, userId })
+            .returning(),
+        ),
+      );
     };
 
     const patch = async (id: string, delta: DbCoreFeedPatch) => {
       if (delta.type === `image`) {
-        const row = await prisma.feedArtifact.findUnique({ where: { id, userId } });
-        if (row === null) {
+        const row = await item(id);
+        if (row === undefined) {
           throw new Error(`Feed artifact missing`);
         }
 
@@ -92,19 +120,23 @@ export const DbCoreFeed = DbCoreLive<DbCoreFeedEvent>().from(
           await storage.remove(s3(row.src));
         }
 
-        return publish(await prisma.feedArtifact.update({ data: { src: file }, where: { id, userId } }));
+        return publish(
+          DbCoreConvert.first(await db.update(feedArtifact).set({ src: file }).where(byId(id)).returning()),
+        );
       }
 
-      return publish(await prisma.feedArtifact.update({ data: { text: delta.text }, where: { id, userId } }));
+      return publish(
+        DbCoreConvert.first(await db.update(feedArtifact).set({ text: delta.text }).where(byId(id)).returning()),
+      );
     };
 
     const remove = async (id: string) => {
-      const row = await prisma.feedArtifact.findUnique({ where: { id, userId } });
-      if (row === null) {
+      const row = await item(id);
+      if (row === undefined) {
         return;
       }
 
-      await prisma.feedArtifact.delete({ where: { id, userId } });
+      await db.delete(feedArtifact).where(byId(id));
       if (row.type === `image` && row.src !== ``) {
         await storage.remove(s3(row.src));
       }
@@ -112,9 +144,13 @@ export const DbCoreFeed = DbCoreLive<DbCoreFeedEvent>().from(
     };
 
     const image = async (file: string) => {
-      const row = await prisma.feedArtifact.findFirst({ where: { src: file, type: `image`, userId } });
+      const [row] = await db
+        .select({ id: feedArtifact.id })
+        .from(feedArtifact)
+        .where(and(eq(feedArtifact.src, file), eq(feedArtifact.type, `image`), eq(feedArtifact.userId, userId)))
+        .limit(1);
 
-      return row === null ? undefined : storage.stream(s3(file));
+      return row === undefined ? undefined : storage.stream(s3(file));
     };
 
     return { create, image, list, patch, remove };

@@ -2,16 +2,15 @@ import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
   bun: { entry: [`**/*.{test,spec}.{ts,tsx}`] },
-  ignore: [`packages/**/generated/**`, `packages/ui/src/Vendor.ts`],
+  ignore: [`packages/ui/src/Vendor.ts`],
   ignoreDependencies: [`@testing-library/react`, `vitest`],
   ignoreExportsUsedInFile: true,
   ignoreIssues: { "**/*.module.scss.d.ts": [`exports`], "**/entry-server.tsx": [`exports`] },
   vitest: false,
   workspaces: {
     ".": {
-      entry: [`auth.ts`, `cspell.config.js`, `eslint.rules.config.js`, `prisma.config.ts`, `stylelint.config.js`],
-      ignoreDependencies: [`@knip/mcp`, `actions-up`, `@snappy/coder-cli`],
-      prisma: { config: [], entry: [`packages/db-core/prisma/schema.prisma`] },
+      entry: [`auth.ts`, `cspell.config.js`, `eslint.rules.config.js`, `stylelint.config.js`],
+      ignoreDependencies: [`@knip/mcp`, `actions-up`, `@snappy/coder-cli`, `drizzle-kit`, `pg`],
     },
     "packages/admin": { entry: [`index.html`], ignoreDependencies: [`@snappy/theme`, `react-dom`] },
     "packages/ai-stream": { ignoreDependencies: [`@fontsource/google-sans-code`, `@snappy/theme`] },

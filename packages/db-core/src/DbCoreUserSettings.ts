@@ -1,10 +1,10 @@
 /* eslint-disable functional/no-expression-statements */
 import { AiConstants, type AiImageQuality, AiModels } from "@snappy/ai";
-
-import type { UserSettings } from "./generated/client";
+import { eq } from "drizzle-orm";
 
 import { DbCoreConvert } from "./DbCoreConvert";
 import { DbCoreLive } from "./DbCoreLive";
+import { userSettings } from "./DbCoreSchema";
 
 export type DbCoreSettings = {
   aiTunnelDirect: boolean;
@@ -17,13 +17,13 @@ export type DbCoreSettings = {
   llmWebSearchModel: string;
 };
 
-export const DbCoreUserSettings = DbCoreLive<DbCoreSettings>()(({ emit, prisma, userId }) => {
+export const DbCoreUserSettings = DbCoreLive<DbCoreSettings>()(({ db, emit, userId }) => {
   const imageQuality = (value: string | undefined) =>
     AiConstants.imageQuality.find(quality => quality === value) ?? AiConstants.defaults.imageQuality;
 
   const or = (value: null | string | undefined, fallback: string) => DbCoreConvert.optional(value) ?? fallback;
 
-  const fromRow = (row: null | UserSettings): DbCoreSettings => ({
+  const fromRow = (row: typeof userSettings.$inferSelect | undefined): DbCoreSettings => ({
     aiTunnelDirect: row?.aiTunnelDirect ?? false,
     aiTunnelKey: row?.aiTunnelKey ?? ``,
     llmChatModel: or(row?.llmChatModel, AiModels.fallback.chat.name),
@@ -34,11 +34,14 @@ export const DbCoreUserSettings = DbCoreLive<DbCoreSettings>()(({ emit, prisma, 
     llmWebSearchModel: or(row?.llmWebSearchModel, AiModels.fallback.webSearch.name),
   });
 
-  const read = async () => fromRow(await prisma.userSettings.findUnique({ where: { userId } }));
+  const read = async () =>
+    fromRow((await db.select().from(userSettings).where(eq(userSettings.userId, userId)).limit(1))[0]);
 
   const update = async (snapshot: DbCoreSettings) => {
-    const fields = { ...snapshot };
-    await prisma.userSettings.upsert({ create: { userId, ...fields }, update: fields, where: { userId } });
+    await db
+      .insert(userSettings)
+      .values({ userId, ...snapshot })
+      .onConflictDoUpdate({ set: snapshot, target: userSettings.userId });
     emit(snapshot);
 
     return snapshot;

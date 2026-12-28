@@ -63,8 +63,8 @@ Neither base exists → ask; do not guess. Merge-commit HEAD on base → diff vs
 
 ### 3 — File list
 
-Added/modified from diff; deletes only if they may break external callers. Exclude: CSS-module `*.d.ts`, Prisma
-`generated/`, lockfiles. Sort A–Z.
+Added/modified from diff; deletes only if they may break external callers. Exclude: CSS-module `*.d.ts`, Drizzle `meta/`
+snapshots, lockfiles. Sort A–Z.
 
 ### 4 — Context pack
 

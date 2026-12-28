@@ -7,5 +7,5 @@ export const DbPushDev: Command = {
   label: `⬇️ Schema sync`,
   mcp: false,
   name: `db:push:dev`,
-  run: Run.tool(`prisma`, [`db`, `push`, `--accept-data-loss`]),
+  run: Run.tool(`drizzle-kit`, [`push`, `--force`]),
 };

@@ -7,5 +7,5 @@ export const DbMigrateDeploy: Command = {
   label: `📥 Apply migrations`,
   mcp: false,
   name: `db:migrate:deploy`,
-  run: Run.tool(`prisma`, [`migrate`, `deploy`]),
+  run: Run.tool(`drizzle-kit`, [`migrate`]),
 };

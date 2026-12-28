@@ -1,6 +1,7 @@
-import { PrismaPg } from "@prisma/adapter-pg";
+import { drizzle } from "drizzle-orm/bun-sql";
 
-import { PrismaClient } from "./generated/client";
+import * as schema from "./DbCoreSchema";
 
-export const DbCoreClient = (connectionString: string) =>
-  new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+export const DbCoreClient = (connectionString: string) => drizzle(connectionString, { schema });
+
+export type DbCoreDb = ReturnType<typeof DbCoreClient>;

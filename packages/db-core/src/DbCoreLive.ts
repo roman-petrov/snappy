@@ -1,7 +1,7 @@
 /* eslint-disable functional/immutable-data */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-loop-statements */
-import type { PrismaClient } from "./generated/client";
+import type { DbCoreDb } from "./DbCoreClient";
 
 export const DbCoreLive = <TData>() => {
   const listeners = new Set<(userId: string, data: TData) => void>();
@@ -20,11 +20,8 @@ export const DbCoreLive = <TData>() => {
     };
   };
 
-  const user = <TApi>(create: (args: { emit: (data: TData) => void; prisma: PrismaClient; userId: string }) => TApi) =>
-    Object.assign(
-      (prisma: PrismaClient, userId: string) => create({ emit: data => emit(userId, data), prisma, userId }),
-      { live },
-    );
+  const user = <TApi>(create: (args: { db: DbCoreDb; emit: (data: TData) => void; userId: string }) => TApi) =>
+    Object.assign((db: DbCoreDb, userId: string) => create({ db, emit: data => emit(userId, data), userId }), { live });
 
   const from = <TArgs extends unknown[], TApi>(
     userIdOf: (...args: TArgs) => string,

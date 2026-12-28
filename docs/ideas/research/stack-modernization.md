@@ -18,12 +18,11 @@ Already modern:
 - Bun 1.5 runtime and native `Bun.serve` server (Fastify removed), bundler, `bun check` / `bun lint` / `bun fmt` /
   `bun test`, `bun compile --trim`.
 - React 19, Better Auth, Zod 4, MCP tooling, Vite removed.
+- Drizzle ORM + `Bun.sql` database with `drizzle-kit` migrations (Prisma removed).
 - `bun lint --doctor`: 1 180 files and 659 rules run natively in Bun.
 
 Remaining heavy or custom areas:
 
-- **Database:** Prisma 7 generates 17 files / ~16 000 lines for 9 small models (`packages/db-core/src/generated`), 66
-  Prisma entries in `bun.lock`.
 - **Storage:** `@aws-sdk/client-s3` (~88 lock entries) behind the 104-line `packages/s3-core/src/S3Core.ts`.
 - **Streaming markdown:** custom `@snappy/remend` (~1 000 production lines + ~1 000 test lines).
 - **RPC and Sync:** custom `@snappy/rpc` (~2.1k production lines + ~2.6k test lines).
@@ -36,7 +35,7 @@ Remaining heavy or custom areas:
 
 ### 🗄️ Database
 
-**Prisma → Drizzle ORM + `Bun.sql`** (high impact, medium risk).
+**Prisma → Drizzle ORM + `Bun.sql`** (done).
 
 - Snappy has ~9 small models and ~600 lines of queries/transactions in `packages/db-core/src`.
 - Drizzle has an official `bun-sql` adapter and a Better Auth Drizzle adapter.
@@ -125,8 +124,8 @@ Small, safe simplifications:
   `bun check`; `--production` and binary analysis for `bun compile`.
 - **Phase 2 — code reduction:** replace custom `remend` with npm `remend` after conformance tests; optional YAML
   cleanup; optional Bun CSS modules experiment.
-- **Phase 3 — database:** introduce Drizzle schema and `drizzle-kit`; migrate `db-core` and Better Auth adapter; remove
-  Prisma and generated client; run billing and auth tests.
+- **Phase 3 — database (done):** Drizzle schema and `drizzle-kit` migrations; migrated `db-core` and Better Auth
+  adapter; removed Prisma and generated client.
 - **Phase 4 — later:** evaluate oRPC/TanStack Query, React Compiler, Capacitor, and further migration of supported
   ESLint rules to Bun lint as it evolves.
 

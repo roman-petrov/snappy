@@ -1,11 +1,13 @@
 /* eslint-disable functional/no-expression-statements */
-import { _ } from "@snappy/core";
-import { Console, Directory, File, Process, type SpawnResult, Terminal } from "@snappy/node";
+import { _, Json } from "@snappy/core";
+import { Console, File, Process, type SpawnResult, Terminal } from "@snappy/node";
 import { join } from "node:path";
 
 import type { Command } from "../Command";
 
 import { Run } from "../Run";
+
+type Journal = { entries: readonly { tag: string }[] };
 
 export const FinishFeature: Command = {
   description: `Prepare feature branch to merge into main.`,
@@ -13,11 +15,10 @@ export const FinishFeature: Command = {
   label: `🏁 Finish feature`,
   name: `finish-feature`,
   run: async root => {
-    const migrationsDir = `packages/db-core/prisma/migrations`;
-    const schemaPath = `packages/db-core/prisma/schema.prisma`;
+    const journalPath = join(root, `packages/db-core/migrations/meta/_journal.json`);
     const mainBranch = `main`;
     const slugMax = 100;
-    const prisma = async (args: string[]) => Process.spawn(root, Process.toolArgv(`bun`, `prisma`, args), {});
+    const drizzle = async (args: string[]) => Process.spawn(root, Process.toolArgv(`bun`, `drizzle-kit`, args), {});
 
     const branch = async (): Promise<number | SpawnResult | string> => {
       const result = await Process.spawn(root, [`git`, `branch`, `--show-current`], { capture: true });
@@ -34,20 +35,8 @@ export const FinishFeature: Command = {
       return slug.length > slugMax ? slug.slice(0, slugMax).replaceAll(/_$/gu, ``) : slug;
     };
 
-    const migrationId = (slug: string) => {
-      const now = new Date();
-      const pad = (value: number) => `${value}`.padStart(2, `0`);
-      const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}`;
-
-      return `${stamp}_${slug}`;
-    };
-
-    const emptySql = (sql: string) =>
-      sql
-        .split(`\n`)
-        .map(line => line.replace(/^\s*--.*/u, ``).trim())
-        .join(``)
-        .trim() === ``;
+    const tags = () =>
+      File.exists(journalPath) ? Json.parse<Journal>(File.read(journalPath)).entries.map(entry => entry.tag) : [];
 
     const branchResult = await branch();
     if (!_.isString(branchResult)) {
@@ -66,58 +55,24 @@ export const FinishFeature: Command = {
       return Run.fail(`Cannot derive a migration name from branch "${branchResult}".`);
     }
 
-    const pushResult = await prisma([`db`, `push`, `--accept-data-loss`]);
+    const before = tags();
+    const pushResult = await drizzle([`push`, `--force`]);
     if (Process.exitCode(pushResult) !== 0) {
       return pushResult;
     }
 
-    const diffResult = await Process.spawn(
-      root,
-      Process.toolArgv(`bun`, `prisma`, [
-        `migrate`,
-        `diff`,
-        `--from-migrations`,
-        migrationsDir,
-        `--to-schema`,
-        schemaPath,
-        `--script`,
-      ]),
-      { capture: true },
-    );
-    if (Process.exitCode(diffResult) !== 0) {
-      return diffResult;
-    }
-    if (!_.isObject(diffResult)) {
-      return diffResult;
-    }
-
-    const sql = diffResult.stdout.trim();
-    const created = emptySql(sql) ? undefined : migrationId(slug);
-    if (created !== undefined) {
-      const migrationPath = join(root, migrationsDir, created);
-      if (File.exists(migrationPath)) {
-        return Run.fail(`Migration folder already exists: ${created}`);
-      }
-
-      Directory.ensure(migrationPath);
-      File.write(join(migrationPath, `migration.sql`), `${sql}\n`);
-
-      const resolveResult = await prisma([`migrate`, `resolve`, `--applied`, created]);
-      if (Process.exitCode(resolveResult) !== 0) {
-        return resolveResult;
-      }
-    }
-
-    const generateResult = await prisma([`generate`]);
+    const generateResult = await drizzle([`generate`, `--name`, slug]);
     if (Process.exitCode(generateResult) !== 0) {
       return generateResult;
     }
+
+    const created = tags().find(tag => !before.includes(tag));
 
     Console.log(``);
     Console.logLine(`✅ ${Terminal.green(Terminal.bold(`Ready to merge`))}`);
     Console.logLine(
       created === undefined
-        ? `   ${Terminal.yellow(`⚠`)} ${Terminal.dim(`No new migration`)} · ${Terminal.dim(`client updated`)}`
+        ? `   ${Terminal.yellow(`⚠`)} ${Terminal.dim(`No new migration`)}`
         : `   ${Terminal.green(`✓`)} ${Terminal.dim(`Migration`)} ${Terminal.cyan(created)}`,
     );
     Console.log(``);
