@@ -6,11 +6,6 @@ export default defineConfig([
   {
     plugins: { "@stylistic": pluginStylistic },
     rules: {
-      "@stylistic/jsx-curly-brace-presence": [
-        `error`,
-        { children: `never`, propElementValues: `always`, props: `never` },
-      ],
-      "@stylistic/jsx-self-closing-comp": `error`,
       "@stylistic/multiline-comment-style": [`error`, `bare-block`],
       "@stylistic/padding-line-between-statements": [
         `error`,

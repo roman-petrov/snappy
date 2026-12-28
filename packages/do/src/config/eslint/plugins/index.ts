@@ -4,12 +4,10 @@ import pluginPerfectionist from "./Perfectionist";
 import pluginPromise from "./Promise";
 import pluginReact from "./React";
 import pluginReactHooks from "./ReactHooks";
-import pluginReactRefresh from "./ReactRefresh";
 import pluginRegExp from "./RegExp";
 import pluginStylistic from "./Stylistic";
 import pluginTypeScriptESLint from "./TypeScriptESLint";
 import pluginUnicorn from "./Unicorn";
-import pluginUnusedImports from "./UnusedImports";
 
 export default [
   ...pluginStylistic,
@@ -18,10 +16,8 @@ export default [
   ...pluginUnicorn,
   ...pluginFunctional,
   ...pluginCheckFile,
-  ...pluginUnusedImports,
   ...pluginRegExp,
   ...pluginPromise,
   ...pluginReact,
   ...pluginReactHooks,
-  ...pluginReactRefresh,
 ];

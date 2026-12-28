@@ -1,4 +1,4 @@
-/* eslint-disable unused-imports/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 const locales = [`en`, `ru`] as const;
 
 export type Locale = (typeof locales)[number];

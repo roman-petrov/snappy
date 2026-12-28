@@ -9,7 +9,6 @@ export default defineConfig([
       "unicorn/consistent-compound-words": `error`,
       "unicorn/consistent-destructuring": `error`,
       "unicorn/consistent-json-file-read": `error`,
-      "unicorn/dom-node-dataset": `error`,
       "unicorn/expiring-todo-comments": `error`,
       "unicorn/isolated-functions": `error`,
       "unicorn/no-array-from-fill": `error`,

@@ -150,6 +150,10 @@ typescript = true
   { allowShortCircuit = false, allowTaggedTemplates = false, allowTernary = false },
 ]
 "@typescript-eslint/no-unused-private-class-members" = "error"
+"@typescript-eslint/no-unused-vars" = [
+  "error",
+  { args = "after-used", argsIgnorePattern = "^_", caughtErrors = "all", caughtErrorsIgnorePattern = "^$", destructuredArrayIgnorePattern = "^$", enableAutofixRemoval = { imports = true }, ignoreRestSiblings = false, vars = "all", varsIgnorePattern = "^_" },
+]
 "@typescript-eslint/no-use-before-define" = "error"
 "@typescript-eslint/no-useless-constructor" = "error"
 "@typescript-eslint/no-useless-default-assignment" = "error"
@@ -340,6 +344,7 @@ typescript = true
 "no-import-assign" = "error"
 "no-inline-comments" = ["error", {}]
 "no-inner-declarations" = ["error", "functions", { blockScopedFunctions = "allow" }]
+"no-invalid-regexp" = "error"
 "no-invalid-this" = ["error", { capIsConstructor = true }]
 "no-irregular-whitespace" = [
   "error",
@@ -410,11 +415,16 @@ typescript = true
 ]
 "no-unused-labels" = "error"
 "no-unused-private-class-members" = "error"
+"no-unused-vars" = [
+  "error",
+  { args = "after-used", argsIgnorePattern = "^_", caughtErrors = "all", caughtErrorsIgnorePattern = "^$", destructuredArrayIgnorePattern = "^$", ignoreRestSiblings = false, vars = "all", varsIgnorePattern = "^_" },
+]
 "no-use-before-define" = [
   "error",
   { classes = true, functions = true, variables = true, allowNamedExports = false, enums = true, typedefs = true, ignoreTypeReferences = true },
 ]
 "no-useless-assignment" = "error"
+"no-useless-backreference" = "error"
 "no-useless-call" = "error"
 "no-useless-catch" = "error"
 "no-useless-computed-key" = ["error", { enforceForClassMembers = true }]
@@ -566,6 +576,7 @@ typescript = true
 "react/no-unused-class-component-methods" = "error"
 "react/no-unused-state" = "error"
 "react/no-will-update-set-state" = "error"
+"react/only-export-components" = ["error", { allowCompoundComponents = true, allowConstantExport = true }]
 "react/prefer-es6-class" = "error"
 "react/prefer-exact-props" = "error"
 "react/prefer-stateless-function" = "error"
@@ -666,6 +677,7 @@ typescript = true
 "unicorn/prefer-date-now" = "error"
 "unicorn/prefer-default-parameters" = "error"
 "unicorn/prefer-dom-node-append" = "error"
+"unicorn/prefer-dom-node-dataset" = "error"
 "unicorn/prefer-dom-node-remove" = "error"
 "unicorn/prefer-dom-node-text-content" = "error"
 "unicorn/prefer-event-target" = "error"
@@ -721,7 +733,6 @@ typescript = true
 "@typescript-eslint/no-confusing-void-expression" = "off"
 "@typescript-eslint/no-misused-promises" = "off"
 "@typescript-eslint/no-unnecessary-type-parameters" = "off"
-"@typescript-eslint/no-unused-vars" = "off"
 "@typescript-eslint/prefer-readonly-parameter-types" = "off"
 "@typescript-eslint/strict-void-return" = "off"
 "bun:test/no-disabled-tests" = "off"
@@ -731,10 +742,7 @@ typescript = true
 "bun:test/valid-expect" = "off"
 "bun:test/valid-expect-in-promise" = "off"
 "no-empty-character-class" = "off"
-"no-invalid-regexp" = "off"
 "no-redeclare" = "off"
-"no-unused-vars" = "off"
-"no-useless-backreference" = "off"
 "react/jsx-key" = "off"
 "react/jsx-uses-react" = "off"
 

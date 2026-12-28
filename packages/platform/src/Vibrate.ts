@@ -1,4 +1,4 @@
-/* eslint-disable unused-imports/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable functional/no-expression-statements */
 import { Bridge } from "./Bridge";
 import { Platform } from "./Platform";

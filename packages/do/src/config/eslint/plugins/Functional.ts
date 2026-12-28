@@ -15,6 +15,7 @@ export default defineConfig([
       "functional/no-return-void": `off`,
       "functional/no-throw-statements": `off`,
       "functional/prefer-immutable-types": `off`,
+      "functional/prefer-property-signatures": `off`,
       "functional/readonly-type": `off`,
       "functional/type-declaration-immutability": `off`,
     },
