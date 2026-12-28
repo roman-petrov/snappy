@@ -1,5 +1,5 @@
 import { Markdown } from "@snappy/ai-stream";
-import { Html } from "@snappy/browser";
+import { Html } from "@snappy/browser/html";
 import { Copy, Share } from "@snappy/platform";
 import { useCallback, useEffect, useRef } from "react";
 

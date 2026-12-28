@@ -1,4 +1,4 @@
-import { Html } from "@snappy/browser";
+import { Html } from "@snappy/browser/html";
 import { Copy } from "@snappy/platform";
 import { useStoreValue } from "@snappy/store";
 import { $theme, Theme } from "@snappy/ui";

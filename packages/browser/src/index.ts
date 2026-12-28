@@ -4,8 +4,6 @@ export type * from "./DomSubscribeTypes";
 
 export * from "./FilePicker";
 
-export * from "./Html";
-
 export * from "./Keyboard";
 
 export * from "./MediaQuery";

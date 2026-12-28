@@ -1,4 +1,4 @@
-import { Html } from "@snappy/browser";
+import { Html } from "@snappy/browser/html";
 import { useLayoutEffect, useRef } from "react";
 
 import type { StreamHtmlProps } from "./StreamHtml";

@@ -1,4 +1,4 @@
-import { Html } from "@snappy/browser";
+import { Html } from "@snappy/browser/html";
 import { _ } from "@snappy/core";
 import { Legal, type LegalVariant } from "@snappy/legal";
 
@@ -8,5 +8,5 @@ import styles from "./LegalArticle.module.scss";
 export type LegalArticleProps = { cn?: string; variant: LegalVariant };
 
 export const LegalArticle = ({ cn, variant }: LegalArticleProps) => (
-  <article className={_.cn(styles.root, cn)} {...Html.text(Legal.body(variant, Language.locale()))} />
+  <article className={_.cn(styles.root, cn)} {...Html.trusted(Legal.body(variant, Language.locale()))} />
 );
