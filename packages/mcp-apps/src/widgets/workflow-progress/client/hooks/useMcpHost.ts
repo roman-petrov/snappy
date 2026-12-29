@@ -3,7 +3,7 @@
 import { Dom } from "@snappy/browser";
 import { _ } from "@snappy/core";
 import { useEffectOnce } from "@snappy/hooks";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { type HostContext, McpApp } from "../../../../client";
 
@@ -13,11 +13,14 @@ type McpHostOptions = {
   onToolResult?: () => void;
 };
 
+const fixedHeightOf = (dimensions: HostContext[`containerDimensions`]) =>
+  dimensions?.height !== undefined && dimensions.maxHeight === undefined;
+
 const boardStyleOf = (dimensions: HostContext[`containerDimensions`]) => {
   if (dimensions === undefined) {
     return undefined;
   }
-  if (dimensions.height !== undefined) {
+  if (fixedHeightOf(dimensions)) {
     return { height: `100vh` };
   }
   if (dimensions.maxHeight !== undefined) {
@@ -25,6 +28,24 @@ const boardStyleOf = (dimensions: HostContext[`containerDimensions`]) => {
   }
 
   return undefined;
+};
+
+const applyDocumentSize = (dimensions: HostContext[`containerDimensions`]) => {
+  const html = document.documentElement;
+  html.style.height = fixedHeightOf(dimensions) ? `100vh` : `auto`;
+  html.style.maxHeight =
+    !fixedHeightOf(dimensions) && dimensions?.maxHeight !== undefined ? `${dimensions.maxHeight}px` : ``;
+};
+
+const contentSize = () => {
+  const board = document.querySelector(`article`);
+
+  const height =
+    board instanceof HTMLElement
+      ? board.getBoundingClientRect().height
+      : Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+
+  return { height, width: window.innerWidth };
 };
 
 export const useMcpHost = ({ onToolCancelled, onToolInput, onToolResult }: McpHostOptions = {}) => {
@@ -69,16 +90,26 @@ export const useMcpHost = ({ onToolCancelled, onToolInput, onToolResult }: McpHo
     });
 
     void app.connect();
+    void document.fonts.ready.then(() => {
+      app.reportSize(contentSize());
+
+      return undefined;
+    });
 
     return () => {
       app.disconnect();
     };
   });
 
+  useEffect(() => {
+    applyDocumentSize(dimensions);
+    app.reportSize(contentSize());
+  }, [app, dimensions]);
+
   const watchSize = useCallback(
     (element: HTMLElement) =>
-      Dom.watchSize(element, size => {
-        app.reportSize(size);
+      Dom.watchSize(element, () => {
+        app.reportSize(contentSize());
       }),
     [app],
   );

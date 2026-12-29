@@ -29,6 +29,8 @@ const McpApp = ({ onHostContext }: { onHostContext?: (context: HostContext) => v
   const listeners = new Map<string, ((parameters: unknown) => void)[]>();
   const protocolVersion = `2026-01-26`;
   let nextId = 1;
+  let ready = false;
+  let pendingSize: undefined | { height: number; width: number };
 
   const asRecord = (value: unknown): Record<string, unknown> | undefined =>
     value !== null && _.isObject(value) ? (value as Record<string, unknown>) : undefined;
@@ -118,6 +120,15 @@ const McpApp = ({ onHostContext }: { onHostContext?: (context: HostContext) => v
     }
   };
 
+  const reportSize = (size: { height: number; width: number }) => {
+    pendingSize = size;
+    if (!ready) {
+      return;
+    }
+
+    notify(`ui/notifications/size-changed`, { height: Math.ceil(size.height), width: Math.ceil(size.width) });
+  };
+
   const connect = async () => {
     window.addEventListener(`message`, onMessage);
     const result = (await _.attemptAsync(async () =>
@@ -131,16 +142,18 @@ const McpApp = ({ onHostContext }: { onHostContext?: (context: HostContext) => v
       applyHostContext(result.hostContext);
     }
     notify(`ui/notifications/initialized`);
+    ready = true;
+    if (pendingSize !== undefined) {
+      reportSize(pendingSize);
+    }
   };
 
   const disconnect = () => {
     window.removeEventListener(`message`, onMessage);
     pending.clear();
     listeners.clear();
-  };
-
-  const reportSize = (size: { height: number; width: number }) => {
-    notify(`ui/notifications/size-changed`, { height: Math.ceil(size.height), width: Math.ceil(size.width) });
+    ready = false;
+    pendingSize = undefined;
   };
 
   return { applyHostContext, connect, disconnect, on, reportSize };
