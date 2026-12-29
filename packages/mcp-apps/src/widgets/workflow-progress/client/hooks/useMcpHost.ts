@@ -10,7 +10,7 @@ import { type HostContext, McpApp } from "../../../../client";
 type McpHostOptions = {
   onToolCancelled?: (reason: string) => void;
   onToolInput?: (input: Record<string, unknown> | undefined) => void;
-  onToolResult?: () => void;
+  onToolResult?: (result: unknown) => void;
 };
 
 const fixedHeightOf = (dimensions: HostContext[`containerDimensions`]) =>
@@ -75,8 +75,8 @@ export const useMcpHost = ({ onToolCancelled, onToolInput, onToolResult }: McpHo
           : undefined;
       onToolInput?.(input);
     });
-    app.on(`ui/notifications/tool-result`, () => {
-      onToolResult?.();
+    app.on(`ui/notifications/tool-result`, parameters => {
+      onToolResult?.(parameters);
     });
     app.on(`ui/notifications/tool-cancelled`, parameters => {
       const reason =

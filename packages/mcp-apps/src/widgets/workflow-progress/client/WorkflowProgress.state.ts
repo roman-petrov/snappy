@@ -37,12 +37,29 @@ const statusOf = (status: WorkflowSnapshot[`status`]) => {
   return { label: `Ready`, tone: `idle` as const };
 };
 
+const startedAtOf = (result: unknown) => {
+  if (result === null || !_.isObject(result)) {
+    return undefined;
+  }
+
+  const payload =
+    `structuredContent` in result && result.structuredContent !== null && _.isObject(result.structuredContent)
+      ? result.structuredContent
+      : result;
+
+  return `startedAt` in payload && _.isNumber(payload.startedAt) && payload.startedAt > 0
+    ? payload.startedAt
+    : undefined;
+};
+
 export const useWorkflowProgressState = () => {
   const boardRef = useRef<HTMLElement>(null);
-  const snapshot = r.workflow() ?? IdleSnapshot();
+  const live = r.workflow() ?? IdleSnapshot();
   const [script, setScript] = useState(``);
   const [now, setNow] = useState(() => _.now());
   const [cancelled, setCancelled] = useState(``);
+  const [startedAt, setStartedAt] = useState<number>();
+  const [held, setHeld] = useState<WorkflowSnapshot>();
 
   const { boardStyle, watchSize } = useMcpHost({
     onToolCancelled: reason => {
@@ -53,10 +70,32 @@ export const useWorkflowProgressState = () => {
       setCancelled(``);
       setScript(_.isString(value) ? value : ``);
     },
-    onToolResult: () => {
+    onToolResult: result => {
+      const next = startedAtOf(result);
       setCancelled(``);
+      if (next !== undefined) {
+        setStartedAt(next);
+      }
     },
   });
+
+  const mine =
+    startedAt === undefined
+      ? script !== `` && live.status === `running` && live.name === script
+      : live.startedAt === startedAt;
+
+  const snapshot = mine ? live : (held ?? (script === `` ? live : IdleSnapshot()));
+
+  useEffect(() => {
+    if (!mine) {
+      return;
+    }
+
+    setHeld(live);
+    if (startedAt === undefined) {
+      setStartedAt(live.startedAt);
+    }
+  }, [live, mine, startedAt]);
 
   useEffect(() => {
     const cancel = Timer.interval(() => {
@@ -97,7 +136,9 @@ export const useWorkflowProgressState = () => {
 
   const clock = clockOf(
     snapshot.startedAt,
-    snapshot.status === `running` ? now : snapshot.startedAt + snapshot.elapsedMs,
+    snapshot.status === `running` && live.startedAt === snapshot.startedAt
+      ? now
+      : snapshot.startedAt + snapshot.elapsedMs,
   );
 
   const message = snapshot.status === `fail` ? (snapshot.message ?? ``) : ``;
