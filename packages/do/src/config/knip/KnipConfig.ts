@@ -10,7 +10,7 @@ const config: KnipConfig = {
   workspaces: {
     ".": {
       entry: [`auth.ts`, `cspell.config.js`, `eslint.rules.config.js`, `stylelint.config.js`],
-      ignoreDependencies: [`@knip/mcp`, `actions-up`, `@snappy/coder-cli`, `drizzle-kit`, `pg`],
+      ignoreDependencies: [`actions-up`, `@snappy/coder-cli`, `drizzle-kit`, `pg`],
     },
     "packages/admin": { entry: [`index.html`], ignoreDependencies: [`@snappy/theme`, `react-dom`] },
     "packages/ai-stream": { ignoreDependencies: [`@fontsource/google-sans-code`, `@snappy/theme`] },
@@ -39,16 +39,16 @@ const config: KnipConfig = {
     },
     "packages/do-dev": { entry: [`src/main.ts`] },
     "packages/email": { entry: [`emails/**/*.tsx`], ignoreDependencies: [`@react-email/ui`] },
+    "packages/mcp-apps": {
+      entry: [`src/bin/Build.ts`, `src/widgets/**/client/index.html`, `src/widgets/**/client/main.tsx`],
+      ignoreDependencies: [`@fontsource/jetbrains-mono`, `@snappy/theme`],
+    },
     "packages/site": {
       entry: [`index.html`, `src/entry-server.tsx`, `src/pages/*.tsx`],
       ignoreDependencies: [`@snappy/theme`, `react-dom`],
     },
     "packages/site-server": { ignoreUnresolved: [`#site-ssr`] },
     "packages/snappy": { entry: [`src/tools/*Tool.ts`] },
-    "packages/theme": {
-      ignoreDependencies: [`@fontsource-variable/inter`],
-      ignoreUnresolved: [`./@fontsource-variable/inter`],
-    },
   },
 };
 

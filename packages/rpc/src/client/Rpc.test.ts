@@ -16,12 +16,14 @@ const state = vi.hoisted(() => {
   };
 
   const clients: Fake[] = [];
+  const configs: unknown[] = [];
 
-  return { clients };
+  return { clients, configs };
 });
 
 vi.mock(`../Client`, () => ({
-  Client: () => {
+  Client: (config: unknown) => {
+    state.configs.push(config);
     const fake = { close: vi.fn(), onReconnect: vi.fn(() => () => undefined), open: vi.fn() };
     state.clients.push(fake);
 
@@ -47,11 +49,22 @@ vi.mock(`../Client`, () => ({
 }));
 
 const rpcModule = await import(`./Rpc`);
-const connect = rpcModule.Rpc;
+const { NoAuth: noAuth, Rpc: connect } = rpcModule;
 
 type Modules = { root: { rpc: { read: object } } };
 
 describe(`Rpc`, () => {
+  it(`opens without auth and forwards the widget origin`, async () => {
+    state.clients.length = 0;
+    state.configs.length = 0;
+    const contract = Contract.define<Modules>()({ path: `/rpc` });
+    const api = await connect(contract, { auth: noAuth, origin: `https://widget.test` });
+
+    expect(api.auth()).toBe(true);
+    expect(state.clients[0]?.open).toHaveBeenCalledTimes(1);
+    expect(state.configs).toStrictEqual([{ origin: `https://widget.test`, path: `/rpc` }]);
+  });
+
   it(`starts signed out without opening`, async () => {
     state.clients.length = 0;
     const contract = Contract.define<Modules>()({ path: `/rpc` });

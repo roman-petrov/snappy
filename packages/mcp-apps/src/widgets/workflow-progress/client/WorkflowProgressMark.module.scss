@@ -1,0 +1,27 @@
+@use "pkg:@snappy/theme/core" as *;
+@use "./WorkflowProgressTone" as tone;
+
+$-mark-size: r(18);
+
+.mark,
+.spin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $-mark-size;
+  height: $-mark-size;
+}
+
+.mark {
+  @include tone.mark;
+}
+
+.spin {
+  @include tone.spin;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

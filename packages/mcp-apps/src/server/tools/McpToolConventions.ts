@@ -8,7 +8,7 @@ import { minimatch } from "minimatch";
 import path from "node:path";
 import { z } from "zod";
 
-import type { McpTool } from "../Types";
+import type { McpTool } from "..";
 
 export const McpToolConventions: McpTool = (server, { root }) => {
   type AtomSummary = { applies: string; description: string; emoji: string; id: string };

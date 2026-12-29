@@ -52,21 +52,21 @@ type BackgroundConfig = {
 
 const background =
   (config: BackgroundConfig): CommandRun =>
-  async (root, { backgroundProcesses, mcp, name, verbose }) => {
+  async (root, { backgroundProcesses, detach, name, verbose }) => {
     const isBackground = config.background === true;
-    if (mcp && !isBackground) {
+    if (detach && !isBackground) {
       return Process.spawnShell(join(root, config.cwd), config.command, { capture: true });
     }
 
     const proc = nodeSpawn(config.command, [], {
       cwd: join(root, config.cwd),
-      detached: mcp && isBackground,
+      detached: detach && isBackground,
       env: config.env === undefined ? process.env : { ...process.env, ...config.env },
       shell: true,
-      stdio: (mcp && isBackground) || config.silent === true ? `ignore` : `inherit`,
+      stdio: (detach && isBackground) || config.silent === true ? `ignore` : `inherit`,
     });
 
-    if (isBackground && mcp) {
+    if (isBackground && detach) {
       proc.unref();
       const origins = !verbose && showDevOrigins(name) ? `${devOriginsBlock(name)}\n\n` : ``;
 

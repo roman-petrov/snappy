@@ -1,0 +1,46 @@
+{
+  "name": "@snappy/mcp-apps",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "do-mcp": "./src/bin/Main.ts",
+    "mcp-apps-dev": "./src/bin/Dev.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./build": "./src/build/index.ts",
+    "./client": "./src/client/index.ts",
+    "./server": "./src/server/index.ts",
+    "./widgets": "./src/widgets/index.ts"
+  },
+  "scripts": {
+    "dev": "bun --hot src/bin/Dev.ts",
+    "start": "bun src/bin/Main.ts"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^6.0.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@snappy/browser": "workspace:*",
+    "@snappy/core": "workspace:*",
+    "@snappy/do": "workspace:*",
+    "@snappy/hooks": "workspace:*",
+    "@snappy/node": "workspace:*",
+    "@snappy/router": "workspace:*",
+    "@snappy/rpc": "workspace:*",
+    "@snappy/server": "workspace:*",
+    "@snappy/server-module": "workspace:*",
+    "@snappy/theme": "workspace:*",
+    "@snappy/ui": "workspace:*",
+    "@snappy/ui-core": "workspace:*",
+    "culori": "^4.0.2",
+    "globby": "^17.0.0",
+    "minimatch": "^11.0.28",
+    "react": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/culori": "^4.0.1",
+    "@types/react": "^19.3.4"
+  }
+}

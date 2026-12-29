@@ -1,0 +1,26 @@
+declare const __WorkflowProgress: {
+  readonly board: "board";
+  readonly head: "head";
+  readonly copy: "copy";
+  readonly kicker: "kicker";
+  readonly title: "title";
+  readonly detail: "detail";
+  readonly meta: "meta";
+  readonly status: "status";
+  readonly clock: "clock";
+  readonly meter: "meter";
+  readonly meterRow: "meterRow";
+  readonly counts: "counts";
+  readonly percent: "percent";
+  readonly track: "track";
+  readonly fill: "fill";
+  readonly chips: "chips";
+  readonly chip: "chip";
+  readonly cards: "cards";
+  readonly empty: "empty";
+  readonly emptyMark: "emptyMark";
+  readonly error: "error";
+  readonly errorSummary: "errorSummary";
+  readonly errorText: "errorText";
+};
+export default __WorkflowProgress;

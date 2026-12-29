@@ -2,7 +2,7 @@
 import { converter, displayable, formatCss, formatHex, interpolate, parse, wcagContrast, wcagLuminance } from "culori";
 import { z } from "zod";
 
-import type { McpTool } from "../Types";
+import type { McpTool } from "..";
 
 export const McpToolColor: McpTool = server => {
   const toOklch = converter(`oklch`);

@@ -254,11 +254,8 @@ const stackOnCommit = (
 };
 
 const writeHistory = (url: string, mode: `push` | `replace`) => {
-  if (mode === `push`) {
-    window.history.pushState(undefined, ``, url);
-  } else {
-    window.history.replaceState(undefined, ``, url);
-  }
+  const method = mode === `push` ? `pushState` : `replaceState`;
+  _.attempt(() => window.history[method](undefined, ``, url));
 };
 
 const createRuntime = ({

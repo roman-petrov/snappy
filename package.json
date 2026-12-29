@@ -30,7 +30,8 @@
     "@snappy/coder-cli": "workspace:*",
     "@snappy/config": "workspace:*",
     "@snappy/db": "workspace:*",
-    "@snappy/do": "workspace:*"
+    "@snappy/do": "workspace:*",
+    "@snappy/mcp-apps": "workspace:*"
   },
   "devDependencies": {
     "@knip/mcp": "^0.0.44",

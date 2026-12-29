@@ -5,17 +5,19 @@
 /* eslint-disable unicorn/prefer-string-repeat */
 import type { ChildProcess } from "node:child_process";
 
-import { _, Table } from "@snappy/core";
+import { _, Table, Unicode } from "@snappy/core";
 import { Console, Terminal } from "@snappy/node";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 
 import type { RunResult as RawRunResult } from "./Command";
 
-import { childNames, type CommandName, CommandRegistry, definitionOf } from "./CommandRegistry";
+import { type CommandName, CommandRegistry, definitionOf } from "./CommandRegistry";
 import { Layout, type TreeConnector } from "./Layout";
 import { Matrix } from "./Matrix";
 import { Schedule } from "./Schedule";
+import { WorkflowProgress as createProgress, type WorkflowProgress } from "./WorkflowProgress";
+import { type WorkflowNode, WorkflowTree } from "./WorkflowTree";
 
 const repoRoot = path.resolve(import.meta.dirname, `..`, `..`, `..`);
 const rootConnector = Layout.treeConnector(0, 1);
@@ -29,9 +31,11 @@ type RunResult = { exitCode: number; failed: number; message: string };
 type Runtime = {
   failures: Failure[];
   locks: ReturnType<typeof Schedule.locks>;
-  matrix?: MatrixView;
   pool: ReturnType<typeof Schedule.pool>;
+  progress: WorkflowProgress;
   serial: boolean;
+  terminal: boolean;
+  view?: MatrixView;
 };
 
 type TreeContext = { connector: TreeConnector; prefix: string };
@@ -101,18 +105,20 @@ const locksOf = (name: CommandName) => {
 
 const withSlot = async <T>(name: CommandName, runtime: Runtime, work: () => Promise<T>): Promise<T> => {
   if (runtime.serial) {
+    runtime.progress.running(name);
+
     return work();
   }
 
   const held = locksOf(name);
   const [lock] = held;
   if (lock !== undefined) {
-    runtime.matrix?.blocked(name, lock);
+    runtime.progress.blocked(name, lock);
   }
   const release = await runtime.locks.acquire(held);
-  runtime.matrix?.slot(name);
+  runtime.progress.slot(name);
   await runtime.pool.acquire();
-  runtime.matrix?.running(name);
+  runtime.progress.running(name);
 
   return work().finally(() => {
     runtime.pool.release();
@@ -123,7 +129,6 @@ const withSlot = async <T>(name: CommandName, runtime: Runtime, work: () => Prom
 type RunLeafOptions = {
   backgroundProcesses: ChildProcess[];
   context: TreeContext;
-  mcp: boolean;
   runtime: Runtime;
   verbose: boolean;
   withoutTree?: boolean;
@@ -132,7 +137,7 @@ type RunLeafOptions = {
 const skipLeafTiming = (name: CommandName) => name === `server:frontend:dev`;
 
 const runLeaf = async (root: string, name: CommandName, options: RunLeafOptions): Promise<RunResult> => {
-  const { backgroundProcesses, context, mcp, runtime, verbose, withoutTree } = options;
+  const { backgroundProcesses, context, runtime, verbose, withoutTree } = options;
   const definition = definitionOf(name);
   if (definition === undefined) {
     return fail(`Unknown command: ${name}`);
@@ -142,16 +147,27 @@ const runLeaf = async (root: string, name: CommandName, options: RunLeafOptions)
   }
 
   const { label, run } = definition;
-  const capture = !verbose || mcp;
-  const quiet = runtime.matrix !== undefined;
+  const capture = !verbose || !runtime.terminal;
+  const quiet = runtime.view !== undefined || !runtime.terminal;
   const prefix = withoutTree === true ? `` : `${context.prefix}${context.connector}─ `;
-  const watch = !mcp && !verbose && !quiet ? Matrix.watch({ label, live: process.stdout.isTTY, prefix }) : undefined;
+
+  const watch =
+    runtime.terminal && !verbose && !quiet
+      ? Matrix.watch({
+          id: name,
+          label,
+          live: process.stdout.isTTY,
+          prefix,
+          progress: runtime.progress,
+          showSeconds: !skipLeafTiming(name),
+        })
+      : undefined;
 
   return withSlot(name, runtime, async () => {
     const start = _.now();
 
     const raw = await Promise.resolve()
-      .then(async () => run(root, { backgroundProcesses, capture, mcp, name, verbose }))
+      .then(async () => run(root, { backgroundProcesses, capture, detach: !runtime.terminal, name, verbose }))
       .catch((error: unknown) => ({
         exitCode: 1,
         message: error instanceof Error ? error.message : String(error),
@@ -160,24 +176,20 @@ const runLeaf = async (root: string, name: CommandName, options: RunLeafOptions)
 
     const { exitCode, message } = outcome(raw);
     const seconds = Math.round((_.now() - start) / _.second);
-
-    if (runtime.matrix === undefined) {
-      watch?.stop(exitCode, skipLeafTiming(name) ? undefined : seconds);
-    } else {
-      runtime.matrix.finish(name, exitCode, seconds);
-    }
+    runtime.progress.finish(name, exitCode, seconds);
+    watch?.stop();
 
     if (exitCode !== 0) {
-      if (!mcp && quiet) {
+      if (runtime.terminal && quiet) {
         runtime.failures.push({ message, name, raw });
-      } else if (!mcp) {
+      } else if (runtime.terminal) {
         printFailure(name, raw, message);
       }
     }
 
     const detail = message === `` ? `${name} failed.` : `${name}\n${message}`;
 
-    return exitCode === 0 ? ok() : fail(quiet || mcp ? detail : message);
+    return exitCode === 0 ? ok() : fail(quiet ? detail : message);
   });
 };
 
@@ -185,45 +197,43 @@ type RunNodeOptions = {
   backgroundProcesses: ChildProcess[];
   context: TreeContext;
   isRoot?: boolean;
-  mcp?: boolean;
   runtime: Runtime;
   verbose: boolean;
 };
 
-const runNode = async (root: string, name: CommandName, options: RunNodeOptions): Promise<RunResult> => {
-  const { backgroundProcesses, context, isRoot, mcp = false, runtime, verbose } = options;
-  const definition = definitionOf(name);
-  if (definition === undefined) {
-    return fail(`Unknown command: ${name}`);
+const runNode = async (root: string, node: WorkflowNode, options: RunNodeOptions): Promise<RunResult> => {
+  const { backgroundProcesses, context, isRoot, runtime, verbose } = options;
+
+  if (node.kind === `leaf`) {
+    return runLeaf(root, node.name, { backgroundProcesses, context, runtime, verbose, withoutTree: isRoot === true });
   }
 
-  if (`run` in definition) {
-    return runLeaf(root, name, { backgroundProcesses, context, mcp, runtime, verbose, withoutTree: isRoot === true });
-  }
+  const parallel = node.parallel && !runtime.serial;
+  const nested = runtime.view !== undefined;
 
-  const { children, label } = definition;
-  const parallel = definition.parallel === true && !runtime.serial;
-  const nested = runtime.matrix !== undefined;
-
-  if (!mcp && isRoot !== true && !verbose && !nested) {
-    treeLine(context.prefix, context.connector, label);
+  if (runtime.terminal && isRoot !== true && !verbose && !nested) {
+    treeLine(context.prefix, context.connector, node.label);
   }
 
   const childPrefix = Layout.treeChildPrefix(context.prefix, context.connector);
   const childIndent = isRoot === true ? context.prefix : childPrefix;
-  const names = childNames(children);
-  const launchMatrix = parallel && runtime.matrix === undefined && !mcp && !verbose;
+  const names = node.children;
+  const launchMatrix = parallel && runtime.view === undefined && runtime.terminal && !verbose;
   const failures: Failure[] = [];
 
-  const matrix = launchMatrix
-    ? Matrix.open({ live: process.stdout.isTTY, rows: Matrix.rowsOf(name, childIndent, context.connector, true) })
-    : runtime.matrix;
+  const view = launchMatrix
+    ? Matrix.open({
+        live: process.stdout.isTTY,
+        progress: runtime.progress,
+        rows: Matrix.rowsOf(node.name, childIndent, context.connector, true),
+      })
+    : runtime.view;
 
   if (launchMatrix) {
-    matrix?.start();
+    view?.start();
   }
 
-  const nextRuntime: Runtime = launchMatrix ? { ...runtime, failures, matrix } : runtime;
+  const nextRuntime: Runtime = launchMatrix ? { ...runtime, failures, view } : runtime;
 
   if (parallel) {
     const results = await Promise.all(
@@ -236,7 +246,7 @@ const runNode = async (root: string, name: CommandName, options: RunNodeOptions)
       ),
     ).finally(() => {
       if (launchMatrix) {
-        matrix?.stop();
+        view?.stop();
         printFailures(failures);
       }
     });
@@ -272,61 +282,72 @@ const resolveCommand = (name: string): { error: string; ok: false } | { name: Co
 const run = async (
   root: string,
   name: CommandName,
-  { mcp, verbose: verboseOpt }: { mcp?: boolean; verbose?: boolean } = {},
+  {
+    progress: progressOpt,
+    terminal = true,
+    verbose: verboseOpt,
+  }: { progress?: WorkflowProgress; terminal?: boolean; verbose?: boolean } = {},
 ) => {
-  const definition = definitionOf(name);
-  if (definition === undefined) {
+  const node = WorkflowTree.nodeOf(name);
+  if (node === undefined) {
+    return { exitCode: 1, failed: 1, message: `Unknown command: ${name}` };
+  }
+  const command = WorkflowTree.commandOf(name);
+  if (command === undefined) {
     return { exitCode: 1, failed: 1, message: `Unknown command: ${name}` };
   }
 
-  const verbose = verboseOpt ?? (mcp === true || (`interactive` in definition && definition.interactive === true));
-  const isMcp = mcp === true;
-  const serial = verbose && !isMcp;
+  const verbose = verboseOpt ?? node.interactive;
+  const serial = verbose && terminal;
   const start = _.now();
-  const withTree = !(`run` in definition) && childNames(definition.children).length > 0;
+  const withTree = node.kind === `composite` && node.children.length > 0;
   const backgroundProcesses: ChildProcess[] = [];
   const failures: Failure[] = [];
+  const progress = progressOpt ?? createProgress();
+  progress.begin(command);
 
   const runtime: Runtime = {
     failures,
     locks: Schedule.locks(),
     pool: Schedule.pool(Math.max(1, availableParallelism())),
+    progress,
     serial,
+    terminal,
   };
 
-  const rootParallel = !(`run` in definition) && definition.parallel === true && !serial;
+  const rootParallel = node.kind === `composite` && node.parallel && !serial;
 
-  const matrix =
-    rootParallel && !isMcp && !verbose
+  const view =
+    rootParallel && terminal && !verbose
       ? Matrix.open({
-          description: definition.description,
+          description: node.description,
           live: process.stdout.isTTY,
+          progress,
           rows: Matrix.rowsOf(name, ``, rootConnector, true),
-          title: definition.label,
+          title: node.label,
         })
       : undefined;
 
-  if (!isMcp && !verbose && withTree && matrix === undefined) {
+  if (terminal && !verbose && withTree && view === undefined) {
     Console.log(`\n`);
-    Console.logLine(Terminal.cyan(definition.label));
+    Console.logLine(Terminal.cyan(node.label));
   }
-  matrix?.start();
+  view?.start();
 
-  const result = await runNode(root, name, {
+  const result = await runNode(root, node, {
     backgroundProcesses,
     context: { connector: rootConnector, prefix: `` },
     isRoot: true,
-    mcp,
-    runtime: { ...runtime, matrix },
+    runtime: { ...runtime, view },
     verbose,
   }).finally(() => {
-    matrix?.stop();
-    if (!isMcp && matrix !== undefined) {
+    view?.stop();
+    if (terminal && view !== undefined) {
       printFailures(failures);
     }
   });
 
-  if (result.exitCode === 0 && backgroundProcesses.length > 0 && !isMcp) {
+  if (result.exitCode === 0 && backgroundProcesses.length > 0 && terminal) {
     await new Promise<void>(resolve => {
       const cleanup = () => {
         for (const proc of backgroundProcesses) {
@@ -339,17 +360,18 @@ const run = async (
     });
   }
 
-  if (!isMcp && !verbose && result.exitCode === 0) {
+  if (terminal && !verbose && result.exitCode === 0) {
     const seconds = Math.round((_.now() - start) / _.second);
     Console.log(`\n✅ Done in ${Terminal.green(`${seconds}s`)}\n`);
   }
 
-  if (!isMcp && !verbose && result.exitCode !== 0 && result.failed > 0 && (rootParallel || result.failed > 1)) {
+  if (terminal && !verbose && result.exitCode !== 0 && result.failed > 0 && (rootParallel || result.failed > 1)) {
     const seconds = Math.round((_.now() - start) / _.second);
     Console.log(`\n❌ Failed in ${Terminal.red(`${seconds}s`)} · ${result.failed}\n`);
   }
 
   const message = result.exitCode === 0 && result.message === `` ? `${name} ok.` : result.message;
+  progress.complete(result.exitCode, Unicode.stripAnsi(message));
 
   return { ...result, message };
 };

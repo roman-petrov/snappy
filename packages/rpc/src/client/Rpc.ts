@@ -13,6 +13,8 @@ import { Client } from "../Client";
 import { type DocsFromSync, type ListsFromSync, SyncManifest } from "../SyncManifest";
 import { Sync, type SyncResourcesOf } from "./Sync";
 
+export type NoAuth = { signedIn: () => true; signIn: () => Promise<{ status: string }>; signOut: () => undefined };
+
 type AuthCfg<TApi = unknown> = {
   signedIn: (api: TApi) => boolean | Promise<boolean>;
   signIn: (...args: never[]) => Promise<{ status: string }>;
@@ -32,7 +34,14 @@ type ConnectSync<TApi extends RpcApiTree, TOwn extends object = object, TAuth ex
   TOwn & { auth: AuthStore<TAuth> }
 >;
 
-type RpcConfig<TAuth extends AuthCfg<never>> = { auth: TAuth; onOpen?: () => void };
+export const NoAuth: NoAuth = {
+  signedIn: () => true,
+  // eslint-disable-next-line @typescript-eslint/require-await
+  signIn: async () => ({ status: `ok` }),
+  signOut: () => undefined,
+};
+
+type RpcConfig<TAuth extends AuthCfg<never>> = { auth: TAuth; onOpen?: () => void; origin?: string };
 
 type Wired<TApi extends RpcApiTree, TOwn extends object = object> = Omit<RpcClient<TApi>, keyof TOwn> & TOwn;
 
@@ -55,7 +64,7 @@ export const Rpc = async <
 
   type Methods = AuthMethods<TAuth>;
 
-  const client = Client<TApi>({ path: contract.path });
+  const client = Client<TApi>({ origin: config.origin, path: contract.path });
   const scope = Sync.scope({ api: client });
   const wired = scope.resources(SyncManifest.resolve(client, contract.sync) as Parameters<typeof scope.resources>[0]);
   const session: { auth?: AuthStore<Methods> } = {};

@@ -1,0 +1,122 @@
+@use "pkg:@snappy/theme/core" as *;
+@use "pkg:@snappy/theme/material/panel";
+@use "pkg:@snappy/theme/tokens/animation";
+@use "pkg:@snappy/theme/tokens/color";
+@use "pkg:@snappy/theme/tokens/radius";
+@use "pkg:@snappy/theme/tokens/space";
+@use "pkg:@snappy/theme/tokens/typography" as typography;
+@use "./WorkflowProgressTone" as tone;
+
+/* stylelint-disable property-disallowed-list */
+$-children-min-width: r(160);
+$-label-leading: 1.35;
+$-label-size: r(12);
+$-track-height: r(3);
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: space.xs();
+  min-width: 0;
+  padding: space.xs() space.sm();
+  color: color.text();
+  background-color: panel.bg-soft();
+  border: 1px solid panel.border();
+  border-radius: radius.md();
+  transition:
+    background-color animation.standard-md(),
+    border-color animation.standard-md();
+
+  &[data-kind="composite"] {
+    grid-column: 1 / -1;
+    gap: space.xs();
+    padding: space.sm();
+    background-color: color-mix(in srgb, panel.bg-soft() 88%, color.backdrop());
+
+    .card {
+      padding: space.xs() space.sm();
+      background-color: color.surface();
+
+      &[data-kind="composite"] {
+        padding: space.sm();
+      }
+    }
+  }
+
+  &[data-tone="run"] {
+    border-color: color-mix(in srgb, color.primary() 44%, panel.border());
+  }
+
+  &[data-tone="ok"] {
+    border-color: color-mix(in srgb, color.success() 32%, panel.border());
+  }
+
+  &[data-tone="fail"] {
+    background-color: color-mix(in srgb, color.error() 6%, panel.bg-soft());
+    border-color: color-mix(in srgb, color.error() 52%, panel.border());
+  }
+
+  &[data-tone="wait"] {
+    border-color: color-mix(in srgb, color.warning() 36%, panel.border());
+  }
+}
+
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: space.xs();
+  align-items: center;
+  min-width: 0;
+}
+
+.label {
+  @include tone.small;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .card[data-kind="composite"] > .head & {
+    @include typography.caption-bold;
+    @include tone.terminal;
+
+    font-size: $-label-size;
+    line-height: $-label-leading;
+  }
+
+  .card[data-tone="idle"] & {
+    opacity: 0.62;
+  }
+}
+
+.tail {
+  @include tone.small;
+  @include tone.ink-on(".card", fail wait);
+
+  flex: none;
+  color: color-mix(in srgb, color.text() 62%, color.surface());
+
+  .card[data-kind="composite"] > .head & {
+    padding: 0 space.xs();
+    background: color-mix(in srgb, color.text() 8%, transparent);
+    border-radius: radius.sm();
+  }
+}
+
+.track {
+  height: $-track-height;
+  overflow: hidden;
+  background: color-mix(in srgb, color.outline() 22%, transparent);
+  border-radius: radius.lg();
+}
+
+.fill {
+  @include tone.progress;
+  @include tone.bar-on(".card", ok fail wait);
+}
+
+.children {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, #{$-children-min-width}), 1fr));
+  gap: space.xs();
+}

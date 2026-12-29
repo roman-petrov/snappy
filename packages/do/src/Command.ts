@@ -18,7 +18,7 @@ export type CommandRun = (root: string, options: RunOptions) => Promise<RunResul
 export type RunOptions = {
   backgroundProcesses: ChildProcess[];
   capture: boolean;
-  mcp: boolean;
+  detach: boolean;
   name: string;
   verbose: boolean;
 };

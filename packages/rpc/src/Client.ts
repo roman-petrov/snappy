@@ -14,11 +14,11 @@ import type { RpcClient as RpcClientType } from "./Types";
 import { Protocol } from "./Protocol";
 import { Browser } from "./socket/Browser";
 
-export type ClientConfig = { path: string };
+export type ClientConfig = { origin?: string; path: string };
 
 type Pending = { message: string; reject: (error: Error) => void; resolve: (data: unknown) => void };
 
-export const Client = <TApi extends RpcApiTree>({ path }: ClientConfig): RpcClientType<TApi> => {
+export const Client = <TApi extends RpcApiTree>({ origin, path }: ClientConfig): RpcClientType<TApi> => {
   const pending = new Map<string, Pending>();
   const inflight = new Map<string, Promise<unknown>>();
   const listeners = new Map<string, Set<(data: unknown) => void>>();
@@ -31,7 +31,11 @@ export const Client = <TApi extends RpcApiTree>({ path }: ClientConfig): RpcClie
   let stopped = false;
   let everConnected = false;
   let cancelReconnect: (() => void) | undefined;
-  const url = () => `${globalThis.location.protocol === `https:` ? `wss:` : `ws:`}//${globalThis.location.host}${path}`;
+
+  const url = () =>
+    origin === undefined || origin === ``
+      ? `${globalThis.location.protocol === `https:` ? `wss:` : `ws:`}//${globalThis.location.host}${path}`
+      : `${origin.replace(/^http/u, `ws`)}${path}`;
 
   const flush = () => {
     if (!ready || socket === undefined) {

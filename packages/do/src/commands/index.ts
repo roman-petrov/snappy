@@ -22,6 +22,8 @@ export * from "./BuildSite";
 
 export * from "./BuildSsr";
 
+export * from "./BuildWidgets";
+
 export * from "./Cert";
 
 export * from "./Check";

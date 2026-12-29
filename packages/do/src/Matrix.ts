@@ -6,8 +6,12 @@
 import { _, Unicode } from "@snappy/core";
 import { Console, Terminal } from "@snappy/node";
 
-import { childNames, type CommandName, definitionOf } from "./CommandRegistry";
+import type { CommandName } from "./CommandRegistry";
+import type { WorkflowSnapshot, WorkflowStep } from "./Workflow";
+import type { WorkflowProgress } from "./WorkflowProgress";
+
 import { Layout, type TreeConnector } from "./Layout";
+import { type WorkflowNode, WorkflowTree } from "./WorkflowTree";
 
 const ellipsis = `…`;
 const hide = `${Unicode.escape}[?25l`;
@@ -42,28 +46,53 @@ const kindKey = {
   slot: `slot`,
 } as const;
 
-const rowsOf = (name: CommandName, prefix: string, connector: TreeConnector, isRoot: boolean): readonly Row[] => {
-  const definition = definitionOf(name);
-  if (definition === undefined) {
-    return [];
-  }
-
-  if (`run` in definition) {
-    return [{ connector, id: name, kind: `leaf`, label: definition.label, prefix }];
+const rowsOfNode = (node: WorkflowNode, prefix: string, connector: TreeConnector, isRoot: boolean): readonly Row[] => {
+  if (node.kind === `leaf`) {
+    return [{ connector, id: node.name, kind: `leaf`, label: node.label, prefix }];
   }
 
   const header: readonly Row[] = isRoot
     ? []
-    : [{ connector, id: name, kind: `composite`, label: definition.label, prefix }];
+    : [{ connector, id: node.name, kind: `composite`, label: node.label, prefix }];
 
   const childPrefix = isRoot ? prefix : Layout.treeChildPrefix(prefix, connector);
-  const names = childNames(definition.children);
 
   return [
     ...header,
-    ...names.flatMap((child, index) => rowsOf(child, childPrefix, Layout.treeConnector(index, names.length), false)),
+    ...node.children.flatMap((child, index) =>
+      rowsOfNode(child, childPrefix, Layout.treeConnector(index, node.children.length), false),
+    ),
   ];
 };
+
+const rowsOf = (name: CommandName, prefix: string, connector: TreeConnector, isRoot: boolean): readonly Row[] => {
+  const node = WorkflowTree.nodeOf(name);
+
+  return node === undefined ? [] : rowsOfNode(node, prefix, connector, isRoot);
+};
+
+const statusOf = (step: undefined | WorkflowStep): Status => {
+  if (step?.status === `blocked`) {
+    return { kind: `blocked`, lock: step.lock ?? `` };
+  }
+  if (step?.status === `ok`) {
+    return { kind: `ok`, seconds: step.seconds ?? 0 };
+  }
+  if (step?.status === `fail`) {
+    return { kind: `fail`, seconds: step.seconds ?? 0 };
+  }
+  if (step?.status === `running`) {
+    return { kind: `running`, start: step.startedAt ?? _.now() };
+  }
+  if (step?.status === `slot`) {
+    return { kind: `slot` };
+  }
+
+  return { kind: `queued` };
+};
+
+const statusesOf = (snapshot: WorkflowSnapshot) =>
+  new Map<string, Status>(snapshot.steps.map(step => [step.id, statusOf(step)]));
 
 const secondsOf = (start: number) => Math.round((_.now() - start) / _.second);
 const frame = () => frames[Math.floor(_.now() / spinMs) % frames.length] ?? `⠋`;
@@ -173,7 +202,21 @@ const clockOf = (started: number) => {
   return `${minutes}:${String(seconds).padStart(2, `0`)}`;
 };
 
-const watch = ({ label, live, prefix }: { label: string; live: boolean; prefix: string }) => {
+const watch = ({
+  id,
+  label,
+  live,
+  prefix,
+  progress,
+  showSeconds,
+}: {
+  id: string;
+  label: string;
+  live: boolean;
+  prefix: string;
+  progress: WorkflowProgress;
+  showSeconds: boolean;
+}) => {
   let timer: ReturnType<typeof setInterval> | undefined;
   const started = _.now();
 
@@ -193,12 +236,15 @@ const watch = ({ label, live, prefix }: { label: string; live: boolean; prefix: 
     }, spinMs);
   }
 
-  const stop = (exitCode: number, seconds: number | undefined) => {
+  const stop = () => {
     if (timer !== undefined) {
       clearInterval(timer);
     }
-    const mark = exitCode === 0 ? Terminal.green(`✔`) : Terminal.red(`✖`);
-    const statusLabel = exitCode === 0 ? Terminal.cyan(label) : Terminal.red(label);
+    const step = progress.snapshot().steps.find(item => item.id === id);
+    const failed = step?.status === `fail`;
+    const seconds = showSeconds && (step?.status === `ok` || failed) ? step.seconds : undefined;
+    const mark = failed ? Terminal.red(`✖`) : Terminal.green(`✔`);
+    const statusLabel = failed ? Terminal.red(label) : Terminal.cyan(label);
     const time = seconds === undefined ? `` : ` ${Terminal.dim(`${seconds}s`)}`;
     const line = `${prefix}${mark} ${statusLabel}${ellipsis}${time}`;
     if (live) {
@@ -214,18 +260,16 @@ const watch = ({ label, live, prefix }: { label: string; live: boolean; prefix: 
 const open = ({
   description,
   live,
+  progress,
   rows,
   title,
 }: {
   description?: string;
   live: boolean;
+  progress: WorkflowProgress;
   rows: readonly Row[];
   title?: string;
 }) => {
-  const statuses = new Map<string, Status>(
-    rows.filter(row => row.kind === `leaf`).map(row => [row.id, { kind: `queued` }]),
-  );
-
   const openedAt = _.now();
 
   const leafBases = rows
@@ -237,6 +281,8 @@ const open = ({
   let timer: ReturnType<typeof setInterval> | undefined;
   let closed = false;
   let last = ``;
+  let started = false;
+  let snapshot = progress.snapshot();
 
   const restore = () => {
     if (live) {
@@ -244,7 +290,7 @@ const open = ({
     }
   };
 
-  const summaryContent = () => {
+  const summaryContent = (statuses: ReadonlyMap<string, Status>) => {
     const leaves = rows.filter(row => row.kind === `leaf`);
     const counts = { blocked: 0, fail: 0, ok: 0, queued: 0, running: 0, slot: 0 };
     for (const row of leaves) {
@@ -280,7 +326,7 @@ const open = ({
     return `${mark} ${Terminal.bold(`${done}/${total}`)}  ${progressBar(done, total, tone)}  ${Terminal.bold(tone(`${percent}%`))}${suffix}`;
   };
 
-  const dashboardLines = () => {
+  const dashboardLines = (statuses: ReadonlyMap<string, Status>) => {
     const rowLines = rows.map(row => lineOf(row, statuses.get(row.id), tailColumn));
 
     const panelLines =
@@ -297,7 +343,7 @@ const open = ({
               description: Terminal.dim,
               title: text => Terminal.bold(Terminal.cyan(text)),
             },
-            summary: summaryContent(),
+            summary: summaryContent(statuses),
             title,
           });
 
@@ -305,11 +351,11 @@ const open = ({
   };
 
   const paint = () => {
-    if (!live || closed) {
+    if (!live || closed || !started) {
       return;
     }
 
-    const lines = dashboardLines();
+    const lines = dashboardLines(statusesOf(snapshot));
     const height = Math.max(lines.length, painted);
     const next = _.gen(height, index => `${lines[index] ?? ``}${eraseEol}`).join(`\n`);
     if (next === last) {
@@ -322,12 +368,31 @@ const open = ({
     painted = height;
   };
 
-  const set = (id: string, status: Status) => {
-    statuses.set(id, status);
-    paint();
+  const printFinished = (previous: WorkflowSnapshot, next: WorkflowSnapshot) => {
+    if (live || title !== undefined) {
+      return;
+    }
+    const before = new Map(previous.steps.map(step => [step.id, step.status]));
+    for (const step of next.steps) {
+      const finished = step.status === `ok` || step.status === `fail`;
+      if (before.get(step.id) !== step.status && finished) {
+        const row = rows.find(item => item.id === step.id);
+        if (row !== undefined) {
+          Console.logLine(leafLine(``, row.label, statusOf(step)));
+        }
+      }
+    }
   };
 
+  const unsubscribe = progress.subscribe(() => {
+    const next = progress.snapshot();
+    printFinished(snapshot, next);
+    snapshot = next;
+    paint();
+  });
+
   const start = () => {
+    started = true;
     if (!live) {
       return;
     }
@@ -345,42 +410,18 @@ const open = ({
     if (timer !== undefined) {
       clearInterval(timer);
     }
+    unsubscribe();
     if (live && !closed) {
       paint();
       restore();
       process.off(`exit`, restore);
     } else if (!live && !closed && title !== undefined) {
-      Console.log(`\n${dashboardLines().join(`\n`)}\n`);
+      Console.log(`\n${dashboardLines(statusesOf(snapshot)).join(`\n`)}\n`);
     }
     closed = true;
   };
 
-  const blocked = (id: string, lock: string) => {
-    set(id, { kind: `blocked`, lock });
-  };
-
-  const slot = (id: string) => {
-    set(id, { kind: `slot` });
-  };
-
-  const running = (id: string) => {
-    set(id, { kind: `running`, start: _.now() });
-  };
-
-  const finish = (id: string, exitCode: number, seconds: number) => {
-    const status: Status = exitCode === 0 ? { kind: `ok`, seconds } : { kind: `fail`, seconds };
-    statuses.set(id, status);
-    if (live) {
-      paint();
-    } else if (title === undefined) {
-      const row = rows.find(item => item.id === id);
-      if (row !== undefined) {
-        Console.logLine(leafLine(``, row.label, status));
-      }
-    }
-  };
-
-  return { blocked, finish, running, slot, start, stop };
+  return { start, stop };
 };
 
 export const Matrix = { open, rowsOf, watch };

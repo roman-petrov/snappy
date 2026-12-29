@@ -1,0 +1,148 @@
+/* stylelint-disable property-disallowed-list */
+@use "pkg:@snappy/theme/core" as *;
+@use "pkg:@snappy/theme/tokens/animation";
+@use "pkg:@snappy/theme/tokens/color";
+@use "pkg:@snappy/theme/tokens/radius";
+@use "pkg:@snappy/theme/tokens/space";
+@use "pkg:@snappy/theme/tokens/typography" as type;
+
+$-terminal: "JetBrains Mono", ui-monospace, monospace, "Apple Color Emoji", "Segoe UI Emoji";
+$-font-xs: r(11);
+$-font-sm: r(12);
+$-leading-none: 1;
+$-leading-tight: 1.2;
+$-leading-normal: 1.35;
+
+@mixin terminal {
+  font-family: $-terminal;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin small {
+  @include type.caption-sm;
+  @include terminal;
+
+  font-size: $-font-sm;
+  line-height: $-leading-normal;
+}
+
+@mixin tiny {
+  @include type.caption-sm;
+  @include terminal;
+
+  font-size: $-font-xs;
+  line-height: $-leading-tight;
+}
+
+@mixin scrollbar {
+  scrollbar-color: color-mix(in srgb, color.text() 28%, transparent) transparent;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: r(6);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, color.text() 28%, transparent);
+    border-radius: radius.lg();
+  }
+}
+
+@mixin mark {
+  @include type.caption-sm;
+  @include terminal;
+  @include ink-wash(ok fail run);
+  @include ink-wash(wait, 16%);
+
+  font-size: $-font-xs;
+  line-height: $-leading-none;
+  color: color.outline();
+  background: color-mix(in srgb, color.outline() 12%, transparent);
+  border-radius: radius.sm();
+}
+
+@mixin spin {
+  border: 2px solid color.outline();
+  border-top-color: color.primary();
+  border-radius: 50%;
+  animation: spin animation.linear-md() infinite;
+}
+
+@mixin pill {
+  padding: 0 space.sm();
+  color: color-mix(in srgb, color.text() 62%, color.surface());
+  background: color-mix(in srgb, color.text() 8%, transparent);
+  border-radius: radius.lg();
+}
+
+@mixin progress {
+  display: block;
+  height: 100%;
+  background: color.primary();
+  border-radius: inherit;
+  transition:
+    width animation.settle-md(),
+    background-color animation.standard-md();
+}
+
+@mixin ink($tone) {
+  @if $tone == run {
+    color: color.primary();
+  } @else if $tone == ok {
+    color: color.success();
+  } @else if $tone == fail {
+    color: color.error();
+  } @else if $tone == wait {
+    color: color.warning();
+  }
+}
+
+@mixin wash($tone, $mix: 14%) {
+  @if $tone == run {
+    background: color-mix(in srgb, color.primary() $mix, transparent);
+  } @else if $tone == ok {
+    background: color-mix(in srgb, color.success() $mix, transparent);
+  } @else if $tone == fail {
+    background: color-mix(in srgb, color.error() $mix, transparent);
+  } @else if $tone == wait {
+    background: color-mix(in srgb, color.warning() $mix, transparent);
+  }
+}
+
+@mixin bar($tone) {
+  @if $tone == run {
+    background: color.primary();
+  } @else if $tone == ok {
+    background: color.success();
+  } @else if $tone == fail {
+    background: color.error();
+  } @else if $tone == wait {
+    background: color.warning();
+  }
+}
+
+@mixin ink-wash($tones, $mix: 14%) {
+  @each $tone in $tones {
+    &[data-tone="#{$tone}"] {
+      @include ink($tone);
+      @include wash($tone, $mix);
+    }
+  }
+}
+
+@mixin ink-on($ancestor, $tones) {
+  @each $tone in $tones {
+    #{$ancestor}[data-tone="#{$tone}"] & {
+      @include ink($tone);
+    }
+  }
+}
+
+@mixin bar-on($ancestor, $tones) {
+  @each $tone in $tones {
+    #{$ancestor}[data-tone="#{$tone}"] & {
+      @include bar($tone);
+    }
+  }
+}

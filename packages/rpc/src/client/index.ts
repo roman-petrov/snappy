@@ -1,1 +1,1 @@
-export { Rpc } from "./Rpc";
+export { NoAuth, Rpc } from "./Rpc";
