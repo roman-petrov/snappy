@@ -26,6 +26,10 @@
   @return -timing("standard", "lg");
 }
 
+@function standard-xl() {
+  @return -timing("standard", "xl");
+}
+
 @function sharp-sm() {
   @return -timing("sharp", "sm");
 }
@@ -60,4 +64,8 @@
 
 @function linear-lg() {
   @return -linear("lg");
+}
+
+@function linear-xl() {
+  @return -linear("xl");
 }

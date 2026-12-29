@@ -1,8 +1,8 @@
 declare const __WorkflowProgressCard: {
   readonly card: "card";
+  readonly tail: "tail";
   readonly head: "head";
   readonly label: "label";
-  readonly tail: "tail";
   readonly track: "track";
   readonly fill: "fill";
   readonly children: "children";

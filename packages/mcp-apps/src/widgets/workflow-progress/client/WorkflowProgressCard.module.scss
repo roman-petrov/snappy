@@ -2,6 +2,7 @@
 @use "pkg:@snappy/theme/material/panel";
 @use "pkg:@snappy/theme/tokens/animation";
 @use "pkg:@snappy/theme/tokens/color";
+@use "pkg:@snappy/theme/tokens/material";
 @use "pkg:@snappy/theme/tokens/radius";
 @use "pkg:@snappy/theme/tokens/space";
 @use "pkg:@snappy/theme/tokens/typography" as typography;
@@ -11,14 +12,18 @@
 $-children-min-width: r(160);
 $-label-leading: 1.35;
 $-label-size: r(12);
+$-sheen-angle: 100deg;
+$-tail-mix: 74%;
 $-track-height: r(3);
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: space.xs();
   min-width: 0;
   padding: space.xs() space.sm();
+  overflow: hidden;
   color: color.text();
   background-color: panel.bg-soft();
   border: 1px solid panel.border();
@@ -52,16 +57,60 @@ $-track-height: r(3);
   }
 
   &[data-tone="fail"] {
-    background-color: color-mix(in srgb, color.error() 6%, panel.bg-soft());
     border-color: color-mix(in srgb, color.error() 52%, panel.border());
   }
 
   &[data-tone="wait"] {
     border-color: color-mix(in srgb, color.warning() 36%, panel.border());
   }
+
+  &[data-kind="leaf"] {
+    &[data-tone="run"] {
+      @include tone.fill(run);
+
+      &::before {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+        background: linear-gradient(
+          $-sheen-angle,
+          transparent 32%,
+          color-mix(in srgb, material.highlight() 46%, transparent) 50%,
+          transparent 68%
+        );
+        transform: translateX(-100%);
+        animation: sheen animation.linear-xl() infinite;
+      }
+    }
+
+    &[data-tone="ok"] {
+      @include tone.fill(ok);
+    }
+
+    &[data-tone="fail"] {
+      @include tone.fill(fail);
+    }
+
+    &[data-tone="wait"] {
+      @include tone.fill(wait);
+
+      animation: breathe animation.standard-xl() infinite;
+    }
+
+    &[data-tone="run"],
+    &[data-tone="ok"],
+    &[data-tone="fail"],
+    &[data-tone="wait"] {
+      .tail {
+        color: color-mix(in srgb, color.text() $-tail-mix, color.surface());
+      }
+    }
+  }
 }
 
 .head {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: space.xs();
@@ -91,7 +140,6 @@ $-track-height: r(3);
 
 .tail {
   @include tone.small;
-  @include tone.ink-on(".card", fail wait);
 
   flex: none;
   color: color-mix(in srgb, color.text() 62%, color.surface());
@@ -104,6 +152,7 @@ $-track-height: r(3);
 }
 
 .track {
+  position: relative;
   height: $-track-height;
   overflow: hidden;
   background: color-mix(in srgb, color.outline() 22%, transparent);
@@ -116,7 +165,30 @@ $-track-height: r(3);
 }
 
 .children {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, #{$-children-min-width}), 1fr));
   gap: space.xs();
+}
+
+@keyframes sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    filter: saturate(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-kind="leaf"][data-tone="run"]::before {
+    content: none;
+  }
+
+  .card[data-kind="leaf"][data-tone="wait"] {
+    animation: none;
+  }
 }
