@@ -97,7 +97,7 @@ export const Code = () => {
         return CodeStream.preWrap(theme, rootStyle, body);
       }
 
-      const tokenizer = new ShikiStreamTokenizer({ highlighter, lang: resolvedLang, theme });
+      const tokenizer = new ShikiStreamTokenizer({ highlighter, lang: resolvedLang, theme, tokenizeTimeLimit: 0 });
       await tokenizer.enqueue(source);
       const { stable: closeStable } = tokenizer.close();
       const body = CodeStream.finalizeBody(tokenizer.tokensStable, closeStable, tokenizer.tokensUnstable, span);
@@ -110,7 +110,7 @@ export const Code = () => {
         lang: resolvedLang,
         lastSource: ``,
         theme,
-        tokenizer: new ShikiStreamTokenizer({ highlighter, lang: resolvedLang, theme }),
+        tokenizer: new ShikiStreamTokenizer({ highlighter, lang: resolvedLang, theme, tokenizeTimeLimit: 0 }),
       };
     }
 
