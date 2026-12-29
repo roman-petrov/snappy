@@ -2,7 +2,6 @@
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-let */
-/* eslint-disable functional/no-try-statements */
 /* eslint-disable init-declarations */
 /* eslint-disable unicorn/no-null */
 import { _, HttpStatus } from "@snappy/core";
@@ -55,11 +54,8 @@ export const ServerApp = (): ServerApp => {
     _.fromEntries(
       names.map(name => {
         const raw = match.groups?.[name] ?? ``;
-        try {
-          return [name, decodeURIComponent(raw)] as const;
-        } catch {
-          return [name, raw] as const;
-        }
+
+        return [name, _.attempt(() => decodeURIComponent(raw)) ?? raw] as const;
       }),
     );
 

@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { _ } from "./_";
 
 const {
+  attempt,
+  attemptAsync,
   base64decode,
   byteSize,
   camelCase,
@@ -30,6 +32,48 @@ const {
   sentenceCase,
   singleAction,
 } = _;
+
+describe(`attempt`, () => {
+  it(`returns the result of a successful call`, () => {
+    expect(attempt(() => 42)).toBe(42);
+  });
+
+  it(`returns undefined when the call throws`, () => {
+    expect(
+      attempt(() => {
+        throw new Error(`boom`);
+      }),
+    ).toBeUndefined();
+  });
+});
+
+describe(`attemptAsync`, () => {
+  it(`returns the result of a successful call`, async () => {
+    await expect(
+      attemptAsync(async () => {
+        const value = await Promise.resolve(42);
+
+        return value;
+      }),
+    ).resolves.toBe(42);
+  });
+
+  it(`returns undefined when the promise rejects`, async () => {
+    await expect(
+      attemptAsync(async () => {
+        await Promise.reject(new Error(`boom`));
+      }),
+    ).resolves.toBeUndefined();
+  });
+
+  it(`returns undefined when the call throws synchronously`, async () => {
+    await expect(
+      attemptAsync(() => {
+        throw new Error(`boom`);
+      }),
+    ).resolves.toBeUndefined();
+  });
+});
 
 describe(`base64decode`, () => {
   it(`decodes base64 to UTF-8 string`, () => {

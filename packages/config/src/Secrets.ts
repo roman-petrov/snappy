@@ -1,6 +1,5 @@
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-loop-statements */
-/* eslint-disable functional/no-try-statements */
 import { _ } from "@snappy/core";
 import { File } from "@snappy/node";
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
@@ -55,11 +54,9 @@ const decrypt = (payload: EncPayload, secretsKey: string) => {
 };
 
 const plainText = (payload: EncPayload, secretsKey: string): SecretsResult<string> => {
-  try {
-    return success(decrypt(payload, secretsKey));
-  } catch {
-    return failure(`Decryption failed.`);
-  }
+  const text = _.attempt(() => decrypt(payload, secretsKey));
+
+  return text === undefined ? failure(`Decryption failed.`) : success(text);
 };
 
 const readEnc = (path: string): SecretsResult<EncPayload> => {

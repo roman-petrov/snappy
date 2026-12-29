@@ -123,7 +123,7 @@ export const Rpc = async <
     }
     const started = auth.epoch;
     client.open();
-    const active = await Promise.resolve(readSession(client)).catch(() => false);
+    const active = (await _.attemptAsync(async () => readSession(client))) ?? false;
     if (!active || started !== auth.epoch) {
       client.close();
 

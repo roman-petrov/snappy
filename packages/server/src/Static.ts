@@ -1,8 +1,6 @@
 /* eslint-disable unicorn/no-null */
-/* eslint-disable unicorn/try-complexity */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-loop-statements */
-/* eslint-disable functional/no-try-statements */
 import type { ServerApp, StaticMount } from "@snappy/server-module";
 
 import { _, HttpStatus, MimeType } from "@snappy/core";
@@ -11,14 +9,7 @@ import { resolve, sep } from "node:path";
 
 const serveFile = async (request: Request, root: string, name: string): Promise<Response> => {
   const hashedFile = (path: string) => /[-.]\w{8,}\./u.test(path.split(/[/\\]/u).at(-1) ?? ``);
-
-  const decodeName = (value: string) => {
-    try {
-      return decodeURIComponent(value);
-    } catch {
-      return undefined;
-    }
-  };
+  const decodeName = (value: string) => _.attempt(() => decodeURIComponent(value));
 
   const safePath = (value: string) => {
     const decoded = decodeName(value);
@@ -42,7 +33,7 @@ const serveFile = async (request: Request, root: string, name: string): Promise<
   if (target === undefined) {
     return notFound();
   }
-  const info = await File.async.stat(target).catch(() => undefined);
+  const info = await _.attemptAsync(async () => File.async.stat(target));
   if (info?.isFile() !== true) {
     return notFound();
   }

@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/require-await */
 /* eslint-disable functional/immutable-data */
 /* eslint-disable functional/no-let */
-/* eslint-disable unicorn/try-complexity */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-loop-statements */
-/* eslint-disable functional/no-try-statements */
 import type { ServerApp } from "@snappy/server-module";
 
 import { AiSse } from "@snappy/ai";
@@ -63,13 +61,11 @@ export const PayloadProxy = async (
   };
 
   const parseSse = async (body: ReadableStream<Uint8Array>, path: string, state?: PayloadProxyState) => {
-    try {
+    await _.attemptAsync(async () => {
       for await (const payload of AiSse.jsonChunks(body)) {
         onPayload(payload, path, state);
       }
-    } catch {
-      /* Upstream aborted */
-    }
+    });
   };
 
   const upstreamError = () => Response.json({ status: `upstreamError` }, { status: HttpStatus.badGateway });
@@ -94,13 +90,15 @@ export const PayloadProxy = async (
     const stripped = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : url.pathname;
     const target = `${upstream}${stripped === `` ? `/` : stripped}${url.search}`;
 
-    const response = await fetch(target, {
-      body: request.method === `GET` || request.method === `HEAD` || request.body === null ? undefined : request.body,
-      decompress: false,
-      headers: outgoingHeaders,
-      method: request.method,
-      redirect: `manual`,
-    }).catch(() => undefined);
+    const response = await _.attemptAsync(async () =>
+      fetch(target, {
+        body: request.method === `GET` || request.method === `HEAD` || request.body === null ? undefined : request.body,
+        decompress: false,
+        headers: outgoingHeaders,
+        method: request.method,
+        redirect: `manual`,
+      }),
+    );
     if (response === undefined) {
       return upstreamError();
     }
@@ -112,14 +110,14 @@ export const PayloadProxy = async (
       return forward(toClient, response);
     }
 
-    try {
+    const forwarded = await _.attemptAsync(async () => {
       const raw = Buffer.from(await response.arrayBuffer());
       const json = decodedBody(response.headers.get(`content-encoding`), raw).toString(`utf8`);
       onPayload(Json.parse<unknown>(json), callPath, state);
 
       return forward(raw, response);
-    } catch {
-      return upstreamError();
-    }
+    });
+
+    return forwarded ?? upstreamError();
   });
 };

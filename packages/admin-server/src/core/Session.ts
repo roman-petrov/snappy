@@ -1,5 +1,3 @@
-/* eslint-disable functional/no-try-statements */
-/* eslint-disable unicorn/try-complexity */
 import { Config } from "@snappy/config";
 import { _, Cookie, Json } from "@snappy/core";
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -32,13 +30,12 @@ const parseToken = (token: string): SessionPayload | undefined => {
   if (a.length !== b.length || !timingSafeEqual(a, b)) {
     return undefined;
   }
-  try {
+
+  return _.attempt(() => {
     const payload = Json.parse<unknown>(Buffer.from(body, `base64url`).toString(`utf8`));
 
     return isPayload(payload) ? payload : undefined;
-  } catch {
-    return undefined;
-  }
+  });
 };
 
 const credentialsMatch = (username: string, password: string) => {

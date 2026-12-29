@@ -1,7 +1,5 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-continue */
-/* eslint-disable functional/no-try-statements */
-/* eslint-disable unicorn/try-complexity */
 /* eslint-disable functional/no-let */
 /* eslint-disable functional/immutable-data */
 /* eslint-disable functional/no-expression-statements */
@@ -159,13 +157,13 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
   const runGit =
     git ??
     (async (args: string[]) => {
-      try {
-        return Process.exitCode(
+      const exitCode = await _.attemptAsync(async () =>
+        Process.exitCode(
           await Process.spawn(rootResolved, [`git`, ...args], { capture: true, env: { GIT_TERMINAL_PROMPT: `0` } }),
-        );
-      } catch {
-        return 1;
-      }
+        ),
+      );
+
+      return exitCode ?? 1;
     });
 
   const isTrackedByGit = async (absolutePath: string) =>
@@ -228,7 +226,7 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
     if (pathError !== undefined && !_.isString(pathError)) {
       return pathError;
     }
-    const files = await ignore.list({ cwd: projectRoot, globs: [normalized] }).catch(() => undefined);
+    const files = await _.attemptAsync(async () => ignore.list({ cwd: projectRoot, globs: [normalized] }));
     if (files === undefined) {
       return { error: `glob_list_failed` } as const;
     }
@@ -238,7 +236,7 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
 
   const readSearchableFile = async (relativePathPosix: string): Promise<SearchableFile | undefined> => {
     const absolute = path.join(projectRoot, relativePathPosix.split(`/`).join(path.sep));
-    const raw = await File.async.bytes(absolute).catch(() => undefined);
+    const raw = await _.attemptAsync(async () => File.async.bytes(absolute));
     if (raw === undefined || raw.includes(0) || raw.byteLength > limits.maxFileBytes) {
       return undefined;
     }
@@ -312,14 +310,7 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
     const contextLines = clampContext(context);
     const searchCaseInsensitive = caseInsensitive === true;
     const mode = outputMode ?? `content`;
-
-    const validPattern = (() => {
-      try {
-        return new RegExp(pattern, searchCaseInsensitive ? `iu` : `u`);
-      } catch {
-        return undefined;
-      }
-    })();
+    const validPattern = _.attempt(() => new RegExp(pattern, searchCaseInsensitive ? `iu` : `u`));
     if (validPattern === undefined) {
       return { error: `grep_invalid_pattern` } as const;
     }
@@ -427,7 +418,7 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
       if (current === undefined) {
         continue;
       }
-      const entries = await Directory.async.entries(current).catch(() => undefined);
+      const entries = await _.attemptAsync(async () => Directory.async.entries(current));
       if (entries === undefined) {
         continue;
       }
@@ -466,7 +457,7 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
     if (!_.isString(absolute)) {
       return absolute;
     }
-    const names = await Directory.async.entries(absolute).catch(() => undefined);
+    const names = await _.attemptAsync(async () => Directory.async.entries(absolute));
     if (names === undefined) {
       return { error: `list_failed` } as const;
     }
@@ -501,7 +492,7 @@ export const Workspace = ({ git, ignore, projectRoot }: WorkspaceConfig) => {
     if (!_.isString(absolute)) {
       return absolute;
     }
-    const raw = await File.async.bytes(absolute).catch(() => undefined);
+    const raw = await _.attemptAsync(async () => File.async.bytes(absolute));
     if (raw === undefined) {
       return { error: `read_failed` } as const;
     }

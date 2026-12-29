@@ -3,8 +3,6 @@
 /* eslint-disable @typescript-eslint/require-await */
 /* eslint-disable functional/immutable-data */
 /* eslint-disable functional/no-expression-statements */
-/* eslint-disable functional/no-let */
-/* eslint-disable functional/no-try-statements */
 /* eslint-disable init-declarations */
 /* eslint-disable unicorn/prefer-includes-over-repeated-comparisons */
 import { _, MimeType } from "@snappy/core";
@@ -141,11 +139,8 @@ export const Robokassa = ({
   const paymentFromOpState: PaymentProvider[`payment`] = async paymentId => {
     const signature = hash(`${merchantLogin}:${paymentId}:${password2}`);
     const url = `${opStateUrl}?MerchantLogin=${encodeURIComponent(merchantLogin)}&InvoiceID=${encodeURIComponent(paymentId)}&Signature=${signature}`;
-    let response: Response;
-
-    try {
-      response = await fetch(url, { headers: { Accept: MimeType.xml }, method: `GET` });
-    } catch {
+    const response = await _.attemptAsync(async () => fetch(url, { headers: { Accept: MimeType.xml }, method: `GET` }));
+    if (response === undefined) {
       return PaymentResponse.failure({ code: `network` });
     }
 

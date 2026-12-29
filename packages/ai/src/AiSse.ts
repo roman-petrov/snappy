@@ -1,9 +1,11 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-expression-statements */
-/* eslint-disable unicorn/try-complexity */
 /* eslint-disable functional/no-let */
+/* eslint-disable unicorn/try-complexity */
 /* eslint-disable functional/no-try-statements */
+import { _ } from "@snappy/core";
+
 const dataPrefix = `data: `;
 
 const parseDataLine = (line: string) => {
@@ -14,11 +16,8 @@ const parseDataLine = (line: string) => {
   if (raw === `[DONE]` || raw === ``) {
     return undefined;
   }
-  try {
-    return JSON.parse(raw) as unknown;
-  } catch {
-    return undefined;
-  }
+
+  return _.attempt(() => JSON.parse(raw) as unknown);
 };
 
 const jsonChunks = (body: ReadableStream<Uint8Array>): AsyncIterable<unknown> =>

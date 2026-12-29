@@ -4,12 +4,29 @@
 /* eslint-disable functional/no-loop-statements */
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-let */
+/* eslint-disable functional/no-try-statements */
 import type { Action } from "./Types";
 
 import { DateTime } from "./DateTime";
 import { ObjectValue } from "./ObjectValue";
 import { Stats } from "./Stats";
 import { Time } from "./Time";
+
+const attempt = <T>(run: () => T): T | undefined => {
+  try {
+    return run();
+  } catch {
+    return undefined;
+  }
+};
+
+const attemptAsync = async <T>(run: () => Promise<T> | T): Promise<T | undefined> => {
+  try {
+    return await run();
+  } catch {
+    return undefined;
+  }
+};
 
 const base64decode = (s: string) => Buffer.from(s, `base64`).toString(`utf8`);
 const camelCase = (s: string) => s.replaceAll(/-(?<c>[a-z])/gu, (_, c: string) => c.toUpperCase());
@@ -123,6 +140,8 @@ export const _ = {
   ...ObjectValue,
   ...Stats,
   ...Time.constants,
+  attempt,
+  attemptAsync,
   base64decode,
   byteSize,
   camelCase,

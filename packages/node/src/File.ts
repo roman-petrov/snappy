@@ -1,5 +1,5 @@
 /* eslint-disable functional/no-expression-statements */
-/* eslint-disable functional/no-try-statements */
+import { _ } from "@snappy/core";
 import {
   chmodSync,
   copyFileSync,
@@ -20,12 +20,10 @@ const writableSync = (path: string) => {
 };
 
 const writable = async (path: string) => {
-  try {
+  await _.attemptAsync(async () => {
     await access(path);
     await chmod(path, mode);
-  } catch {
-    // Missing file
-  }
+  });
 };
 
 const read = (path: string) => readFileSync(path, `utf8`);

@@ -1,4 +1,4 @@
-/* eslint-disable functional/no-try-statements */
+import { _ } from "@snappy/core";
 import { z } from "zod";
 
 const json = (argumentsJson: string): { error: string; ok: false } | { ok: true; value: unknown } => {
@@ -6,11 +6,11 @@ const json = (argumentsJson: string): { error: string; ok: false } | { ok: true;
   if (trimmed === ``) {
     return { ok: true, value: {} };
   }
-  try {
-    return { ok: true, value: JSON.parse(trimmed) as unknown };
-  } catch {
-    return { error: `Invalid tool arguments: malformed JSON`, ok: false };
-  }
+  const parsed = _.attempt(() => JSON.parse(trimmed) as unknown);
+
+  return parsed === undefined
+    ? { error: `Invalid tool arguments: malformed JSON`, ok: false }
+    : { ok: true, value: parsed };
 };
 
 const parse = <TSchema extends z.ZodType>(

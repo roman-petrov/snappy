@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/require-await */
 /* eslint-disable functional/no-expression-statements */
-/* eslint-disable functional/no-try-statements */
 /* eslint-disable unicorn/no-null */
 import type { ServerApp } from "@snappy/server-module";
 
@@ -30,11 +29,9 @@ export const RobokassaWebhook = async (app: ServerApp, { balancePayment, payment
     if (contentType.includes(`application/x-www-form-urlencoded`)) {
       return _.fromEntries([...new URLSearchParams(text)]);
     }
-    try {
-      return Json.parse<unknown>(text);
-    } catch {
-      return text;
-    }
+    const parsed = _.attempt(() => Json.parse<unknown>(text));
+
+    return parsed === undefined ? text : parsed;
   };
 
   const hint = (body: unknown) =>

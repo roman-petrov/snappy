@@ -193,7 +193,7 @@ export const AgentFeedHandle = ({ commit }: AgentFeedHandleConfig) => {
   const appendChatStream: AgentFeedRuntime[`appendChatStream`] = async source => {
     const done = Promise.withResolvers<void>();
     addEntry({ done, stream: source, type: `stream` });
-    await done.promise.catch(_.noop);
+    await _.attemptAsync(async () => done.promise);
   };
 
   const appendChatText: AgentFeedRuntime[`appendChatText`] = async text => {
@@ -208,7 +208,7 @@ export const AgentFeedHandle = ({ commit }: AgentFeedHandleConfig) => {
     const done = Promise.withResolvers<AgentFeedBadgeLabel>();
     const streamDone = Promise.withResolvers<void>();
     addEntry({ done, stream, streamDone, text: running, type: `detail` });
-    await streamDone.promise.catch(_.noop);
+    await _.attemptAsync(async () => streamDone.promise);
     done.resolve({ label: completed });
   };
 

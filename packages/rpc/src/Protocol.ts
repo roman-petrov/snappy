@@ -1,5 +1,3 @@
-/* eslint-disable functional/no-try-statements */
-/* eslint-disable unicorn/try-complexity */
 import { _, Json } from "@snappy/core";
 
 export type RpcErrorCode = `BAD_REQUEST` | `INTERNAL` | `UNAUTHORIZED`;
@@ -47,15 +45,12 @@ const event = (value: unknown): RpcEvent | undefined =>
     ? undefined
     : { data: value[`data`], path: value[`path`], seq: value[`seq`], type: `event` };
 
-const parse = (text: string): RpcWire | undefined => {
-  try {
+const parse = (text: string): RpcWire | undefined =>
+  _.attempt(() => {
     const value: unknown = Json.parse(text);
 
     return request(value) ?? response(value) ?? event(value);
-  } catch {
-    return undefined;
-  }
-};
+  });
 
 const stringify = (message: RpcWire) => Json.stringify(message);
 

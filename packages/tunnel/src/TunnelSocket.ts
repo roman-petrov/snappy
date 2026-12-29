@@ -1,6 +1,4 @@
 /* eslint-disable functional/no-expression-statements */
-/* eslint-disable functional/no-try-statements */
-/* eslint-disable unicorn/try-complexity */
 import type { SocketRaw } from "@snappy/rpc/socket";
 
 import { _, Json } from "@snappy/core";
@@ -57,15 +55,12 @@ export const TunnelSocket = (
     }
   };
 
-  const parseControl = (text: string) => {
-    try {
+  const parseControl = (text: string) =>
+    _.attempt(() => {
       const value: unknown = Json.parse(text);
 
       return isControl(value) ? value : undefined;
-    } catch {
-      return undefined;
-    }
-  };
+    });
 
   const parseData = (buffer: Buffer) =>
     buffer.length < idSize ? undefined : { chunk: buffer.subarray(idSize), id: buffer.readUInt32BE(0) };

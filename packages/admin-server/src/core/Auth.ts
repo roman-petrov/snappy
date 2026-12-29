@@ -2,6 +2,7 @@
 /* eslint-disable functional/no-expression-statements */
 import type { ServerApp } from "@snappy/server-module";
 
+import { _ } from "@snappy/core";
 import { z } from "zod";
 
 import { RpcScope } from "./RpcContract";
@@ -13,7 +14,7 @@ export const Auth = () => {
 
   const registerHttp = (app: ServerApp) => {
     app.post(`/api/admin/session`, async request => {
-      const parsed = signInBody.safeParse(await request.json().catch(() => undefined));
+      const parsed = signInBody.safeParse(await _.attemptAsync(async () => (await request.json()) as unknown));
       if (!parsed.success || !Session.credentialsMatch(parsed.data.username, parsed.data.password)) {
         return Response.json({ status: `invalidCredentials` as const });
       }

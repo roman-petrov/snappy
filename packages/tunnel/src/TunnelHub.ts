@@ -7,7 +7,7 @@
 /* eslint-disable unicorn/no-null */
 import type { ServerApp, ServerSocket } from "@snappy/server-module";
 
-import { HttpStatus } from "@snappy/core";
+import { _, HttpStatus } from "@snappy/core";
 import { Duplex } from "node:stream";
 
 import { type TunnelFetchInit, TunnelHttp } from "./TunnelHttp";
@@ -123,7 +123,7 @@ export const TunnelHub = ({ key, onAuthFailed, onOffline, onReady }: TunnelHubCo
   const fetch = async (path: string, init: TunnelFetchInit = {}) => TunnelHttp.fetch(connect, path, init);
 
   const proxy = async (path: string, init: TunnelFetchInit = {}): Promise<Response> => {
-    const response = await fetch(path, init).catch(() => undefined);
+    const response = await _.attemptAsync(async () => fetch(path, init));
 
     return response ?? new Response(null, { status: HttpStatus.badGateway });
   };
