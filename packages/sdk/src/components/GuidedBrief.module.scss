@@ -1,0 +1,34 @@
+@use "pkg:@snappy/theme/core" as *;
+@use "pkg:@snappy/theme/tokens/workspace" as workspace;
+
+.brief {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  min-width: 0;
+  color: workspace.token(ink);
+
+  > div {
+    width: 100%;
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, r(160)), 1fr));
+  gap: r(12);
+  align-items: end;
+  padding: r(12) 0;
+  border-top: 1px solid workspace.token(line);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: brief-in var(--motion-enter);
+  }
+}
+
+@keyframes brief-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

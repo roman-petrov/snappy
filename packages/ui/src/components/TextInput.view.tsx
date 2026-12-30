@@ -6,6 +6,7 @@ import { $ } from "../$";
 import { t } from "../locales";
 import { Glass } from "./Glass";
 import { IconButton } from "./IconButton";
+import { Text } from "./Text";
 import { TextArea } from "./TextArea";
 import styles from "./TextInput.module.scss";
 
@@ -16,6 +17,7 @@ export const TextInputView = ({
   glass,
   listening,
   micButton,
+  speechErrorKey,
   speechSupported,
   textArea,
 }: TextInputViewProps) => (
@@ -41,5 +43,8 @@ export const TextInputView = ({
         {afterMic === undefined ? undefined : <IconButton {...afterMic} />}
       </div>
     </div>
+    {speechErrorKey === undefined ? undefined : (
+      <Text as="p" color="error" role="alert" text={t(speechErrorKey)} typography="caption" />
+    )}
   </div>
 );

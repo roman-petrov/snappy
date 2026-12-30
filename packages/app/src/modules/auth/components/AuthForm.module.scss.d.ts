@@ -1,5 +1,21 @@
 declare const __AuthForm: {
-  readonly panelCard: "panelCard";
-  readonly panelForm: "panelForm";
+  readonly page: "page";
+  readonly header: "header";
+  readonly brand: "brand";
+  readonly intro: "intro";
+  readonly introTitle: "introTitle";
+  readonly introLead: "introLead";
+  readonly introArt: "introArt";
+  readonly main: "main";
+  readonly panel: "panel";
+  readonly panelHead: "panelHead";
+  readonly panelTitle: "panelTitle";
+  readonly panelLead: "panelLead";
+  readonly form: "form";
+  readonly primary: "primary";
+  readonly generate: "generate";
+  readonly hint: "hint";
+  readonly footer: "footer";
+  readonly plane: "plane";
 };
 export default __AuthForm;

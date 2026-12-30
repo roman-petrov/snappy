@@ -32,7 +32,11 @@ export const BillingResultSupportView = ({
       </>
     ) : (
       <>
-        <Button icon={RefreshCw} onClick={start} text={t(`billing.result.refresh`)} type="primary" />
+        {start !== undefined && paymentId !== `???` ? (
+          <Button icon={RefreshCw} onClick={start} text={t(`billing.result.refresh`)} type="primary" />
+        ) : (
+          <Button onClick={retry} text={t(`billing.result.retry`)} type="primary" />
+        )}
         <Button icon={Copy} onClick={copyDetails} text={t(`billing.result.copy`)} />
         <Button
           icon={Mail}

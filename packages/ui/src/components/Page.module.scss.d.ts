@@ -3,9 +3,7 @@ declare const __Page: {
   readonly rootFill: "rootFill";
   readonly section: "section";
   readonly rootCenter: "rootCenter";
-  readonly rootTab: "rootTab";
   readonly header: "header";
-  readonly glass: "glass";
   readonly headerInner: "headerInner";
   readonly headerSlot: "headerSlot";
 };

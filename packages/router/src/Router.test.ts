@@ -421,8 +421,86 @@ describe(`router`, () => {
         await go(`/stack/1`);
 
         expect(nav.router.stack()).toStrictEqual([
-          { from: `peer-a`, history: `push`, to: `stack/:id`, toPath: `/stack/1` },
+          { from: `peer-a`, fromPath: `/peer-a`, history: `push`, to: `stack/:id`, toPath: `/stack/1` },
         ]);
+      });
+    });
+
+    it(`navigates between ids of the same parameterized route`, async () => {
+      await withGo(`/stack/1`, async ({ go, pushState }) => {
+        await go(`/stack/2`);
+
+        expect(lastHistoryUrl(pushState)).toBe(`/stack/2`);
+        expect(lastNavTransition()).toStrictEqual({ back: false, from: `stack/:id`, to: `stack/:id` });
+        expect(window.location.pathname).toBe(`/stack/2`);
+        expect(nav.router.current().$page()?.params).toStrictEqual({ id: `2` });
+
+        await go(`/stack/1`);
+
+        expect(lastNavTransition()).toStrictEqual({ back: true, from: `stack/:id`, to: `stack/:id` });
+        expect(window.location.pathname).toBe(`/stack/1`);
+        expect(nav.router.current().$page()?.params).toStrictEqual({ id: `1` });
+      });
+    });
+
+    it(`pushes a third id instead of treating it as back`, async () => {
+      await withGo(`/stack/1`, async ({ go, pushState }) => {
+        await go(`/stack/2`);
+        await go(`/stack/3`);
+
+        expect(lastHistoryUrl(pushState)).toBe(`/stack/3`);
+        expect(lastNavTransition()).toStrictEqual({ back: false, from: `stack/:id`, to: `stack/:id` });
+        expect(window.location.pathname).toBe(`/stack/3`);
+        expect(nav.router.current().$page()?.params).toStrictEqual({ id: `3` });
+      });
+    });
+
+    it(`syncs history back between ids of the same route`, async () => {
+      await withGo(`/stack/1`, async ({ go }) => {
+        await go(`/stack/2`);
+        vi.mocked(navTransition).mockClear();
+        window.history.back();
+
+        await vi.waitFor(() => expect(window.location.pathname).toBe(`/stack/1`));
+
+        expect(nav.router.current().$page()?.params).toStrictEqual({ id: `1` });
+      });
+    });
+
+    it(`replaces an id on the same parameterized route`, async () => {
+      await withGo(`/stack/1`, async ({ go, pushState, replaceState }) => {
+        await go(`/stack/2`, { replace: true });
+
+        expect(lastHistoryUrl(replaceState)).toBe(`/stack/2`);
+        expect(pushState).not.toHaveBeenCalled();
+        expect(navTransition).not.toHaveBeenCalled();
+        expect(window.location.pathname).toBe(`/stack/2`);
+        expect(nav.router.current().$page()?.params).toStrictEqual({ id: `2` });
+      });
+    });
+
+    it(`updates query on the same path`, async () => {
+      await withGo(`/stack/1`, async ({ go }) => {
+        await go(`/stack/1?tab=2`);
+
+        expect(window.location.pathname).toBe(`/stack/1`);
+        expect(window.location.search).toBe(`?tab=2`);
+        expect(nav.router.current().$context().query.get(`tab`)).toBe(`2`);
+        expect(nav.router.current().$page()?.params).toStrictEqual({ id: `1` });
+      });
+    });
+
+    it(`noops when repeating the same url`, async () => {
+      await withGo(`/stack/1?tab=2`, async ({ go, pushState, replaceState }) => {
+        pushState.mockClear();
+        replaceState.mockClear();
+        await go(`/stack/1?tab=2`);
+
+        expect(navTransition).not.toHaveBeenCalled();
+        expect(pushState).not.toHaveBeenCalled();
+        expect(replaceState).not.toHaveBeenCalled();
+        expect(window.location.pathname).toBe(`/stack/1`);
+        expect(window.location.search).toBe(`?tab=2`);
       });
     });
 

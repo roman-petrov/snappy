@@ -69,3 +69,29 @@
 @function linear-xl() {
   @return -linear("xl");
 }
+
+@function -paper-duration($name) {
+  @return var(--paper-duration-#{$name});
+}
+
+@function paper-press() {
+  @return -paper-duration("press") -ease("settle");
+}
+
+@function paper-panel() {
+  @return -paper-duration("panel") -ease("sharp");
+}
+
+@function paper-exit() {
+  @return -paper-duration("exit") -ease("settle");
+}
+
+@mixin press-scale {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--motion-return);
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+}

@@ -29,11 +29,6 @@
     "packages/app/src/modules/settings/pages/profile/SettingsProfilePassword.view.tsx",
     "packages/app/src/modules/settings/pages/Settings.view.tsx",
     "packages/browser/src/speech/SpeechRecognizerDesktop.ts",
-    "packages/coder-store/src/core/Workspace.ts",
-    "packages/coder-store/src/tools/DeleteFileTool.ts",
-    "packages/coder-store/src/tools/ReadFileTool.ts",
-    "packages/coder-store/src/tools/WriteFileTool.ts",
-    "packages/app/src/modules/snappy/presets/**",
     "packages/theme/src/styles/theme-dark.scss",
     "packages/theme/src/styles/theme-light.scss"
   ],

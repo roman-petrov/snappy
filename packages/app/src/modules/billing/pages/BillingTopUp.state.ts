@@ -1,3 +1,4 @@
+import { useRouterGo } from "@snappy/app-router";
 import { Dom } from "@snappy/browser";
 import { Bridge } from "@snappy/platform";
 import { Language, useAsyncSubmit } from "@snappy/ui";
@@ -8,12 +9,14 @@ import { r } from "../../../data";
 export const useBillingTopUpState = () => {
   type Mode = `custom` | `presets`;
 
+  const go = useRouterGo();
   const balance = r.balance()?.balance;
   const payment = r.config()?.payment;
   const loading = payment === undefined;
   const max = payment?.max;
   const min = payment?.min;
   const [amount, setAmount] = useState<number | undefined>(undefined);
+  const [preset, setPreset] = useState<number>();
   const [mode, setMode] = useState<Mode>(`presets`);
   const [redirecting, setRedirecting] = useState(false);
   const { error, setError, wrapSubmit } = useAsyncSubmit<string>();
@@ -21,7 +24,7 @@ export const useBillingTopUpState = () => {
   useEffect(() => Dom.subscribe(window, `pageshow`, () => setRedirecting(false)), []);
 
   const pay = (value: number | undefined) => {
-    if (payment === undefined) {
+    if (payment === undefined || redirecting) {
       return;
     }
     setError(undefined);
@@ -53,6 +56,9 @@ export const useBillingTopUpState = () => {
         return;
       }
       setError(`payment`);
+    }).catch(() => {
+      setRedirecting(false);
+      setError(`payment`);
     });
   };
 
@@ -61,5 +67,41 @@ export const useBillingTopUpState = () => {
     setMode(next);
   };
 
-  return { amount, balance, error, loading, max, min, mode, pay, redirecting, setAmount, setMode: selectMode };
+  const back = () => {
+    void go(-1);
+  };
+
+  const selected = mode === `presets` ? preset : amount;
+
+  const outsideLimits =
+    payment !== undefined && selected !== undefined && (selected < payment.min || selected > payment.max);
+
+  const selectPreset = (value: number) => {
+    setPreset(value);
+    setError(undefined);
+  };
+
+  const enterAmount = (value: number | undefined) => {
+    setAmount(value);
+    setError(undefined);
+  };
+
+  return {
+    amount,
+    back,
+    balance,
+    error: outsideLimits ? `invalidAmount` : error,
+    loading,
+    max,
+    min,
+    mode,
+    outsideLimits,
+    pay: () => pay(selected),
+    preset,
+    redirecting,
+    selected,
+    selectPreset,
+    setAmount: enterAmount,
+    setMode: selectMode,
+  };
 };

@@ -5,7 +5,7 @@ import type { AuthFormProps } from "./AuthForm";
 export const useAuthFormState = ({ submit, ...rest }: AuthFormProps) => {
   const onSubmit: SubmitEventHandler<HTMLFormElement> = event => {
     event.preventDefault();
-    submit();
+    submit?.();
   };
 
   return { ...rest, submit: onSubmit };

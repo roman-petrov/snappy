@@ -1,11 +1,11 @@
-@use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/tokens/animation";
-@use "pkg:@snappy/theme/tokens/color";
+@use "../scss/layout" as *;
 @use "pkg:@snappy/theme/tokens/layer";
-@use "pkg:@snappy/theme/tokens/space";
-@use "../scss/layout";
 
-$-max-width: r(640);
+$-max-width: r(450);
+
+.spacer {
+  height: r(132);
+}
 
 .root {
   @include layer.chrome;
@@ -14,79 +14,134 @@ $-max-width: r(640);
   inset-block-end: 0;
   inset-inline: 0;
   display: flex;
-  justify-content: center;
-  padding: space.md();
+  justify-content: flex-end;
+  padding: md();
   pointer-events: none;
 }
 
 .panel {
-  position: relative;
+  @include paper-panel;
+
   display: flex;
-  gap: space.lg();
+  gap: r(8);
   align-items: center;
   width: 100%;
   max-width: $-max-width;
-  padding: space.md() space.lg();
-  overflow: hidden;
+  padding: md() md() md() lg();
   pointer-events: auto;
-}
-
-.glass {
-  color: color.surface();
+  box-shadow: landing-consent-shadow();
 }
 
 .message {
-  position: relative;
   display: flex;
   flex: 1;
   flex-wrap: wrap;
-  gap: space.xs() space.sm();
+  gap: xs() sm();
   align-items: center;
   min-width: 0;
-  animation: banner-in animation.settle-md() both;
+  animation: banner-in paper-panel() both;
 }
 
 .text {
-  @include layout.muted;
-
   margin: 0;
+  color: paper-muted();
 }
 
-.more {
-  position: relative;
+.more,
+.more * {
   flex-shrink: 0;
+  color: paper-ink();
+  text-decoration: none;
 }
 
 .accept {
-  position: relative;
   flex-shrink: 0;
-  animation: banner-in animation.settle-md() both;
+  animation: banner-in paper-panel() both;
 }
 
 @keyframes banner-in {
   from {
     opacity: 0;
+    transform: translateY(r(8));
   }
 
   to {
     opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@include reduced-motion {
+  .message,
+  .accept {
+    animation: none;
   }
 }
 
 @include mobile {
+  .spacer {
+    height: r(150);
+  }
+
+  .root {
+    padding: sm();
+  }
+
   .panel {
-    flex-direction: column;
-    gap: space.md();
-    align-items: stretch;
+    padding: sm() md();
   }
 
   .message {
-    flex: initial;
-    justify-content: center;
-    text-align: center;
+    display: block;
+  }
+
+  .text {
+    display: inline;
+  }
+
+  .more {
+    margin-inline-start: xs();
+    text-decoration: underline;
+  }
+}
+
+.dismiss {
+  @include focus(r(8));
+
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: r(34);
+  height: r(38);
+  color: paper-muted();
+  cursor: pointer;
+  border-radius: r(8);
+
+  &:hover {
+    background: paper-bg-deep();
+  }
+}
+
+@media (width<=520px) {
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: r(10) r(12);
+  }
+
+  .message {
+    grid-column: 1/-1;
+  }
+
+  .dismiss {
+    width: r(44);
+    height: r(44);
   }
 
   .accept {
-    width: 100%;
+    button {
+      width: 100%;
+    }
   }
 }

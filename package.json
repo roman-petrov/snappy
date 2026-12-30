@@ -2,7 +2,8 @@
   "type": "module",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "plugins/*"
   ],
   "scripts": {
     "check": "do check",
@@ -27,7 +28,6 @@
   },
   "dependencies": {
     "@snappy/app-server": "workspace:*",
-    "@snappy/coder-cli": "workspace:*",
     "@snappy/config": "workspace:*",
     "@snappy/db": "workspace:*",
     "@snappy/do": "workspace:*",

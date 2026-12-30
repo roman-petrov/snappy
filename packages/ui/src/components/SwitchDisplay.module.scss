@@ -1,53 +1,64 @@
 @use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/tokens/color";
 @use "pkg:@snappy/theme/primitives";
-@use "pkg:@snappy/theme/tokens/space";
-@use "pkg:@snappy/theme/tokens/animation";
-@use "pkg:@snappy/theme/tokens/tokens";
 
-$-surface: animation.standard-md();
-$-thumb: animation.sharp-md();
+$-width: r(42);
+$-height: r(24);
+$-thumb: r(18);
+$-inset: r(2);
+$-shift: calc(#{$-width} - 2 * #{$-inset} - #{$-thumb} - 2px);
 
 .root {
   position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
-  width: tokens.icon-button-touch-size();
-  height: space.lg();
-  background: color.surface();
-  border: 1px solid color.outline();
-  border-radius: calc(#{space.lg()} * 0.5);
-  transition:
-    background-color $-surface,
-    border-color $-surface;
+  width: $-width;
+  height: $-height;
+  background: var(--ui-switch-off, color-mix(in srgb, var(--paper-muted) 34%, var(--paper-surface)));
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--paper-ink) 10%, transparent);
+
+  &::before {
+    position: absolute;
+    inset: -1px;
+    content: "";
+    background: var(--ui-action, var(--paper-blue));
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--motion-enter);
+  }
 
   &[data-disabled] {
-    opacity: 0.5;
+    opacity: 0.52;
+  }
+}
+
+.thumb {
+  @include primitives.circle($-thumb);
+
+  position: absolute;
+  top: 50%;
+  left: $-inset;
+  background: white;
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--paper-print) 22%, transparent);
+  transform: translateY(-50%);
+  transition: transform var(--motion-return);
+}
+
+.checked {
+  &::before {
+    opacity: 1;
   }
 
   .thumb {
-    @include primitives.circle(r(18));
-
-    position: absolute;
-    top: 50%;
-    left: tokens.accent-edge();
-    background: color.primary();
-    border: 1px solid transparent;
-    transform: translateY(-50%);
-    transition:
-      transform $-thumb,
-      background-color $-thumb,
-      border-color $-thumb;
+    transform: translate($-shift, -50%);
   }
+}
 
-  &.checked {
-    background: color.primary();
-    border-color: color.primary();
-
-    .thumb {
-      background: color.surface();
-      border-color: transparent;
-      transform: translate(calc(#{tokens.icon-button-touch-size()} - 2 * #{tokens.accent-edge()} - #{r(18)}), -50%);
-    }
+@include reduced-motion {
+  .root,
+  .thumb {
+    transition: none;
   }
 }

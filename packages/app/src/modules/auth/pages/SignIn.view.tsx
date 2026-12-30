@@ -24,17 +24,32 @@ export const SignInView = ({
   submitDisabled,
 }: SignInViewProps) => (
   <AuthForm
+    footer={
+      screen === `unverified` ? (
+        <Button onClick={back} text={t(`auth.signIn.backToForm`)} type="ghost" />
+      ) : (
+        <>
+          <Button link={Routes.auth.forgotPassword} text={t(`auth.signIn.forgotPassword`)} type="ghost" />
+          <Button link={Routes.auth.signUp} text={t(`auth.signIn.signUpLink`)} type="ghost" />
+        </>
+      )
+    }
     lead={screen === `unverified` ? t(`auth.signIn.unverifiedLead`) : undefined}
     submit={screen === `unverified` ? resend.onSend : submit}
     title={screen === `unverified` ? t(`auth.signIn.unverified`) : t(`auth.signIn.title`)}
   >
     {screen === `unverified` ? (
-      <AuthEmailActions errorsKey="auth.signIn.errors" {...resend} sendingLabel={t(`auth.signIn.submitting`)}>
-        <Button onClick={back} text={t(`auth.signIn.backToForm`)} />
-      </AuthEmailActions>
+      <AuthEmailActions errorsKey="auth.signIn.errors" {...resend} sendingLabel={t(`auth.signIn.submitting`)} />
     ) : (
       <>
-        <EmailInput label={t(`auth.signIn.email`)} onChange={setEmail} value={email} />
+        <EmailInput
+          autoComplete="username"
+          disabled={loading}
+          invalid={error === `invalidEmail`}
+          label={t(`auth.signIn.email`)}
+          onChange={setEmail}
+          value={email}
+        />
         <PasswordInput
           autoComplete="current-password"
           disabled={loading}
@@ -49,10 +64,7 @@ export const SignInView = ({
           submit={t(`auth.signIn.submit`)}
           submitting={t(`auth.signIn.submitting`)}
           tag={AppTags.auth.signIn.submit}
-        >
-          <Button link={Routes.auth.signUp} text={t(`auth.signIn.signUpLink`)} />
-          <Button link={Routes.auth.forgotPassword} text={t(`auth.signIn.forgotPassword`)} />
-        </AuthSubmitActions>
+        />
       </>
     )}
   </AuthForm>

@@ -1,128 +1,96 @@
 /* stylelint-disable property-disallowed-list */
-@use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/material/material" as material;
-@use "pkg:@snappy/theme/tokens/color";
-@use "pkg:@snappy/theme/material/elevation";
-@use "pkg:@snappy/theme/tokens/radius";
-@use "pkg:@snappy/theme/material/surface";
-@use "pkg:@snappy/theme/primitives";
-@use "pkg:@snappy/theme/tokens/space";
-@use "pkg:@snappy/theme/tokens/animation";
-@use "pkg:@snappy/theme/tokens/tokens";
-@use "pkg:@snappy/theme/tokens/typography";
+@use "./controls";
 
-$-transition: animation.standard-md();
-
-.slot {
+.root {
   display: flex;
-  flex: 1 1 0;
-  flex-flow: row nowrap;
-  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
   min-width: 0;
+}
 
-  & > .row {
-    flex: 1 1 0;
-    min-width: 0;
-  }
+.root[data-disabled] {
+  opacity: 0.58;
 }
 
 .label {
-  @include typography.body;
-
-  position: absolute;
-  top: 50%;
-  left: space.md();
-  padding: 0;
-  line-height: 1.5;
-  pointer-events: none;
-  background: transparent;
-  border-radius: 0;
-  transform: translateY(-50%);
-  transition:
-    top $-transition,
-    transform $-transition,
-    color $-transition,
-    font-size $-transition,
-    padding $-transition,
-    border-radius $-transition,
-    background-color $-transition;
+  padding-left: 0;
+  font: 600 13px/1.4 var(--font-sans);
+  color: var(--ui-field-label, var(--paper-muted, var(--paper-ink)));
 }
 
 .surface {
+  @include controls.field-surface;
+
   position: relative;
-  border-radius: radius.sm();
 
-  .slot .control {
-    padding-top: 1.5em;
+  &:has(:disabled) {
+    background: var(--ui-field-disabled, var(--paper-bg));
   }
+}
 
-  &:focus-within {
-    @include surface.primary-hover;
-    @include elevation.e2;
+.surface[data-invalid] {
+  border-color: var(--ui-field-error, var(--paper-error, #c43d36));
 
-    .suffix {
-      border-inline-start-color: material.primary-border();
-    }
+  &:has(:focus-visible) {
+    border-color: var(--ui-field-error, var(--paper-error, #c43d36));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-field-error, var(--paper-error, #c43d36)) 15%, transparent);
   }
+}
 
-  &:focus-within,
-  &.has-value {
-    .label {
-      @include surface.primary-hover($no-border: true);
-      @include typography.caption-sm;
-
-      top: 0;
-      padding-inline: space.xs();
-      border-radius: radius.xs();
-      transform: translateY(calc(-50% - r(1)));
-      transition:
-        top $-transition,
-        transform $-transition,
-        color $-transition,
-        font-size $-transition,
-        padding $-transition,
-        border-radius $-transition,
-        background-color $-transition;
-    }
-
-    .slot .control {
-      padding-top: space.sm();
-    }
-  }
+.slot,
+.row,
+.field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
 
 .row {
-  display: flex;
+  flex: 1 1 auto;
   flex-flow: row nowrap;
-  align-items: center;
-}
-
-.control {
-  flex: 1 1 0;
-  width: 0;
-  min-width: 0;
-  height: tokens.field-height();
-  padding: space.sm() space.md();
-  border: none;
-
-  &:focus {
-    border-color: transparent;
-  }
 }
 
 .field {
   position: relative;
-  display: flex;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   flex-flow: row nowrap;
-  align-items: center;
+}
+
+.control {
+  @include controls.field-text;
+
+  flex: 1 1 auto;
+  width: 0;
   min-width: 0;
+  height: calc(var(--control-size) - 2px);
+  padding: 0 12px;
+  font: 450 14px/1.45 var(--font-sans);
+  outline: 0;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    caret-color: var(--ui-field-text, var(--paper-ink));
+    box-shadow: 0 0 0 1000px var(--ui-field-surface, var(--paper-surface)) inset;
+    -webkit-text-fill-color: var(--ui-field-text, var(--paper-ink));
+  }
 }
 
 .suffix {
-  @include primitives.row-center;
-  @include primitives.square(tokens.field-height());
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-block: -1px;
+}
 
-  flex-shrink: 0;
-  border-inline-start: 1px solid color.outline();
+@media (pointer: coarse) {
+  .control {
+    height: 42px;
+    font-size: max(16px, 1rem);
+  }
 }

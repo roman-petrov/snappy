@@ -5,10 +5,22 @@
   @include primitives.stack-row;
 
   gap: space.sm();
-  padding: space.sm() space.md();
+  padding: space.md() var(--space-panel);
+  border-radius: var(--radius-control);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: notify var(--motion-enter);
+  }
 }
 
 .text {
   flex: 1 1 0;
   min-width: 0;
+}
+
+@keyframes notify {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 }

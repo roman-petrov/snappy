@@ -1,5 +1,4 @@
 import { i } from "@snappy/intl";
-import { FilledIcon, Page } from "@snappy/ui";
 import { CreditCard, KeyRound, LogOut, Mail } from "lucide-react";
 
 import type { useSettingsProfileState } from "./SettingsProfile.state";
@@ -7,41 +6,37 @@ import type { useSettingsProfileState } from "./SettingsProfile.state";
 import { AppTags } from "../../../../AppTags";
 import { t } from "../../../../core";
 import { Routes } from "../../../../Routes";
-import { SettingsCard, SettingsCardRow, SettingsCards } from "../../components";
+import { SettingsCard, SettingsCardRow, SettingsCards, SettingsShell } from "../../components";
 
 export type SettingsProfileViewProps = ReturnType<typeof useSettingsProfileState>;
 
 export const SettingsProfileView = ({ balance, email, signOut }: SettingsProfileViewProps) => (
-  <Page back title={t(`settings.profile.title`)}>
-    <SettingsCards>
+  <SettingsShell back title={t(`settings.profile.title`)}>
+    <SettingsCards single>
       <SettingsCard>
-        <SettingsCardRow
-          bottom={email}
-          disabled
-          icon={<FilledIcon color="accentPink" icon={Mail} />}
-          text={t(`settings.profile.email`)}
-        />
+        <SettingsCardRow bottom={email} disabled icon={<Mail size={15} />} text={t(`settings.profile.email`)} />
         <SettingsCardRow
           bottom={balance === undefined ? undefined : i.price(balance.balance)}
-          icon={<FilledIcon color="accentOrange" icon={CreditCard} />}
+          icon={<CreditCard size={15} />}
           link={Routes.billing.topUp}
           tag={AppTags.billing.topUp.open}
           text={t(`settings.profile.balance`)}
         />
         <SettingsCardRow
-          icon={<FilledIcon color="accentViolet" icon={KeyRound} />}
+          icon={<KeyRound size={15} />}
           link={Routes.settings.profile.password}
           text={t(`settings.profile.password.title`)}
         />
       </SettingsCard>
       <SettingsCard>
         <SettingsCardRow
-          icon={<FilledIcon color="accentMagenta" icon={LogOut} />}
+          destructive
+          icon={<LogOut size={15} />}
           onClick={signOut}
           tag={AppTags.settings.profile.signOut.click}
           text={t(`settings.profile.signOut`)}
         />
       </SettingsCard>
     </SettingsCards>
-  </Page>
+  </SettingsShell>
 );

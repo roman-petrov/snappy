@@ -82,7 +82,11 @@ const desktopTransition = async ({
       });
     };
 
-    if (typeof document !== `undefined` && `startViewTransition` in document) {
+    if (
+      typeof document !== `undefined` &&
+      `startViewTransition` in document &&
+      !window.matchMedia(`(prefers-reduced-motion: reduce)`).matches
+    ) {
       await document.startViewTransition(update).finished;
     } else {
       update();
@@ -108,7 +112,7 @@ const transition =
     const motion = bound;
     const push = () => commit(`push`);
 
-    if (!Viewport.mobile()) {
+    if (!Viewport.mobile() || (fromLayer === `flip` && toLayer === `flip`)) {
       await desktopTransition({ commit, from, fromLayer, motion, to, toLayer });
 
       return;

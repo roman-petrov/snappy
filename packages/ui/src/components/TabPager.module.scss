@@ -1,39 +1,16 @@
 /* stylelint-disable property-disallowed-list */
 @use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/material/chrome";
-@use "pkg:@snappy/theme/tokens/animation";
 @use "pkg:@snappy/theme/tokens/color";
 @use "pkg:@snappy/theme/tokens/icon-size";
-@use "pkg:@snappy/theme/tokens/material";
-@use "pkg:@snappy/theme/tokens/radius";
 @use "pkg:@snappy/theme/tokens/space";
 @use "pkg:@snappy/theme/tokens/typography";
 
-@property --tab-index {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-$-height: r(64);
+$-height: r(56);
 $-inset: space.xs();
 $-tab-gap: r(4);
-$-icon: icon-size.md();
+$-icon: icon-size.sm();
 $-label: r(14);
 $-tab-padding: calc((#{$-height} - #{$-inset} * 2 - #{$-icon} - #{$-tab-gap} - #{$-label}) / 2);
-$-radius: radius.lg();
-$-inner-radius: calc(#{$-radius} - #{$-inset});
-$-sheen: #fff;
-$-rim: 1px;
-$-rim-blur: 0.5px;
-$-lift: 2px;
-$-lift-blur: 6px;
-$-gloss: 30%;
-$-gloss-reach: 58%;
-$-rim-top: 55%;
-$-shade-edge: 14%;
-$-shade-near: 20%;
-$-shade-far: 16%;
 
 .bar {
   position: relative;
@@ -44,16 +21,16 @@ $-shade-far: 16%;
   padding: $-inset;
   margin-inline: auto;
   overflow: hidden;
-  border-radius: $-radius;
+  background: var(--paper-surface);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    0 0 0 1px var(--paper-line),
+    var(--paper-shadow-soft);
   view-transition-name: none;
 
   &-animating .indicator {
     transition: none;
   }
-}
-
-.glass {
-  color: chrome.accent();
 }
 
 .indicator {
@@ -62,27 +39,24 @@ $-shade-far: 16%;
   inset-inline-start: $-inset;
   width: calc((100% - #{$-inset} * 2) / var(--tab-count));
   pointer-events: none;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, $-sheen $-gloss, transparent), transparent $-gloss-reach),
-    chrome.indicator-tint();
-  border-radius: $-inner-radius;
-  box-shadow:
-    inset 0 $-rim $-rim-blur color-mix(in srgb, $-sheen $-rim-top, transparent),
-    inset 0 (-$-rim) $-rim color-mix(in srgb, material.shadow() $-shade-edge, transparent),
-    0 $-lift $-lift-blur color-mix(in srgb, material.shadow() $-shade-near, transparent),
-    0 $-rim $-lift color-mix(in srgb, material.shadow() $-shade-far, transparent);
-  transform: translateX(calc(var(--tab-index) * 100%));
-  transition: transform animation.sharp-md();
+  background: var(--paper-bg-deep);
+  border-radius: var(--radius-control);
+  transform: translateX(calc(var(--tab-index, 0) * 100%));
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--motion-return);
+  }
 }
 
 .tab {
   position: relative;
   display: flex;
-  flex: none;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: $-tab-gap;
   align-items: center;
-  width: r(160);
+  width: r(136);
+  min-width: 0;
   height: calc(#{$-height} - #{$-inset} * 2);
   padding-block: $-tab-padding;
   color: color.text();
@@ -90,6 +64,8 @@ $-shade-far: 16%;
   svg {
     display: block;
     flex-shrink: 0;
+    width: $-icon;
+    height: $-icon;
     stroke-width: 1.75;
   }
 }
@@ -109,6 +85,7 @@ $-shade-far: 16%;
 
 .label {
   flex-shrink: 0;
+  max-width: 100%;
   height: $-label;
   overflow: hidden;
   text-overflow: ellipsis;

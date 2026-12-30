@@ -2,15 +2,17 @@
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-let */
 /* eslint-disable functional/no-loop-statements */
+/* eslint-disable functional/no-try-statements */
 import type { SpeechRecognizer } from "./Types";
 
 export const SpeechRecognizerDesktop: SpeechRecognizer = recognition => options => {
+  let started = true;
   let accumulatedFinals = ``;
   const pending: { promise?: Promise<void>; resolve?: () => void } = {};
   recognition.continuous = true;
   recognition.interimResults = true;
   recognition.lang = options.lang === `ru` ? `ru-RU` : `en-US`;
-  recognition.onresult = (event: SpeechRecognitionEvent) => {
+  recognition.addEventListener(`result`, event => {
     let interim = ``;
     for (let index = event.resultIndex; index < event.results.length; index++) {
       const item = event.results[index];
@@ -24,15 +26,28 @@ export const SpeechRecognizerDesktop: SpeechRecognizer = recognition => options 
       }
     }
     options.onText(accumulatedFinals + interim);
-  };
-  recognition.onend = () => {
+  });
+  recognition.addEventListener(`error`, event => {
+    options.onError?.(event.error);
+  });
+  recognition.addEventListener(`end`, () => {
+    started = false;
+    options.onEnd?.();
     pending.resolve?.();
     pending.resolve = undefined;
     pending.promise = undefined;
-  };
-  recognition.start();
+  });
+  try {
+    recognition.start();
+  } catch {
+    started = false;
+    options.onError?.(`failed`);
+  }
 
   return async () => {
+    if (!started) {
+      return;
+    }
     if (pending.promise !== undefined) {
       return pending.promise;
     }

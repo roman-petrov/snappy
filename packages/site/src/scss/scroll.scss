@@ -1,6 +1,22 @@
+@use "pkg:@snappy/theme/tokens/landing";
+@use "pkg:@snappy/theme/tokens/paper";
+
+html:root[data-theme] body {
+  overflow-x: clip;
+  background-color: paper.bg();
+}
+
 html:root,
 html:root body,
 html:root #root {
   height: auto;
   overflow: visible;
+}
+
+html:root[data-theme] {
+  @include landing.light;
+}
+
+html:root[data-theme="dark"] {
+  @include landing.dark;
 }

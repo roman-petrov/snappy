@@ -1,121 +1,131 @@
-import { _ } from "@snappy/core";
 import { i } from "@snappy/intl";
-import {
-  Button,
-  CircleEmoji,
-  ErrorAlert,
-  InfoAlert,
-  NumberInput,
-  Page,
-  PageNarrow,
-  Spinner,
-  StatusPage,
-  Tabs,
-  Text,
-} from "@snappy/ui";
-import { Wallet } from "lucide-react";
+import { Button, ErrorAlert, NumberInput, Spinner, StatusPage } from "@snappy/ui";
+import { ArrowLeft, Check, Wallet } from "lucide-react";
 
 import type { useBillingTopUpState } from "./BillingTopUp.state";
 
 import { AppTags } from "../../../AppTags";
+import { AppShell } from "../../../components";
 import { t } from "../../../core";
 import styles from "./BillingTopUp.module.scss";
 
 export type BillingTopUpViewProps = ReturnType<typeof useBillingTopUpState>;
 
+const smallPreset = 100;
+const mediumPreset = 300;
+const largePreset = 500;
+const maxPreset = 1000;
+const presets = [smallPreset, mediumPreset, largePreset, maxPreset];
+
 export const BillingTopUpView = ({
   amount,
+  back,
   balance,
   error,
   loading,
   max,
   min,
   mode,
+  outsideLimits,
   pay,
+  preset,
   redirecting,
+  selected,
+  selectPreset,
   setAmount,
   setMode,
 }: BillingTopUpViewProps) =>
   redirecting ? (
     <StatusPage back center icon={<Spinner size="xxxl" />} title={t(`billing.topUp.submitting`)} />
   ) : (
-    <Page back fill title={t(`billing.topUp.title`)}>
-      <PageNarrow>
+    <AppShell
+      active="settings"
+      title={
+        <button aria-label={t(`common.back`)} className={styles.back} onClick={back} type="button">
+          <ArrowLeft size={17} />
+        </button>
+      }
+    >
+      <div className={styles.scroll}>
         <div className={styles.content}>
-          <div className={styles.hero}>
-            <CircleEmoji emoji="💳" size="xxxl" />
-            {balance === undefined ? undefined : (
-              <div className={styles.balance}>
-                <Text text={i.price(balance)} typography="display" />
-                <Text text={t(`billing.topUp.balance`)} typography="caption" />
-              </div>
-            )}
-          </div>
+          <h1 className={styles.title}>{t(`billing.topUp.title`)}</h1>
+          {balance === undefined ? undefined : (
+            <p className={styles.balance}>
+              <Wallet aria-hidden size={18} />
+              {t(`billing.topUp.balance`)} <strong>{i.price(balance)}</strong>
+            </p>
+          )}
           <div className={styles.modes}>
-            <Tabs
+            <button
+              aria-pressed={mode === `presets`}
+              className={styles.mode}
               disabled={loading}
-              onChange={setMode}
-              options={[
-                {
-                  label: `⚡ ${t(`billing.topUp.mode.presets`)}`,
-                  title: t(`billing.topUp.mode.presets`),
-                  value: `presets`,
-                },
-                {
-                  label: `⚙️ ${t(`billing.topUp.mode.custom`)}`,
-                  title: t(`billing.topUp.mode.custom`),
-                  value: `custom`,
-                },
-              ]}
-              stretch
-              value={mode}
-            />
-            <div className={styles.viewport}>
-              <div className={_.cn(styles.track, mode === `custom` && styles.trackCustom)}>
-                <div className={styles.page}>
-                  <InfoAlert text={t(`billing.topUp.presetsLead`)} />
-                  {(
-                    [
-                      { amount: 100, emoji: `💵` },
-                      { amount: 300, emoji: `💰` },
-                      { amount: 500, emoji: `💎` },
-                      { amount: 1000, emoji: `🚀` },
-                    ] as const
-                  ).map(preset => (
-                    <Button
-                      disabled={loading}
-                      icon={preset.emoji}
-                      key={preset.amount}
-                      onClick={() => pay(preset.amount)}
-                      text={`+${i.price(preset.amount, `whole`)}`}
-                    />
-                  ))}
-                </div>
-                <div className={styles.page}>
-                  <NumberInput
-                    disabled={loading}
-                    integer
-                    label={t(`billing.topUp.limits`, {
-                      max: max === undefined ? `…` : i.price(max, `whole`),
-                      min: min === undefined ? `…` : i.price(min, `whole`),
-                    })}
-                    onChange={setAmount}
-                    value={amount}
-                  />
-                  {error === undefined ? undefined : <ErrorAlert text={t(`billing.topUp.errors.${error}`)} />}
-                  <Button
-                    disabled={loading}
-                    icon={Wallet}
-                    onClick={() => pay(amount)}
-                    tag={AppTags.billing.topUp.submit}
-                    text={t(`billing.topUp.submit`)}
-                    type="primary"
-                  />
-                </div>
-              </div>
-            </div>
+              onClick={() => setMode(`presets`)}
+              type="button"
+            >
+              {t(`billing.topUp.mode.presets`)}
+            </button>
+            <button
+              aria-pressed={mode === `custom`}
+              className={styles.mode}
+              disabled={loading}
+              onClick={() => setMode(`custom`)}
+              type="button"
+            >
+              {t(`billing.topUp.mode.custom`)}
+            </button>
           </div>
+          {error === undefined ? undefined : (
+            <div role="alert">
+              <ErrorAlert text={t(`billing.topUp.errors.${error}`)} />
+            </div>
+          )}
+          {mode === `presets` ? (
+            <div className={styles.page}>
+              {presets.map(value => (
+                <button
+                  aria-pressed={preset === value}
+                  className={styles.preset}
+                  disabled={loading || value < (min ?? 0) || value > (max ?? Infinity)}
+                  key={value}
+                  onClick={() => selectPreset(value)}
+                  type="button"
+                >
+                  {i.price(value, `whole`)}
+                  {preset === value ? <Check aria-hidden size={15} /> : undefined}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className={styles.custom}>
+              <NumberInput
+                disabled={loading}
+                integer
+                invalid={outsideLimits}
+                label={t(`billing.topUp.limits`, {
+                  max: max === undefined ? `…` : i.price(max, `whole`),
+                  min: min === undefined ? `…` : i.price(min, `whole`),
+                })}
+                onChange={setAmount}
+                value={amount}
+              />
+            </div>
+          )}
+          <p className={styles.lead}>{t(`billing.topUp.presetsLead`)}</p>
+          <Button
+            cn={styles.submit}
+            disabled={loading || outsideLimits || selected === undefined || selected <= 0}
+            large
+            onClick={pay}
+            tag={AppTags.billing.topUp.submit}
+            text={
+              selected === undefined || selected <= 0
+                ? t(`billing.topUp.submit`)
+                : `${t(`billing.topUp.submit`)} ${i.price(selected, `whole`)}`
+            }
+            type="primary"
+          />
         </div>
-      </PageNarrow>
-    </Page>
+      </div>
+    </AppShell>
   );

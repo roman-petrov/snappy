@@ -1,4 +1,4 @@
-import { Button, NewPasswordInput } from "@snappy/ui";
+import { Button, PasswordInput } from "@snappy/ui";
 
 import type { useSignUpState } from "./SignUp.state";
 
@@ -6,6 +6,7 @@ import { AppTags } from "../../../AppTags";
 import { t } from "../../../core";
 import { Routes } from "../../../Routes";
 import { AuthEmailForm, SignUpConsent } from "../components";
+import { PasswordHint } from "../components/PasswordHint";
 
 export type SignUpViewProps = ReturnType<typeof useSignUpState>;
 
@@ -24,7 +25,13 @@ export const SignUpView = ({
     email={email}
     emailLabel={t(`auth.signUp.email`)}
     errorsKey="auth.signUp.errors"
-    footer={<Button link={Routes.auth.signIn} text={sent ? t(`auth.signUp.backToSignIn`) : t(`auth.signIn.title`)} />}
+    footer={
+      <Button
+        link={Routes.auth.signIn}
+        text={sent ? t(`auth.signUp.backToSignIn`) : t(`auth.signIn.title`)}
+        type="ghost"
+      />
+    }
     formTitle={t(`auth.signUp.title`)}
     send={send}
     sendingLabel={t(`auth.signUp.submitting`)}
@@ -36,12 +43,14 @@ export const SignUpView = ({
     submitDisabled={submitDisabled}
     submitTag={AppTags.auth.signUp.submit}
   >
-    <NewPasswordInput
+    <PasswordInput
+      autoComplete="new-password"
       disabled={send.loading}
       label={t(`auth.signUp.password`)}
       onChange={setPassword}
       value={password}
     />
+    <PasswordHint disabled={send.loading} onGenerate={setPassword} value={password} />
     <SignUpConsent checked={consented} disabled={send.loading} onChange={setConsented} />
   </AuthEmailForm>
 );

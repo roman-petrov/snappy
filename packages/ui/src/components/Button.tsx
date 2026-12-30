@@ -10,7 +10,7 @@ export type ButtonProps = Omit<TapProps, `children` | `cn`> & {
   icon?: Icon;
   large?: boolean;
   text: string;
-  type?: `default` | `primary`;
+  type?: `default` | `ghost` | `primary`;
 };
 
 export const Button = ({ cn = ``, icon, large = false, text, type = `default`, ...tapProps }: ButtonProps) => (
@@ -19,8 +19,7 @@ export const Button = ({ cn = ``, icon, large = false, text, type = `default`, .
     cn={_.cn(
       styles.root,
       $.typography(large ? `buttonLarge` : `button`),
-      type === `primary` ? $.tap(`accent`) : $.tap(`soft`),
-      $.radius(`md`),
+      type === `primary` ? styles.primary : type === `ghost` ? styles.ghost : styles.default,
       large && styles.large,
       cn,
     )}

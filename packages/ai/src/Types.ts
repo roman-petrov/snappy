@@ -76,7 +76,19 @@ export type AiModelCapabilities = { input: readonly AiModality[]; output: readon
 
 export type AiModelCost = `high` | `low` | `medium`;
 
-export type AiModelItem = {
+export type AiModelItem = AiModelRecord & {
+  description: AiModelText;
+  purposeDescription?: Partial<{
+    chat: AiModelText;
+    image: AiModelText;
+    speechRecognition: AiModelText;
+    vision: AiModelText;
+    webSearch: AiModelText;
+  }>;
+  title: AiModelText;
+};
+
+export type AiModelRecord = {
   capabilities: AiModelCapabilities;
   cost?: AiModelCost;
   name: string;
@@ -84,7 +96,11 @@ export type AiModelItem = {
   type: AiModelType;
 };
 
+export type AiModelText = { en: string; ru: string };
+
 export type AiModelType = `chat` | `image` | `speech-recognition`;
+
+export type AiReasoningChoice = (typeof AiConstants.reasoningEffort)[number];
 
 export type AiReasoningEffort = `high` | `low` | `medium` | `minimal` | `none` | `xhigh`;
 
@@ -108,7 +124,19 @@ export type AiToolRunResult = string | { context?: readonly AiContentPart[]; too
 
 export type AiToolSet = Record<string, AiTool>;
 
-export type AiWebSearch = { contextSize?: `high` | `low` | `medium`; maxResults?: number; maxUses?: number };
+export type AiWebSearch = {
+  contextSize?: `high` | `low` | `medium`;
+  engine?: AiWebSearchEngine;
+  maxResults?: number;
+  maxTotalResults?: number;
+  maxUses?: number;
+  mode?: AiWebSearchMode;
+};
+
+export type AiWebSearchEngine = `auto` | `exa` | `native` | `parallel` | `perplexity`;
+
+export type AiWebSearchMode =
+  `advanced` | `auto` | `basic` | `deep-lite` | `deep-reasoning` | `deep` | `fast` | `instant` | `turbo`;
 
 export type ImageEditOptions = {
   background?: AiImageBackground;

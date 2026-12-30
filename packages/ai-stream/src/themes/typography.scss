@@ -25,7 +25,7 @@ $-code-size: 0.88em;
 $-code-pad-y: 1.5;
 $-code-pad-x: 5;
 $-list-indent: 1.4em;
-$-checkbox-size: 14;
+$-checkbox-size: 18;
 $-checkbox-mark-size: 0.75em;
 $-table-pad-y: 11;
 $-table-pad-x: 14;
@@ -294,8 +294,8 @@ $-headings: (
     margin: 0;
     appearance: none;
     background-color: color.surface();
-    border: $-border solid panel.border(color.primary());
-    border-radius: radius.xs();
+    border: $-border solid color-mix(in srgb, color.text() 42%, transparent);
+    border-radius: r(4);
   }
 
   input[type="checkbox"]::before {
@@ -304,12 +304,12 @@ $-headings: (
     line-height: 1;
     color: color.inverse();
     content: "✓";
-    transform: scale(0);
+    transform: scale(0.88);
   }
 
   input[type="checkbox"]:checked {
-    background-color: color.success();
-    border-color: color.success();
+    background-color: color.primary();
+    border-color: color.primary();
   }
 
   input[type="checkbox"]:checked::before {

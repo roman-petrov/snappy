@@ -1,11 +1,9 @@
-import type { ReactNode } from "react";
-
 import { Button } from "@snappy/ui";
 
 import { FormErrorAndActions } from "../../../components";
+import styles from "./AuthForm.module.scss";
 
 export type AuthSubmitActionsProps = {
-  children?: ReactNode;
   disabled: boolean;
   error: string;
   loading: boolean;
@@ -14,17 +12,18 @@ export type AuthSubmitActionsProps = {
   tag?: string;
 };
 
-export const AuthSubmitActions = ({
-  children,
-  disabled,
-  error,
-  loading,
-  submit,
-  submitting,
-  tag,
-}: AuthSubmitActionsProps) => (
-  <FormErrorAndActions error={error}>
-    <Button disabled={disabled} submit tag={tag} text={loading ? submitting : submit} type="primary" />
-    {children}
-  </FormErrorAndActions>
+export const AuthSubmitActions = ({ disabled, error, loading, submit, submitting, tag }: AuthSubmitActionsProps) => (
+  <div aria-busy={loading} aria-live="polite">
+    <FormErrorAndActions error={error}>
+      <Button
+        cn={styles.primary}
+        disabled={disabled}
+        large
+        submit
+        tag={tag}
+        text={loading ? submitting : submit}
+        type="primary"
+      />
+    </FormErrorAndActions>
+  </div>
 );

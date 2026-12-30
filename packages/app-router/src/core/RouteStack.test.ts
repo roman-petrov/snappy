@@ -184,6 +184,18 @@ describe(`stage`, () => {
       expect(result.panes).toStrictEqual([{ pattern: `tab-b/section/detail`, state: pages[`/tab-b/section/detail`] }]);
     });
 
+    it(`keeps a single pane when the same cover pattern changes id`, () => {
+      const result = cover({
+        current: pages[`/slot/y`],
+        path: `/slot/y`,
+        pattern: `entry/:key`,
+        preserved: pages[`/`],
+        stack: [edge(`/`, `entry/:key`, `/sample/x`), edge(`entry/:key`, `entry/:key`, `/slot/y`)],
+      });
+
+      expect(result.panes).toStrictEqual([{ pattern: `entry/:key`, state: pages[`/slot/y`] }]);
+    });
+
     it(`builds a two-pane stack for parameterized nested covers`, () => {
       const result = cover({
         current: pages[`/sample/x/leaf`],
@@ -371,8 +383,28 @@ describe(`tabIndex`, () => {
     ).toBe(2);
   });
 
+  it(`walks back to the original tab when a cover is revisited`, () => {
+    const stack = [edge(`tab-a`, `entry/:key`), edge(`entry/:key`, `cover/a`), edge(`cover/a`, `entry/:key`)];
+
+    expect(tabIndex(`entry/:key`, stack, trackAt)).toBe(1);
+    expect(cover({ current: pages[`/slot/y`], path: `/slot/y`, pattern: `entry/:key`, stack }).panes).toStrictEqual([
+      { pattern: `cover/a`, state: pages[`/cover/a`] },
+      { pattern: `entry/:key`, state: pages[`/slot/y`] },
+    ]);
+  });
+
   it(`returns undefined when stack is empty`, () => {
     expect(tabIndex(`tab-b/group/page`, [], trackAt)).toBeUndefined();
+  });
+
+  it(`walks past a same-pattern cover hop to the tab`, () => {
+    expect(
+      tabIndex(
+        `entry/:key`,
+        [edge(`/`, `entry/:key`, `/entry/x`), edge(`entry/:key`, `entry/:key`, `/entry/y`)],
+        trackAt,
+      ),
+    ).toBe(0);
   });
 });
 

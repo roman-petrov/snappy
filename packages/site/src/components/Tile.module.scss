@@ -1,14 +1,45 @@
-@use "pkg:@snappy/theme/tokens/space";
-@use "../scss/layout";
+/* stylelint-disable property-disallowed-list */
+@use "../scss/layout" as *;
 
 .tile {
   display: flex;
   flex-direction: column;
-  gap: space.sm();
-  height: 100%;
-  padding: space.lg();
+  gap: r(8);
+  padding: r(18) 0;
+  border-top: 1px solid paper-line();
+
+  h3 {
+    @include item-title;
+  }
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: r(24);
+  height: r(24);
+  color: landing-punch();
 }
 
 .desc {
-  @include layout.muted;
+  font: paper-font(450, r(14), 1.5);
+  color: paper-muted();
+}
+
+@media (width<=700px) {
+  .tile {
+    display: grid;
+    grid-template-columns: r(28) 1fr;
+    gap: r(4) r(10);
+    padding: r(12) 0;
+  }
+
+  .icon {
+    grid-row: 1/3;
+  }
+
+  .desc {
+    grid-column: 2;
+  }
 }

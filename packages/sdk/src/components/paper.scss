@@ -1,0 +1,199 @@
+/* stylelint-disable property-disallowed-list */
+@forward "pkg:@snappy/theme/core";
+@forward "pkg:@snappy/theme/tokens/workspace" show clip, ellipsis, ink-focus, motion-colors, square-hit, muted-kicker,
+  sr-only;
+@use "pkg:@snappy/theme/core" as *;
+@use "pkg:@snappy/theme/primitives";
+@use "pkg:@snappy/theme/tokens/animation";
+@use "pkg:@snappy/theme/tokens/layer";
+@use "pkg:@snappy/theme/tokens/workspace" as *;
+
+@mixin paper-focus($offset: 1px) {
+  &:focus-visible {
+    outline: 2px solid var(--paper-ink);
+    outline-offset: $offset;
+  }
+}
+
+@mixin quiet-control {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+@mixin motion-bg {
+  transition:
+    transform var(--motion-return),
+    opacity var(--motion-enter);
+}
+
+@mixin motion-transform {
+  transition: transform animation.standard-sm();
+}
+
+@mixin motion-sharp {
+  transition: transform animation.sharp-sm();
+}
+
+@mixin motion-exit {
+  transition:
+    opacity animation.paper-exit(),
+    transform animation.paper-exit();
+}
+
+@mixin motion-exit-opacity {
+  transition: opacity animation.paper-exit();
+}
+
+@mixin wash-colors {
+  color: var(--ws-focus, var(--paper-ink));
+  background: var(--ws-hover, var(--paper-bg-deep));
+}
+
+@mixin hover-wash {
+  @include hover {
+    @include wash-colors;
+  }
+}
+
+@mixin hover-deep {
+  @include hover {
+    background: var(--ws-hover, var(--paper-bg-deep));
+  }
+}
+
+@mixin disabled-control($opacity: 0.4) {
+  &:disabled {
+    cursor: not-allowed;
+    opacity: $opacity;
+  }
+}
+
+@mixin muted-control {
+  color: var(--ws-muted, var(--paper-muted, var(--paper-ink)));
+  cursor: pointer;
+}
+
+@mixin stack($gap) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+@mixin select-root {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  font: 500 #{r(13) / 1.35} var(--font-sans);
+  color: var(--ws-muted, var(--paper-muted, var(--paper-ink)));
+}
+
+@mixin icon-hit($size) {
+  @include primitives.inline-row-center;
+
+  flex: 0 0 auto;
+  width: $size;
+  height: $size;
+  color: var(--paper-ink);
+  cursor: pointer;
+  border-radius: r(8);
+}
+
+@mixin tool-button($disabled-opacity: 0.4) {
+  @include square-hit(r(32));
+  @include muted-control;
+  @include motion-colors;
+  @include ink-focus;
+  @include disabled-control($disabled-opacity);
+
+  border-radius: r(8);
+
+  &:hover:not(:disabled) {
+    @include wash-colors;
+  }
+}
+
+@mixin overlay {
+  @include layer.overlay;
+
+  --popup-accent: var(--ws-focus, var(--paper-blue));
+  --popup-selected: color-mix(in srgb, var(--popup-accent) 10%, var(--paper-surface));
+
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+@mixin scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-scrim);
+  border: 0;
+  opacity: 0;
+  transition: opacity animation.standard-sm();
+}
+
+@mixin popup {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - #{r(16)});
+  margin: 0;
+  overflow: hidden;
+  color: var(--paper-ink);
+  pointer-events: auto;
+  background: var(--ws-surface, var(--paper-surface));
+  box-shadow: var(--ws-overlay, var(--paper-shadow));
+  opacity: 0;
+  transition:
+    opacity var(--motion-enter),
+    transform var(--motion-enter);
+}
+
+@mixin popup-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@mixin popup-closing {
+  pointer-events: none;
+  opacity: 0;
+}
+
+@mixin popup-layer {
+  .layer[data-phase="open"] & {
+    @include popup-open;
+  }
+
+  .layer[data-phase="closing"] & {
+    @include popup-closing;
+  }
+}
+
+@mixin sheet {
+  inset: auto 0 0;
+  width: auto;
+  max-width: none;
+  max-height: min(80dvh, calc(100dvh - #{r(16)}));
+  overscroll-behavior: contain;
+  border-bottom: none;
+  border-radius: r(16) r(16) 0 0;
+  transform: translateY(r(24));
+  transition:
+    opacity animation.paper-panel(),
+    transform animation.paper-panel();
+}
+
+@mixin muted-pre {
+  color: var(--ws-muted, var(--paper-muted, var(--paper-ink)));
+  white-space: pre-wrap;
+}
+
+@mixin file-tile {
+  color: var(--ws-ink, var(--paper-ink));
+  overflow-wrap: anywhere;
+  background: var(--ws-surface-2, var(--paper-bg-deep));
+  border: 1px solid var(--ws-line, var(--paper-line));
+  border-radius: r(10);
+}

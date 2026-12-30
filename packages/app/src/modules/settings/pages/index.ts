@@ -8,4 +8,6 @@ export * from "./SettingsAiTunnel";
 
 export * from "./SettingsLanguage";
 
+export * from "./SettingsPlugins";
+
 export * from "./SettingsTheme";

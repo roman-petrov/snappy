@@ -1,6 +1,24 @@
+/* stylelint-disable property-disallowed-list */
+@forward "pkg:@snappy/theme/core";
+@forward "pkg:@snappy/theme/tokens/paper" as paper-*;
+@forward "pkg:@snappy/theme/tokens/landing" as landing-*;
+@forward "pkg:@snappy/theme/tokens/animation";
+@forward "pkg:@snappy/theme/tokens/space";
+@use "pkg:@snappy/theme/tokens/paper";
 @use "pkg:@snappy/theme/core" as *;
 @use "pkg:@snappy/theme/tokens/space";
-@use "pkg:@snappy/theme/tokens/color";
+
+$-header-offset: r(68);
+
+@mixin compact {
+  @media (width <= 860px) {
+    @content;
+  }
+}
+
+@mixin header-offset {
+  scroll-margin-top: $-header-offset;
+}
 
 @mixin grid($min: r(260)) {
   display: grid;
@@ -14,14 +32,65 @@
   list-style: none;
 }
 
-@mixin icon-row($gap: space.md()) {
+@mixin pair-grid($gap: space.lg()) {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: $gap;
-  align-items: start;
 }
 
-@mixin muted {
-  color: color.text();
-  opacity: 0.7;
+@mixin center-icon {
+  display: grid;
+  place-items: center;
+}
+
+@mixin ink {
+  color: paper.ink();
+}
+
+@function paper-font($weight, $size, $line-height) {
+  @return $weight #{$size}/#{$line-height} paper.font-sans();
+}
+
+@mixin type($weight, $size, $line-height, $tracking: null) {
+  font: paper-font($weight, $size, $line-height);
+  letter-spacing: $tracking;
+}
+
+@mixin type-size($size) {
+  font-size: $size;
+}
+
+@mixin item-title {
+  @include ink;
+  @include type(700, r(16), 1.25, -0.025em);
+}
+
+@mixin paper-face {
+  background: paper.surface();
+  border: 1px solid paper.line();
+  border-radius: r(16);
+}
+
+@mixin paper-panel {
+  @include paper-face;
+
+  box-shadow: paper.shadow();
+}
+
+@mixin yellow-mark($radius) {
+  color: paper.on-yellow();
+  background: paper.yellow();
+  border: 1px solid transparent;
+  border-radius: $radius;
+}
+
+@mixin stamp-shadow($alpha) {
+  box-shadow: r(2) r(2) 0 color-mix(in srgb, paper.shadow-color() $alpha, transparent);
+}
+
+@mixin inset-frame {
+  overflow: hidden;
+  background: paper.bg();
+  border: 1px solid paper.line();
+  border-radius: r(12);
 }

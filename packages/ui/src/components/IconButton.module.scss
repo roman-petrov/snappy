@@ -1,10 +1,71 @@
-@use "pkg:@snappy/theme/material/icon-button";
+/* stylelint-disable property-disallowed-list */
+@use "pkg:@snappy/theme/core" as *;
+@use "pkg:@snappy/theme/primitives";
+@use "./controls";
 
 .root {
-  @include icon-button.touch;
+  @include primitives.inline-row-center;
+  @include controls.transitions(var(--motion-return), transform);
 
-  > span,
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  color: var(--ui-icon-button-ink, var(--paper-ink));
+  cursor: pointer;
+  outline: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      color: var(--ui-focus, var(--paper-blue));
+      background: color-mix(in srgb, currentcolor 6%, transparent);
+    }
+  }
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--ui-focus, var(--paper-blue)) 11%, transparent);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(0.98);
+    }
+  }
+
+  &:focus-visible {
+    border-color: var(--ui-focus, var(--paper-blue));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-focus, var(--paper-blue)) 20%, transparent);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  > span:not([hidden]),
   > svg {
     position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--control-icon);
+    height: var(--control-icon);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    > :is(svg, span:not([hidden])) {
+      transition: transform var(--motion-return);
+    }
+
+    &:hover:not(:active, :disabled, [aria-disabled="true"]) > :is(svg, span:not([hidden])) {
+      transform: translateY(-1px);
+    }
+  }
+
+  @media (pointer: coarse) {
+    width: r(44);
+    height: r(44);
   }
 }

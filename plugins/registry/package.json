@@ -1,0 +1,19 @@
+{
+  "name": "@snappy/plugins",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/Client.ts",
+    "./client": "./src/Client.ts",
+    "./server": "./src/Server.ts"
+  },
+  "dependencies": {
+    "@snappy/plugin-coding": "workspace:*",
+    "@snappy/plugin-general": "workspace:*",
+    "@snappy/plugin-image": "workspace:*",
+    "@snappy/plugin-playbooks": "workspace:*",
+    "@snappy/sdk": "workspace:*",
+    "@snappy/tasks": "workspace:*"
+  }
+}

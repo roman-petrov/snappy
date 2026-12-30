@@ -4,7 +4,7 @@
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-let */
 import type { RouterBundle } from "@snappy/router";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { AppRouter, type RouteLayerOf } from "@snappy/app-router";
 import { Keyboard } from "@snappy/browser";
@@ -31,6 +31,7 @@ export type StartAppInput = {
   routes: RouterBundle<unknown>;
   signedIn: ReadonlyStore<boolean>;
   tabs?: TabPagerItem[];
+  wrapper?: ComponentType<{ children: ReactNode }>;
 };
 
 export type StartSiteInput = { children: ReactNode; header?: ReactNode; path?: string };
@@ -41,7 +42,7 @@ const container = () => {
   return element instanceof HTMLElement ? element : undefined;
 };
 
-export const startApp = ({ base, cn, header, layerOf, modules, routes, signedIn, tabs }: StartAppInput) => {
+export const startApp = ({ base, cn, header, layerOf, modules, routes, signedIn, tabs, wrapper }: StartAppInput) => {
   const { $: meta, router } = routes;
   const { publicPaths, signInPath } = meta;
   let remount: Action | undefined;
@@ -67,13 +68,15 @@ export const startApp = ({ base, cn, header, layerOf, modules, routes, signedIn,
     </AppRouter>
   );
 
+  const Wrapper = wrapper;
+  const tree = Wrapper === undefined ? element : <Wrapper>{element}</Wrapper>;
   let reactRoot = createRoot(mountContainer);
-  reactRoot.render(element);
+  reactRoot.render(tree);
   remount = () => {
     reactRoot.unmount();
 
     reactRoot = createRoot(mountContainer);
-    reactRoot.render(element);
+    reactRoot.render(tree);
   };
 };
 

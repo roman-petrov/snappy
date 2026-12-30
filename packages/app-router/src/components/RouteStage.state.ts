@@ -349,6 +349,7 @@ export const useRouteStageState = ({ content = false, track: trackItems = [] }: 
     cornerRadius,
     coverItems,
     hostRef,
+    index,
     inRef,
     laneCount,
     laneRef,

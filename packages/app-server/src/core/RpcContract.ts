@@ -7,13 +7,12 @@ import type { Balance } from "./Balance";
 import type { BalancePayment } from "./BalancePayment";
 import type { Feed } from "./Feed";
 import type { SharedConfig } from "./SharedConfig";
+import type { TaskModule } from "./Tasks";
 import type { UserSettings } from "./UserSettings";
 
-export type RpcContext = { dbUser: DbUser; email: string; log: AppLog };
+type RpcContext = { dbUser: DbUser; email: string; locale?: `en` | `ru`; log: AppLog };
 
 export const RpcScope = Rpc.scope((context: RpcContext) => context);
-
-export type RpcScope = typeof RpcScope;
 
 export const RpcContract = Rpc.define<{
   balance: Balance;
@@ -21,6 +20,7 @@ export const RpcContract = Rpc.define<{
   config: SharedConfig;
   feed: Feed;
   settings: UserSettings;
+  tasks: TaskModule;
 }>()({
   path: `/api/rpc`,
   sync: { docs: { balance: `read`, config: `read`, settings: `readWrite` }, lists: { feed: 20 } },

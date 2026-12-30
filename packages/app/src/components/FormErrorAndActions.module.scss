@@ -1,6 +1,20 @@
+@use "pkg:@snappy/theme/scale-token" as scale;
 @use "pkg:@snappy/theme/tokens/space";
 
 .root {
   display: grid;
   gap: space.sm();
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root > :not(:last-child) {
+    animation: notice scale.var-ref(motion, enter);
+  }
+}
+
+@keyframes notice {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }

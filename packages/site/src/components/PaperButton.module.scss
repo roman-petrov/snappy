@@ -1,0 +1,94 @@
+@use "../scss/layout" as *;
+
+.root {
+  @include focus;
+  @include type(600, r(14), 1);
+
+  display: inline-flex;
+  gap: r(8);
+  align-items: center;
+  justify-content: center;
+  height: r(40);
+  padding: 0 r(16);
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: r(999);
+
+  svg {
+    width: r(18);
+    height: r(18);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s ease;
+
+    svg {
+      transition: transform 0.18s ease;
+    }
+
+    &:hover svg {
+      transform: translate(r(1), r(-1));
+    }
+
+    &:active {
+      transform: scale(0.975);
+    }
+  }
+}
+
+.large {
+  @include type-size(r(16));
+
+  height: r(52);
+  padding: 0 r(18);
+}
+
+.ink {
+  color: paper-bg();
+  background: paper-ink();
+
+  &:hover {
+    color: landing-action-ink();
+    background: landing-punch();
+  }
+}
+
+.paper {
+  color: paper-ink();
+  background: transparent;
+
+  &:hover {
+    background: paper-line();
+  }
+}
+
+.cream {
+  color: landing-cream-ink();
+  background: landing-cream();
+
+  &:hover {
+    background: landing-cream-hover();
+  }
+}
+
+@media (width<=700px) {
+  .large {
+    @include type-size(r(14));
+
+    height: r(46);
+    padding: 0 r(12);
+  }
+
+  .root {
+    min-height: r(44);
+  }
+}

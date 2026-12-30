@@ -1,9 +1,9 @@
 /* @vitest-environment jsdom */
 /* eslint-disable @typescript-eslint/no-floating-promises */
-import type { ReactElement } from "react";
 
 import { _ } from "@snappy/core";
 import { fireEvent, render, within } from "@testing-library/react";
+import { createRef, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Tap } from "./Tap";
@@ -39,7 +39,23 @@ vi.mock(import(`@snappy/platform`), () => ({
   Vibrate: { trigger: vibrateTrigger },
 }));
 
-describe(`tap`, () => {
+describe(`Tap`, () => {
+  it(`exposes control state and the native button ref`, () => {
+    const buttonRef = createRef<HTMLButtonElement>();
+
+    const { container } = renderTap(
+      <Tap ariaCurrent="page" ariaKeyShortcuts="/" ariaLabel="Open draft" ariaPressed buttonRef={buttonRef}>
+        /
+      </Tap>,
+    );
+
+    const button = within(container).getByRole(`button`, { name: `Open draft`, pressed: true });
+
+    expect(button.getAttribute(`aria-current`)).toBe(`page`);
+    expect(button.getAttribute(`aria-keyshortcuts`)).toBe(`/`);
+    expect(buttonRef.current).toBe(button);
+  });
+
   it(`navigates on link click for spa path`, () => {
     navigate.mockReset();
     bridgeState.available = false;
@@ -62,6 +78,20 @@ describe(`tap`, () => {
     fireEvent.click(within(container).getByRole(`link`));
 
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it(`removes the destination and prevents disabled external links`, () => {
+    const { container } = renderTap(
+      <Tap disabled link={{ href: _.https(`example.com`) }}>
+        External
+      </Tap>,
+    );
+
+    const link = within(container).getByRole(`link`);
+
+    expect(link.hasAttribute(`href`)).toBe(false);
+    fireEvent.click(link);
+    expect(link.getAttribute(`aria-disabled`)).toBe(`true`);
   });
 
   it(`renders as button when link is not set`, () => {
@@ -222,9 +252,10 @@ describe(`tap`, () => {
     expect(container).toMatchInlineSnapshot(`
       <div>
         <a
+          aria-disabled="true"
           class="_root_fa81c3"
           data-disabled="true"
-          href="/x"
+          role="link"
         >
           Link
         </a>
@@ -296,6 +327,19 @@ describe(`tap`, () => {
         </button>
       </div>
     `);
+  });
+
+  it(`renders custom tips as an accessible label and data hint`, () => {
+    const { container } = renderTap(
+      <Tap customTip tip="Close dialog">
+        X
+      </Tap>,
+    );
+
+    const button = within(container).getByRole(`button`, { name: `Close dialog` });
+
+    expect(button.getAttribute(`data-tip`)).toBe(`Close dialog`);
+    expect(button.hasAttribute(`title`)).toBe(false);
   });
 
   it(`omits title when tip is not set`, () => {

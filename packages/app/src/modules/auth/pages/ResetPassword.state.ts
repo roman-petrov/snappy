@@ -18,6 +18,9 @@ export const useResetPasswordState = () => {
     submitError ?? (confirmPassword.length > 0 && password !== confirmPassword ? `passwordMismatch` : undefined);
 
   const submit = () => {
+    if (submitDisabled) {
+      return;
+    }
     void wrapSubmit(async () => {
       const result = await r.auth.resetPassword(token, password);
       if (result.status !== `ok`) {
@@ -26,7 +29,7 @@ export const useResetPasswordState = () => {
         return;
       }
       setDone(true);
-    });
+    }).catch(() => setError(`unknownError`));
   };
 
   const screen = token === `` ? (`invalid` as const) : done ? (`done` as const) : (`form` as const);

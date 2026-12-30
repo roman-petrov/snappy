@@ -1,18 +1,53 @@
-@use "pkg:@snappy/theme/tokens/space";
-@use "pkg:@snappy/theme/tokens/tokens";
+@use "pkg:@snappy/theme/scale-token" as scale;
+@use "pkg:@snappy/theme/tokens/workspace";
 
 .row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: space.md();
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
   align-items: center;
   width: 100%;
-  min-height: tokens.field-height();
-  padding-block: space.sm();
-  padding-inline: space.md();
-  text-align: left;
+  min-height: 48px;
+  padding: 8px 16px;
 }
 
 .row-no-icon {
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.row > svg {
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  color: workspace.token(ink);
+  background: workspace.token(surface-2);
+  border-radius: scale.var-ref(radius, control);
+  stroke-width: 1.8;
+}
+
+[data-overview] .row {
+  min-height: 52px;
+  padding-inline: 8px;
+}
+
+:is(a, button):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) .row > svg {
+  color: workspace.token(violet, workspace.token(focus));
+  background: workspace.token(violet-soft, workspace.token(accent-soft));
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row > svg {
+    transition: transform scale.var-ref(motion, return);
+  }
+}
+
+@media (width <= 520px) {
+  .row {
+    gap: 8px;
+    padding-inline: 12px;
+  }
 }

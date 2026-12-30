@@ -10,7 +10,9 @@ export const SignUpConsent = ({ checked, disabled, onChange }: SignUpConsentProp
   <Checkbox checked={checked} cn={styles.root} disabled={disabled} onChange={onChange}>
     {t(`auth.signUp.consent.prefix`)}
     {` `}
-    <Link link={Routes.legal.terms} text={t(`auth.signUp.consent.terms`)} /> {t(`auth.signUp.consent.and`)}
+    <Link link={Routes.legal.terms} text={t(`auth.signUp.consent.terms`)} />
+    {` `}
+    {t(`auth.signUp.consent.and`)}
     {` `}
     <Link link={Routes.legal.privacy} text={t(`auth.signUp.consent.privacy`)} />
   </Checkbox>

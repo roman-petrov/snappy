@@ -1,0 +1,228 @@
+/* stylelint-disable property-disallowed-list */
+@use "./paper" as *;
+
+.layer {
+  @include overlay;
+}
+
+.layer[data-phase="closing"] {
+  pointer-events: none;
+}
+
+.layer[data-mobile]:not([data-phase="closing"]) {
+  pointer-events: auto;
+}
+
+.scrim {
+  @include scrim;
+
+  padding: 0;
+  cursor: pointer;
+}
+
+.layer[data-phase="open"] .scrim,
+.layer[data-phase="opening"] .scrim {
+  opacity: 1;
+}
+
+.layer[data-phase="closing"] .scrim {
+  @include motion-exit-opacity;
+
+  opacity: 0;
+}
+
+.panel {
+  @include popup;
+  @include popup-layer;
+
+  min-width: 0;
+  padding: r(8);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-panel);
+  transform: translateY(r(-4));
+}
+
+.panel[data-open-up] {
+  transform: translateY(r(4));
+}
+
+.layer[data-phase="closing"] .panel {
+  @include motion-exit;
+}
+
+.panel[data-mobile] {
+  @include sheet;
+
+  padding: r(8) r(8) calc(#{r(8)} + env(safe-area-inset-bottom, 0px));
+}
+
+.layer[data-phase="closing"] .panel[data-mobile] {
+  transform: translateY(r(8));
+}
+
+.header {
+  display: flex;
+  gap: r(8);
+  align-items: center;
+  justify-content: space-between;
+  min-height: r(44);
+  padding: 0 r(4) r(4);
+}
+
+.title {
+  @include clip;
+
+  min-width: 0;
+  font: 600 #{r(15) / 1.35} var(--font-sans);
+  color: var(--paper-ink);
+}
+
+.close {
+  @include focus($radius: r(8));
+  @include hover-deep;
+  @include icon-hit(r(44));
+}
+
+.list {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: inherit;
+  color: inherit;
+  scrollbar-color: var(--paper-line-strong) transparent;
+  scrollbar-width: thin;
+  background: transparent;
+  border: 0;
+
+  legend {
+    display: block;
+    padding: 8px 12px 6px;
+    font: 600 12px/1.3 var(--font-sans);
+    color: var(--paper-muted);
+  }
+}
+
+.option {
+  @include focus($radius: r(8));
+  @include hover-deep;
+  @include motion-bg;
+  @include disabled-control($opacity: 0.45);
+
+  display: flex;
+  gap: r(12);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: 560 13px / 1.35 var(--font-sans);
+  color: var(--paper-ink);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+
+  @media (width<=900px) {
+    min-height: 44px;
+  }
+
+  small {
+    display: block;
+    margin-top: 4px;
+    font: 450 13px / 1.4 var(--font-sans);
+    color: var(--paper-muted);
+  }
+
+  svg {
+    flex: none;
+  }
+}
+
+.option[data-active] {
+  color: var(--popup-accent);
+  background: var(--ws-hover, var(--paper-bg-deep));
+
+  .list:focus-visible &,
+  &:focus-visible {
+    outline: 2px solid var(--popup-accent);
+    outline-offset: -2px;
+  }
+}
+
+.option[aria-selected="true"] {
+  color: var(--popup-accent);
+  background: var(--popup-selected);
+
+  &:hover {
+    background: var(--popup-selected);
+  }
+
+  svg {
+    color: var(--popup-accent);
+  }
+}
+
+.empty {
+  padding: r(16) r(12);
+  margin: 0;
+  font: 500 #{r(13) / 1.4} var(--font-sans);
+  color: var(--paper-muted);
+}
+
+.layer:not([data-ready]) .panel:not(.panel[data-mobile]) {
+  visibility: hidden;
+}
+
+@include reduced-motion {
+  .scrim,
+  .layer[data-phase="closing"] .scrim,
+  .panel,
+  .panel[data-mobile],
+  .layer[data-phase="closing"] .panel,
+  .option {
+    transition: none;
+  }
+
+  .panel,
+  .panel[data-mobile],
+  .panel[data-open-up],
+  .layer[data-phase="closing"] .panel[data-mobile] {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer[data-phase="open"] .option {
+    animation: reveal-option 155ms ease-out backwards;
+  }
+
+  @for $i from 2 through 5 {
+    .layer[data-phase="open"] .option:nth-of-type(#{$i}) {
+      animation-delay: ($i - 1) * 16ms;
+    }
+  }
+
+  .option[aria-selected="true"] svg {
+    animation: confirm var(--motion-return);
+  }
+}
+
+@keyframes reveal-option {
+  from {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes confirm {
+  from {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+}

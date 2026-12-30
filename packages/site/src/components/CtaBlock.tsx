@@ -1,26 +1,26 @@
-import { Button } from "@snappy/ui";
-import { Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import { AppTags } from "../AppTags";
 import { t } from "../locales";
+import { PaperButton } from "./PaperButton";
 import { PromoBlock } from "./PromoBlock";
 
 export const CtaBlock = () => (
   <PromoBlock
     actions={
-      <Button
-        icon={Sparkles}
+      <PaperButton
+        icon={ArrowUpRight}
         large
         link={{ href: `/app` }}
         tag={AppTags.site.cta.start}
         text={t(`cta.button`)}
-        type="primary"
+        variant="cream"
       />
     }
     bordered
     lead={t(`cta.lead`)}
     note={t(`cta.note`)}
     title={t(`cta.title`)}
-    titleTypography="h2"
+    titleTypography="display"
   />
 );

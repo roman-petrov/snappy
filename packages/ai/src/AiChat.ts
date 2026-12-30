@@ -145,8 +145,11 @@ const completion = (
         ? defaults
         : {
             contextSize: webSearch.contextSize ?? defaults.contextSize,
+            engine: webSearch.engine ?? defaults.engine,
             maxResults: webSearch.maxResults ?? defaults.maxResults,
+            maxTotalResults: webSearch.maxTotalResults ?? defaults.maxTotalResults,
             maxUses: webSearch.maxUses ?? defaults.maxUses,
+            mode: webSearch.mode ?? defaults.mode,
           };
 
   const tools = [
@@ -155,8 +158,11 @@ const completion = (
       : [
           {
             parameters: {
+              engine: search.engine,
               max_results: search.maxResults,
+              max_total_results: search.maxTotalResults,
               max_uses: search.maxUses,
+              mode: search.mode,
               search_context_size: search.contextSize,
             },
             type: `aitunnel:web_search` as const,
@@ -347,7 +353,10 @@ const completion = (
     segmentOut.close();
   };
 
-  void pump();
+  void pump().catch((error: unknown) => {
+    done.reject(error);
+    segmentOut.close();
+  });
 
   const segments: AiChatStream = segmentOut.stream;
   const assistant = async () => (await done.promise).assistant;

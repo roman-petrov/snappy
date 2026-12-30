@@ -1,21 +1,72 @@
-@use "pkg:@snappy/theme/tokens/space";
+/* stylelint-disable property-disallowed-list */
+@use "../scss/layout" as *;
 
 .hint {
+  @include paper-panel;
+
+  position: relative;
   display: flex;
-  gap: space.md();
+  gap: md();
   align-items: flex-start;
-  padding: space.lg();
+  padding: r(18) r(18) r(18) r(16);
+  background: color-mix(in srgb, landing-accent() 6%, paper-surface());
+  box-shadow: none;
 }
 
 .body {
   display: flex;
   flex-direction: column;
-  gap: space.xs();
+  gap: r(5);
+  min-width: 0;
+
+  h3 {
+    @include item-title;
+  }
+
+  p {
+    font: paper-font(450, r(13), 1.5);
+    color: paper-muted();
+  }
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: space.sm() space.md();
-  margin-top: space.xs();
+  gap: sm() md();
+  margin-top: xs();
+
+  a,
+  a * {
+    color: paper-ink();
+    text-decoration: none;
+  }
+
+  a {
+    @include hover {
+      &::after {
+        transform: scaleX(1);
+      }
+    }
+
+    position: relative;
+
+    &::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: r(1);
+      content: "";
+      background: paper-orange();
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform standard-sm();
+    }
+  }
+}
+
+@include reduced-motion {
+  .hint {
+    transform: none;
+  }
 }

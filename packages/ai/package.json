@@ -5,7 +5,8 @@
   "private": true,
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./model": "./src/AiModelClient.ts"
   },
   "dependencies": {
     "@snappy/core": "workspace:*",

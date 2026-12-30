@@ -1,3 +1,5 @@
+/* stylelint-disable property-disallowed-list */
+@use "../scss/layout" as *;
 @use "pkg:@snappy/theme/material/tap";
 @use "pkg:@snappy/theme/tokens/animation";
 @use "pkg:@snappy/theme/tokens/radius";
@@ -5,11 +7,15 @@
 
 .root {
   @include tap.menu;
+  @include focus(radius.md());
+
+  @include hover {
+    background: color-mix(in srgb, paper-ink() 8%, paper-surface());
+  }
 
   padding: space.sm() space.md();
+  font: paper-font(600, r(14), 1.35);
+  color: paper-ink();
   border-radius: radius.md();
-  transition:
-    background-color animation.standard-md(),
-    border-color animation.standard-md(),
-    box-shadow animation.standard-md();
+  transition: background-color animation.standard-sm();
 }

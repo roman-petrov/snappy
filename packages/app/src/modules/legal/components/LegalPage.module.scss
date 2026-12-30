@@ -1,0 +1,55 @@
+@use "../../../styles/paper" as *;
+/* stylelint-disable property-disallowed-list */
+.document {
+  width: 100%;
+  max-width: 76ch;
+  padding: clamp(16px, 3vw, 32px) 0 48px;
+  margin: 0 auto;
+  color: token(ink);
+  overflow-wrap: anywhere;
+
+  h1 {
+    margin: 0 0 24px;
+    font: 660 clamp(23px, 3vw, 30px) / 1.2 paper-font-sans();
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  article h2 {
+    padding-top: 16px;
+    margin-block: 24px 8px;
+    font: 640 19px/1.35 paper-font-sans();
+    letter-spacing: -0.02em;
+    border-top: 1px solid token(line);
+  }
+
+  article :is(p, li) {
+    font: 420 15px/1.7 paper-font-sans();
+  }
+
+  article a {
+    color: token(focus);
+    text-decoration-color: color-mix(in srgb, currentcolor 44%, transparent);
+    text-underline-offset: 4px;
+
+    &:focus-visible {
+      outline: 2px solid token(focus);
+      outline-offset: 2px;
+    }
+
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: open var-ref(motion, enter);
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}

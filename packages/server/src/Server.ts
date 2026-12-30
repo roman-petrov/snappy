@@ -3,6 +3,7 @@ import { AdminServer } from "@snappy/admin-server";
 import { AppServer } from "@snappy/app-server";
 import { Config, ConfigValues } from "@snappy/config";
 import { HttpConstants } from "@snappy/core";
+import { ServerPlugins } from "@snappy/plugins/server";
 import { ServerApp } from "@snappy/server-module";
 import { SiteServer } from "@snappy/site-server";
 import { join } from "node:path";
@@ -20,7 +21,7 @@ export const Server = async () => {
   const app = ServerApp();
   const htmlCache = HtmlCache();
   const shared = { app, distDir, htmlCache, injectTheme: Html.injectTheme, prepareIndex: Html.prepareIndex };
-  const modules = [SiteServer, AppServer, AdminServer];
+  const modules = [SiteServer, AppServer(ServerPlugins), AdminServer];
 
   Static.register(
     app,

@@ -1,3 +1,22 @@
+@use "pkg:@snappy/theme/tokens/workspace";
+@use "pkg:@snappy/theme/tokens/paper";
+/* stylelint-disable property-disallowed-list */
 .root {
-  justify-content: center;
+  justify-content: flex-start;
+
+  > button[role="checkbox"] {
+    align-items: center;
+    margin-block: -11px;
+  }
+
+  > span {
+    font: 450 13px/1.5 paper.font-sans();
+    color: workspace.token(muted);
+  }
+
+  a,
+  a span {
+    color: workspace.token(focus);
+    text-underline-offset: 3px;
+  }
 }

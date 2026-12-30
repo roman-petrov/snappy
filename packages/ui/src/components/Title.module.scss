@@ -1,8 +1,14 @@
+@use "pkg:@snappy/theme/tokens/color";
 @use "pkg:@snappy/theme/tokens/space";
 
 .block {
   display: flex;
   flex-direction: column;
-  gap: space.md();
+  gap: space.sm();
   min-width: 0;
+}
+
+.lead {
+  color: color.text();
+  opacity: 0.68;
 }

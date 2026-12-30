@@ -8,7 +8,9 @@ export type SectionProps = { children: ReactNode; id?: string; lead: string; tit
 
 export const Section = ({ children, id, lead, title }: SectionProps) => (
   <section className={styles.section} id={id}>
-    <Title as="h2" lead={lead} level={1} title={title} />
-    {children}
+    <div className={styles.head}>
+      <Title as="h2" lead={lead} level={1} title={title} />
+    </div>
+    <div className={styles.body}>{children}</div>
   </section>
 );

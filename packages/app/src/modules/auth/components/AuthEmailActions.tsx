@@ -1,12 +1,10 @@
-import type { ReactNode } from "react";
-
 import { CooldownButton } from "@snappy/ui";
 
-import { FormActions, FormErrorAndActions } from "../../../components";
+import { FormErrorAndActions } from "../../../components";
 import { authError } from "./AuthError";
+import styles from "./AuthForm.module.scss";
 
 export type AuthEmailActionsProps = {
-  children?: ReactNode;
   cooldownSec: number;
   disabled: boolean;
   error?: string;
@@ -20,7 +18,6 @@ export type AuthEmailActionsProps = {
 };
 
 export const AuthEmailActions = ({
-  children,
   cooldownSec,
   disabled,
   error,
@@ -32,11 +29,13 @@ export const AuthEmailActions = ({
   submit = false,
   tag,
 }: AuthEmailActionsProps) => (
-  <FormErrorAndActions error={authError(error, errorsKey, cooldownSec)}>
-    <FormActions>
+  <div aria-busy={loading} aria-live="polite">
+    <FormErrorAndActions error={authError(error, errorsKey, cooldownSec)}>
       <CooldownButton
+        cn={styles.primary}
         cooldownSec={cooldownSec}
         disabled={disabled}
+        large
         loading={loading}
         loadingText={sendingLabel}
         onClick={submit ? undefined : onSend}
@@ -45,7 +44,6 @@ export const AuthEmailActions = ({
         text={sendLabel}
         type="primary"
       />
-      {children}
-    </FormActions>
-  </FormErrorAndActions>
+    </FormErrorAndActions>
+  </div>
 );

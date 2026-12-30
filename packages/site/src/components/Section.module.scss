@@ -1,17 +1,62 @@
-@use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/tokens/space";
+/* stylelint-disable property-disallowed-list */
+@use "../scss/layout" as *;
 
 .section {
+  display: grid;
+  grid-template-columns: minmax(0, r(320)) minmax(0, 1fr);
+  gap: x2xl();
+  padding-block: r(68);
+  scroll-margin-top: r(86);
+  border-top: 1px solid paper-line();
+}
+
+.head {
+  position: sticky;
+  top: r(100);
+  align-self: start;
+
+  h2 {
+    margin: 0;
+    font: paper-font(800, clamp(#{r(32)}, 3.2vw, #{r(44)}), 1.04);
+    color: paper-ink();
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  > div > span {
+    display: block;
+    margin-top: r(10);
+    font: paper-font(450, r(16), 1.5);
+    color: paper-muted();
+  }
+}
+
+.body {
   display: flex;
   flex-direction: column;
-  gap: space.lg();
-  padding-block: space.x2xl();
-  scroll-margin-top: space.x2xl();
+  gap: r(16);
+  min-width: 0;
+}
+
+@media (width <= 1024px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: r(16);
+    padding-block: r(40);
+  }
+
+  .head {
+    position: static;
+  }
 }
 
 @include mobile {
   .section {
-    gap: space.md();
-    padding-block: space.xl();
+    gap: md();
+    padding-block: r(28);
+  }
+
+  .body {
+    gap: r(14);
   }
 }

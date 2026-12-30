@@ -9,6 +9,11 @@ export const ru = {
   page: { back: `Назад` },
   passwordInput: { hidePassword: `Скрыть пароль`, showPassword: `Показать пароль` },
   textInput: {
+    voiceDenied: `Нет доступа к микрофону`,
+    voiceFailed: `Не удалось распознать речь`,
+    voiceMicUnavailable: `Микрофон недоступен`,
+    voiceNetwork: `Нет сети для распознавания речи`,
+    voiceNoSpeech: `Речь не распознана`,
     voiceStart: `Нажмите, чтобы диктовать`,
     voiceStop: `Нажмите на микрофон, чтобы остановить`,
     voiceUnavailable: `Голосовой ввод недоступен в этом браузере`,

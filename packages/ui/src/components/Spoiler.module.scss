@@ -19,20 +19,14 @@ $-transition: animation.settle-md();
     }
   }
 
-  .chevron {
-    transition: transform $-transition;
+  @media (prefers-reduced-motion: no-preference) {
+    .chevron {
+      transition: transform $-transition;
+    }
   }
 
   .body {
     padding-block-start: space.sm();
-  }
-
-  &::details-content {
-    height: 0;
-    overflow: clip;
-    transition:
-      height $-transition,
-      content-visibility $-transition allow-discrete;
   }
 
   &[open] {
@@ -40,9 +34,17 @@ $-transition: animation.settle-md();
       transform: rotate(180deg);
     }
 
-    &::details-content {
-      height: auto;
-      overflow: visible;
+    @media (prefers-reduced-motion: no-preference) {
+      .body {
+        animation: expand var(--motion-enter);
+      }
     }
+  }
+}
+
+@keyframes expand {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
   }
 }

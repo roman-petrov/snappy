@@ -1,19 +1,18 @@
 import { Router } from "@snappy/router";
 
 import { KnownUser } from "./core";
-import { AuthRoutes, BillingRoutes, FeedRoutes, LegalRoutes, SettingsRoutes, Snappy, SnappyRoutes } from "./modules";
+import { AuthRoutes, BillingRoutes, LegalRoutes, SettingsRoutes, Workspace, WorkspaceRoutes } from "./modules";
 
 export const Routes = Router({
   routes: {
     auth: AuthRoutes,
     billing: BillingRoutes,
-    feed: FeedRoutes,
     legal: LegalRoutes,
     settings: SettingsRoutes,
-    snappy: SnappyRoutes,
+    workspace: WorkspaceRoutes,
   },
   start: {
-    index: Snappy,
+    index: Workspace,
     public: r => [
       r.auth.emailVerified,
       r.auth.forgotPassword,

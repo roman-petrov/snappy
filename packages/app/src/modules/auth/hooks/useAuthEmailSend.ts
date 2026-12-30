@@ -23,6 +23,9 @@ export const useAuthEmailSend = ({ email, onSent, request }: UseAuthEmailSendCon
   const { error, loading, setError, wrapSubmit } = useAsyncSubmit<string>();
 
   const onSend = () => {
+    if (loading || cooldownSec > 0) {
+      return;
+    }
     if (!Email.valid(email)) {
       setError(`invalidEmail`);
 
@@ -40,7 +43,7 @@ export const useAuthEmailSend = ({ email, onSent, request }: UseAuthEmailSendCon
       }
       startCooldown();
       onSent?.();
-    });
+    }).catch(() => setError(`unknownError`));
   };
 
   const send = { cooldownSec, disabled: loading || cooldownSec > 0, error, loading, onSend };

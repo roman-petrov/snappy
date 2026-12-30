@@ -1,0 +1,20 @@
+declare const __Client: {
+  readonly pluginCodingPreview: "pluginCodingPreview";
+  readonly pluginCodingSteps: "pluginCodingSteps";
+  readonly pluginCodingStep: "pluginCodingStep";
+  readonly pluginCodingLabel: "pluginCodingLabel";
+  readonly pluginCodingText: "pluginCodingText";
+  readonly pluginCodingDetail: "pluginCodingDetail";
+  readonly summary: "summary";
+  readonly pluginProjectBar: "pluginProjectBar";
+  readonly pluginProjectForm: "pluginProjectForm";
+  readonly pluginProjectLabel: "pluginProjectLabel";
+  readonly pluginProjectSelect: "pluginProjectSelect";
+  readonly pluginProjectInput: "pluginProjectInput";
+  readonly pluginProjectPath: "pluginProjectPath";
+  readonly pluginProjectAdd: "pluginProjectAdd";
+  readonly pluginProjectSubmit: "pluginProjectSubmit";
+  readonly pluginProjectClose: "pluginProjectClose";
+  readonly pluginProjectError: "pluginProjectError";
+};
+export default __Client;

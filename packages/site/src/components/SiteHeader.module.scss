@@ -1,10 +1,13 @@
-@use "pkg:@snappy/theme/core" as *;
 @use "pkg:@snappy/theme/tokens/space";
+@use "../scss/layout";
 
 .root {
   display: flex;
+  flex: 1 1 auto;
   gap: space.lg();
   align-items: center;
+  justify-content: space-between;
+  margin-inline-start: clamp(layout.r(18), 5vw, layout.r(96));
 }
 
 .actions {
@@ -15,11 +18,17 @@
 
 .system {
   display: inline-flex;
-  margin-inline-end: space.sm();
+  margin-inline-end: space.xs();
 }
 
-@include mobile {
+@include layout.compact {
   .system {
     display: none;
+  }
+
+  .root {
+    gap: space.sm();
+    justify-content: flex-end;
+    margin-inline-start: 0;
   }
 }

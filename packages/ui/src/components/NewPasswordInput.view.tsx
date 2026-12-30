@@ -13,7 +13,6 @@ export type NewPasswordInputViewProps = ReturnType<typeof useNewPasswordInputSta
 export const NewPasswordInputView = ({
   generatePassword,
   strength,
-  strengthBarWidth,
   toggleVisible,
   value,
   visible,
@@ -29,7 +28,6 @@ export const NewPasswordInputView = ({
               styles.strengthFill,
               strength === `weak` ? styles.weak : strength === `medium` ? styles.medium : styles.strong,
             )}
-            style={{ width: strengthBarWidth }}
           />
         </div>
       )

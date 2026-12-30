@@ -1,19 +1,93 @@
+@use "pkg:@snappy/theme/core" as *;
+@use "pkg:@snappy/theme/tokens/color";
+@use "pkg:@snappy/theme/tokens/layer";
 @use "pkg:@snappy/theme/tokens/space";
 
 .tabs {
   display: flex;
   flex-wrap: wrap;
   gap: space.xs();
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
   min-width: 0;
+  padding: space.xs();
+  background: var(--paper-bg-deep);
+  border-radius: var(--radius-control);
+  isolation: isolate;
 }
 
-.stretch {
-  > * {
+.tab {
+  @include focus($radius: r(8));
+
+  @include hover {
+    color: color.text();
+  }
+
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: r(36);
+  padding: 0 r(12);
+  color: var(--paper-muted);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 2px);
+  transition:
+    opacity var(--motion-enter),
+    transform var(--motion-return);
+
+  @media (pointer: coarse) {
+    min-height: r(44);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.tab:is([aria-pressed="true"], [aria-selected="true"]) {
+  color: color.primary();
+
+  &::before {
+    @include layer.behind;
+
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    background: var(--paper-surface);
+    border-radius: inherit;
+    box-shadow: var(--paper-shadow-soft);
+    transform-origin: left;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: choose var(--motion-enter);
+    }
+  }
+}
+
+@keyframes choose {
+  from {
+    opacity: 0.65;
+    transform: translateX(var(--tab-from, 0)) scaleX(var(--tab-scale, 1));
+  }
+}
+
+.tabs[data-stretch] {
+  .tab {
     flex: 1 1 0;
-    align-self: stretch;
-    width: auto;
-    max-width: none;
+  }
+}
+
+@include reduced-motion {
+  .tab {
+    transition: none;
   }
 }

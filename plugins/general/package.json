@@ -1,0 +1,19 @@
+{
+  "name": "@snappy/plugin-general",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/Manifest.ts",
+    "./client": "./src/Client.tsx",
+    "./server": "./src/Server.ts"
+  },
+  "dependencies": {
+    "@snappy/sdk": "workspace:*",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4"
+  }
+}

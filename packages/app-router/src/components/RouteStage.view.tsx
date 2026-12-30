@@ -20,6 +20,7 @@ export const RouteStageView = ({
   cornerRadius,
   coverItems,
   hostRef,
+  index,
   inRef,
   laneCount,
   laneRef,
@@ -55,7 +56,9 @@ export const RouteStageView = ({
         {nested ? <div className={styles.overlayBackdrop} /> : undefined}
         {coverItems.map(({ fadeMinHeight, node, pattern, scrollPad, track }) => (
           <div
+            aria-hidden={!track || undefined}
             className={track ? styles.overlayTop : styles.overlayBase}
+            inert={!track}
             key={pattern}
             ref={track ? paneRef : baseRef}
             style={
@@ -77,7 +80,12 @@ export const RouteStageView = ({
           </div>
         ))}
       </div>
-      <div className={_.cn(styles.pageHost, pageHostDimmed && styles.pageHostDimmed)} ref={contentRef}>
+      <div
+        aria-hidden={overlayOpen || undefined}
+        className={_.cn(styles.pageHost, pageHostDimmed && styles.pageHostDimmed)}
+        inert={overlayOpen}
+        ref={contentRef}
+      >
         <div
           className={styles.pageTrack}
           key={slide ? `lanes` : `page`}
@@ -91,7 +99,7 @@ export const RouteStageView = ({
                   pageNode
                 ) : (
                   <div className={styles.flip} ref={hostRef}>
-                    <div className={_.cn(styles.page, styles.pageOut)} ref={outRef}>
+                    <div aria-hidden className={_.cn(styles.page, styles.pageOut)} inert ref={outRef}>
                       {outgoingNode}
                     </div>
                     <div className={styles.page} ref={inRef}>
@@ -101,11 +109,21 @@ export const RouteStageView = ({
                 ))}
             </div>
           ) : (
-            lanes.map(lane => (
-              <div className={styles.pageLane} key={lane.path} style={{ paddingBottom: scrollPaddingBottom }}>
-                {lane.node}
-              </div>
-            ))
+            lanes.map((lane, laneIndex) => {
+              const active = laneIndex === index;
+
+              return (
+                <div
+                  aria-hidden={!active || undefined}
+                  className={styles.pageLane}
+                  inert={!active}
+                  key={lane.path}
+                  style={{ paddingBottom: scrollPaddingBottom }}
+                >
+                  {lane.node}
+                </div>
+              );
+            })
           )}
         </div>
         {slide ? <div className={styles.shellDock} ref={shellDockRef} /> : undefined}

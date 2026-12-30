@@ -1,12 +1,8 @@
-import { useStoreValue } from "@snappy/store";
+import { Languages } from "lucide-react";
 
-import { $locale, Language, t } from "..";
+import { Language, t } from "..";
 import { IconButton } from "./IconButton";
 
 export const IconButtonLocale = () => (
-  <IconButton
-    icon={useStoreValue($locale) === `ru` ? `🇷🇺` : `🇺🇸`}
-    onClick={Language.toggle}
-    tip={t(`localeSwitcher`)}
-  />
+  <IconButton icon={Languages} onClick={Language.toggle} tip={t(`localeSwitcher`)} />
 );

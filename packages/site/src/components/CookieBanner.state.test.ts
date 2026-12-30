@@ -32,6 +32,14 @@ describe(`useCookieBannerState`, () => {
     expect(result.current.visible).toBe(false);
   });
 
+  it(`closes without analytics consent`, () => {
+    clearConsent();
+    const { result } = renderHook(useCookieBannerState);
+    act(() => result.current.dismiss());
+    expect(result.current.visible).toBe(false);
+    expect(CookieConsent.given()).toBe(false);
+  });
+
   it(`hides the banner and stores consent after accept`, () => {
     clearConsent();
     const { result } = renderHook(useCookieBannerState);

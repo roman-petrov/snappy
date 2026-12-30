@@ -26,7 +26,12 @@ export const useSignInState = () => {
     request: async () => r.auth.sendVerificationEmail(email, AppBase.verifyCallbackUrl),
   });
 
+  const submitDisabled = loading || password === ``;
+
   const submit = () => {
+    if (submitDisabled) {
+      return;
+    }
     if (!Email.valid(email)) {
       setError(`invalidEmail`);
 
@@ -52,7 +57,7 @@ export const useSignInState = () => {
         return;
       }
       void go(Routes.$.home, { instant: true });
-    });
+    }).catch(() => setError(`unknownError`));
   };
 
   const back = () => {
@@ -60,8 +65,6 @@ export const useSignInState = () => {
     setError(undefined);
     setResendError(undefined);
   };
-
-  const submitDisabled = loading || password === ``;
 
   return {
     back,

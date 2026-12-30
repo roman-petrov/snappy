@@ -16,7 +16,7 @@ export const useTextInputState = ({
   onChange,
   ...textAreaRest
 }: TextInputProps) => {
-  const { listening, speechSupported, start, stop } = useSpeechRecognition();
+  const { error, listening, speechSupported, start, stop } = useSpeechRecognition();
   const isMobile = useIsMobile();
   const maxLines = maxLinesProp ?? (isMobile ? 4 : 8);
   const [focused, setFocused] = useState(false);
@@ -38,6 +38,19 @@ export const useTextInputState = ({
   const setInputFocused = () => setFocused(true);
   const active = focused || listening;
 
+  const speechErrorKey =
+    error === undefined
+      ? undefined
+      : error === `not-allowed` || error === `service-not-allowed`
+        ? (`textInput.voiceDenied` as const)
+        : error === `audio-capture`
+          ? (`textInput.voiceMicUnavailable` as const)
+          : error === `no-speech`
+            ? (`textInput.voiceNoSpeech` as const)
+            : error === `network`
+              ? (`textInput.voiceNetwork` as const)
+              : (`textInput.voiceFailed` as const);
+
   const textArea: TextAreaProps = {
     ...textAreaRest,
     collapsed: !active,
@@ -58,5 +71,5 @@ export const useTextInputState = ({
     tag: micTag,
   };
 
-  return { afterMic, glass, listening, micButton, speechSupported, textArea };
+  return { afterMic, glass, listening, micButton, speechErrorKey, speechSupported, textArea };
 };

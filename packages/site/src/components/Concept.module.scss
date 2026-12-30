@@ -1,0 +1,126 @@
+@use "../scss/layout" as *;
+
+.root {
+  display: grid;
+  grid-template-columns: 1fr 44%;
+  gap: 8%;
+  align-items: center;
+  padding: r(80) 4%;
+  color: paper-ink();
+  scroll-margin-top: r(76);
+}
+
+.root h2 {
+  @include type(850, clamp(r(34), 4.3vw, r(62)), 1, -0.065em);
+
+  margin: 0 0 r(28);
+  text-wrap: balance;
+}
+
+.root fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.root button,
+.root a {
+  @include type(600, clamp(r(16), 1.4vw, r(20)), 1.35, -0.02em);
+
+  display: flex;
+  gap: r(16);
+  align-items: center;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.root button {
+  width: 100%;
+  padding: r(18) 0;
+  color: paper-muted();
+  border-top: 1px solid paper-line-strong();
+}
+
+.root button svg {
+  flex: none;
+}
+
+.root button[aria-pressed="true"],
+.root button:hover {
+  color: paper-ink();
+}
+
+.root button[aria-pressed="true"] svg,
+.root a:hover {
+  color: landing-punch();
+}
+
+.root a {
+  @include type-size(r(16));
+
+  gap: r(6);
+  width: fit-content;
+  margin: r(22) 0 0;
+  text-decoration: underline;
+  text-underline-offset: r(5);
+}
+
+.root figure {
+  padding: 4%;
+  margin: 0;
+  background: landing-concept-paper();
+  box-shadow: landing-concept-shadow();
+  transform: rotate(3deg);
+}
+
+.root figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.root figcaption {
+  @include type(700, r(18), 1.3);
+
+  padding-top: 4%;
+  color: landing-concept-ink();
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root figure svg * {
+    transition: fill 0.42s ease;
+  }
+
+  .root button svg {
+    transition: transform 0.22s ease;
+  }
+
+  .root button:hover svg {
+    transform: scale(1.15);
+  }
+}
+
+@media (width<=760px) {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: r(28);
+    padding: r(28) 0 r(52);
+  }
+
+  .root > div {
+    width: 100%;
+  }
+
+  .root figure {
+    width: 88%;
+    max-width: r(380);
+  }
+
+  .root button {
+    padding: r(14) 0;
+  }
+}

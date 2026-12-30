@@ -1,11 +1,9 @@
 @use "pkg:@snappy/theme/core" as *;
 @use "pkg:@snappy/theme/tokens/tokens";
 
-$-max-width: r(1100);
-
 .root {
   @include desktop {
-    max-width: $-max-width;
+    max-width: tokens.column-width(r(1100));
     margin-inline: auto;
   }
 

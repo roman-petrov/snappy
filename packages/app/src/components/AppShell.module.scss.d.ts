@@ -1,0 +1,24 @@
+declare const __AppShell: {
+  readonly skip: "skip";
+  readonly shell: "shell";
+  readonly sidebar: "sidebar";
+  readonly scrim: "scrim";
+  readonly sidebarHead: "sidebarHead";
+  readonly brand: "brand";
+  readonly brandDot: "brandDot";
+  readonly sidebarClose: "sidebarClose";
+  readonly collapse: "collapse";
+  readonly sideNav: "sideNav";
+  readonly sideLink: "sideLink";
+  readonly sideBottom: "sideBottom";
+  readonly main: "main";
+  readonly topbar: "topbar";
+  readonly menuButton: "menuButton";
+  readonly topbarTitle: "topbarTitle";
+  readonly topbarActions: "topbarActions";
+  readonly content: "content";
+  readonly mobileNav: "mobileNav";
+  readonly mobileCompose: "mobileCompose";
+  readonly mobileLink: "mobileLink";
+};
+export default __AppShell;

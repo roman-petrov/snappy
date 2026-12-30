@@ -1,12 +1,9 @@
+/* stylelint-disable property-disallowed-list */
 @use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/material/chrome";
-@use "pkg:@snappy/theme/material/material" as material;
 @use "pkg:@snappy/theme/tokens/color";
 @use "pkg:@snappy/theme/tokens/layer";
-@use "pkg:@snappy/theme/tokens/space";
 
-$-header-height: r(56);
-$-fade: space.sm();
+$-header-height: r(52);
 
 .root {
   position: relative;
@@ -30,16 +27,8 @@ $-fade: space.sm();
       flex: 1;
       justify-content: center;
       min-height: 0;
-      padding-block-end: calc(#{$-header-height} + env(safe-area-inset-top, 0px));
+      padding-block-end: $-header-height;
     }
-  }
-
-  &-tab .header::before {
-    --header-surface-end: #{material.chrome-header-surface()};
-  }
-
-  &-tab .glass {
-    color: chrome.accent();
   }
 }
 
@@ -48,44 +37,17 @@ $-fade: space.sm();
 
   position: sticky;
   inset-block-start: 0;
-
-  &::before,
-  .glass {
-    mask-image: linear-gradient(#000 calc(100% - #{$-fade}), transparent);
-  }
-
-  &::before {
-    @include layer.behind;
-
-    --header-surface-end: #{material.surface-bg()};
-
-    position: absolute;
-    inset: 0;
-    inset-block-end: calc(-1 * #{$-fade});
-    content: "";
-    background-color: color.backdrop();
-    animation: header-surface 1ms linear both;
-    animation-timeline: scroll();
-    animation-range: r(32) r(80);
-  }
-
-  .glass {
-    @include layer.behind;
-
-    inset-block-end: calc(-1 * #{$-fade});
-    color: color.surface();
-    opacity: 0;
-    animation: header-glass 1ms linear both;
-    animation-timeline: scroll();
-    animation-range: r(16) r(64);
-  }
+  background-color: var(--page-header-bg, color-mix(in srgb, #{color.backdrop()} 92%, transparent));
+  background-image: var(--paper-grain);
+  border-bottom: 1px solid color-mix(in srgb, color.outline() 55%, transparent);
+  backdrop-filter: blur(10px);
 }
 
 .header-inner {
   position: relative;
   display: flex;
   align-items: center;
-  height: $-header-height;
+  height: var(--page-header-height, #{$-header-height});
 }
 
 .header-slot {
@@ -95,35 +57,9 @@ $-fade: space.sm();
   min-width: 0;
 }
 
-@keyframes header-surface {
-  from {
-    background-color: color.backdrop();
-  }
-
-  to {
-    background-color: var(--header-surface-end);
-  }
-}
-
-@keyframes header-glass {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 .section {
-  @include desktop {
-    padding-block-end: space.md();
-  }
-
   display: flex;
   flex-direction: column;
-  gap: space.md();
   width: 100%;
-  padding-block: space.sm() space.sm();
-  overflow-x: clip;
+  overflow-x: var(--page-overflow, clip);
 }

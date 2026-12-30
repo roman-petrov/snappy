@@ -15,5 +15,5 @@ export const useCookieBannerState = () => {
     setVisible(false);
   };
 
-  return { accept, visible };
+  return { accept, dismiss: () => setVisible(false), visible };
 };

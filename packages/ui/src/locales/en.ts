@@ -9,6 +9,11 @@ export const en = {
   page: { back: `Back` },
   passwordInput: { hidePassword: `Hide password`, showPassword: `Show password` },
   textInput: {
+    voiceDenied: `Microphone access was denied`,
+    voiceFailed: `Could not recognize speech`,
+    voiceMicUnavailable: `Microphone is unavailable`,
+    voiceNetwork: `No network for speech recognition`,
+    voiceNoSpeech: `Speech was not recognized`,
     voiceStart: `Tap to dictate`,
     voiceStop: `Tap the mic to stop`,
     voiceUnavailable: `Voice input is not available in this browser`,

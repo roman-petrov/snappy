@@ -11,13 +11,15 @@ export const useSettingsProfilePasswordState = () => {
   const [currentPassword, setCurrentPassword] = useState(``);
   const [newPassword, setNewPassword] = useState(``);
   const [confirmPassword, setConfirmPassword] = useState(``);
-  const { error, loading, setError, wrapSubmit } = useAsyncSubmit<string>();
-  const submitDisabled = loading || currentPassword === `` || !Password.valid(newPassword);
+  const { error: submitError, loading, setError, wrapSubmit } = useAsyncSubmit<string>();
+  const mismatch = confirmPassword !== `` && newPassword !== confirmPassword;
+  const error = mismatch ? `passwordMismatch` : submitError;
+
+  const submitDisabled =
+    loading || currentPassword === `` || !Password.valid(newPassword) || newPassword !== confirmPassword;
 
   const submit = () => {
-    if (newPassword !== confirmPassword) {
-      setError(`passwordMismatch`);
-
+    if (submitDisabled) {
       return;
     }
     void wrapSubmit(async () => {
@@ -28,7 +30,7 @@ export const useSettingsProfilePasswordState = () => {
         return;
       }
       void go(Routes.settings.profile.root, { replace: true });
-    });
+    }).catch(() => setError(`unknownError`));
   };
 
   return {

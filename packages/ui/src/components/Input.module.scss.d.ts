@@ -1,11 +1,11 @@
 declare const __Input: {
-  readonly slot: "slot";
-  readonly row: "row";
+  readonly root: "root";
   readonly label: "label";
   readonly surface: "surface";
+  readonly slot: "slot";
+  readonly row: "row";
+  readonly field: "field";
   readonly control: "control";
   readonly suffix: "suffix";
-  readonly hasValue: "hasValue";
-  readonly field: "field";
 };
 export default __Input;

@@ -91,6 +91,15 @@ const read = (base: string, frozen?: string): Location => {
   return { pathname: stripBase(base, window.location.pathname), search: window.location.search };
 };
 
+const urlLocation = (base: string, url: string): Location => {
+  const parsed = new URL(url, `http://local`);
+
+  return { pathname: stripBase(base, parsed.pathname), search: parsed.search };
+};
+
+const sameLocation = (location: Location | undefined, next: Location) =>
+  location?.pathname === next.pathname && location.search === next.search;
+
 const isRouteLeaf = (value: RouteNode): value is RouteLeaf =>
   `path` in value && `page` in value && _.isString(value.path) && _.isFunction(value.page);
 
@@ -237,21 +246,12 @@ const resolvePageState = (
   return _.isFunction(matched) ? { page: matched, params } : undefined;
 };
 
-const stackOnCommit = (
-  stackAfter: readonly NavigationEdge[],
-  from: string,
-  to: string,
-  toPath: string,
-  history: `push` | `replace`,
-): NavigationEdge[] => {
-  const edge: NavigationEdge = { from, history, to, toPath };
-
-  return history === `push`
+const stackOnCommit = (stackAfter: readonly NavigationEdge[], edge: NavigationEdge): NavigationEdge[] =>
+  edge.history === `push`
     ? [...stackAfter, edge]
     : stackAfter.length === 0
       ? [edge]
       : [...stackAfter.slice(0, -1), edge];
-};
 
 const writeHistory = (url: string, mode: `push` | `replace`) => {
   const method = mode === `push` ? `pushState` : `replaceState`;
@@ -300,7 +300,10 @@ const createRuntime = ({
     { instant = false, pop = false, replace = false, syntheticBack = false }: NavJob[`options`],
     url?: string,
   ) => {
-    if (from === to) {
+    if (
+      from === to &&
+      sameLocation(state.$location?.(), url === undefined ? read(state.base) : urlLocation(state.base, url))
+    ) {
       return;
     }
 
@@ -323,14 +326,17 @@ const createRuntime = ({
       return;
     }
 
-    const toPath =
-      url === undefined
-        ? (state.$location?.().pathname ?? home)
-        : stripBase(state.base, new URL(url, `http://local`).pathname);
-
+    const fromPath = state.$location?.().pathname ?? home;
+    const toPath = url === undefined ? fromPath : urlLocation(state.base, url).pathname;
     const top = state.stack.at(-1);
-    const back = pop || syntheticBack || (from === top?.to && to === top.from);
-    const stackAfter = back && from === top?.to && to === top.from ? state.stack.slice(0, -1) : state.stack;
+    const patternBack = from === top?.to && to === top.from;
+
+    const reversed =
+      patternBack &&
+      (pop || syntheticBack || top.fromPath === undefined || (top.toPath === fromPath && top.fromPath === toPath));
+
+    const back = pop || syntheticBack || reversed;
+    const stackAfter = reversed ? state.stack.slice(0, -1) : state.stack;
 
     const commit: TransitionCommit = (history = `push`) => {
       if (history === `silent`) {
@@ -360,7 +366,7 @@ const createRuntime = ({
       }
 
       writeHistory(url, history);
-      patch({ stack: stackOnCommit(stackAfter, from, to, toPath, history) });
+      patch({ stack: stackOnCommit(stackAfter, { from, fromPath, history, to, toPath }) });
       syncLocation();
     };
 
@@ -486,10 +492,12 @@ const createRuntime = ({
               return;
             }
 
-            const from = routePattern(pages, state.$location().pathname);
-            const to = routePattern(pages, read(state.base).pathname);
+            const location = state.$location();
+            const next = read(state.base);
+            const from = routePattern(pages, location.pathname);
+            const to = routePattern(pages, next.pathname);
 
-            if (from === to) {
+            if (from === to && sameLocation(location, next)) {
               syncLocation();
 
               return;

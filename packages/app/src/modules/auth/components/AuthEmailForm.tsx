@@ -42,14 +42,23 @@ export const AuthEmailForm = ({
   submitDisabled,
   submitTag,
 }: AuthEmailFormProps) => (
-  <AuthForm lead={sent ? sentLead : formLead} submit={send.onSend} title={sent ? sentTitle : formTitle}>
+  <AuthForm
+    footer={footer}
+    lead={sent ? sentLead : formLead}
+    submit={(submitDisabled ?? send.disabled) ? undefined : send.onSend}
+    title={sent ? sentTitle : formTitle}
+  >
     {sent ? (
-      <AuthEmailActions errorsKey={errorsKey} {...send} sendingLabel={sendingLabel}>
-        {footer}
-      </AuthEmailActions>
+      <AuthEmailActions errorsKey={errorsKey} {...send} sendingLabel={sendingLabel} />
     ) : (
       <>
-        <EmailInput label={emailLabel} onChange={setEmail} value={email} />
+        <EmailInput
+          disabled={send.loading}
+          invalid={send.error === `invalidEmail`}
+          label={emailLabel}
+          onChange={setEmail}
+          value={email}
+        />
         {children}
         <AuthEmailActions
           errorsKey={errorsKey}
@@ -59,9 +68,7 @@ export const AuthEmailForm = ({
           sendLabel={sendLabel}
           submit
           tag={submitTag}
-        >
-          {footer}
-        </AuthEmailActions>
+        />
       </>
     )}
   </AuthForm>

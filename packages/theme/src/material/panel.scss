@@ -1,53 +1,32 @@
 @use "pkg:@snappy/theme/tokens/animation";
 @use "pkg:@snappy/theme/tokens/color";
-@use "pkg:@snappy/theme/tokens/material";
-
-@function -mix-tone($color, $ratio) {
-  @return color-mix(in srgb, #{$color} $ratio, color.surface());
-}
-
-@function -tone($accent: null) {
-  @if $accent {
-    @return -mix-tone($accent, material.tone-accent());
-  }
-
-  @return -mix-tone(material.highlight(), material.tone-rim());
-}
-
-@function rim-border($fill) {
-  @return color-mix(in srgb, material.highlight() #{material.border-weight()}, $fill);
-}
 
 @function bg($accent: null) {
-  @return color-mix(in srgb, -tone($accent) #{material.fill()}, color.backdrop());
+  @if $accent {
+    @return color-mix(in srgb, #{$accent} 9%, color.surface());
+  }
+
+  @return color.surface();
 }
 
 @function bg-soft() {
-  @return color-mix(in srgb, bg() 50%, color.surface());
+  @return bg();
 }
 
 @function bg-glass($accent: null) {
-  @if $accent {
-    @return color-mix(in srgb, -tone($accent) #{material.fill()}, transparent);
-  }
-
-  @return color-mix(in srgb, color.surface() #{material.fill()}, transparent);
+  @return bg($accent);
 }
 
 @function border($accent: null) {
-  $fill: bg($accent);
-
   @if $accent {
-    $base: color-mix(in srgb, material.highlight() #{material.accent-border-highlight()}, rim-border($fill));
-
-    @return color-mix(in srgb, $accent #{material.accent-border-mix()}, $base);
+    @return color-mix(in srgb, #{$accent} 34%, color.outline());
   }
 
-  @return rim-border($fill);
+  @return color.outline();
 }
 
 @function border-soft() {
-  @return rim-border(bg-soft());
+  @return color-mix(in srgb, color.outline() 70%, color.surface());
 }
 
 @mixin panel-soft {

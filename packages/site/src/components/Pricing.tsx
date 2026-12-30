@@ -20,7 +20,6 @@ export const Pricing = () => (
           <Link link={{ href: `/terms` }} muted text={t(`pricing.terms`)} />
         </>
       }
-      color="accentIndigo"
       description={t(`pricing.hintText`)}
       icon={Wallet}
       title={t(`pricing.hintTitle`)}

@@ -10,15 +10,15 @@ export const Capabilities = () => (
     <div className={styles.grid}>
       {(
         [
-          { color: `accentViolet`, icon: Palette, key: `capabilities.images` },
-          { color: `accentIndigo`, icon: Image, key: `capabilities.photo` },
-          { color: `accentPlum`, icon: ScanText, key: `capabilities.recognize` },
-          { color: `accentPink`, icon: AudioLines, key: `capabilities.audio` },
-          { color: `accentPurple`, icon: PenLine, key: `capabilities.text` },
-          { color: `accentOrange`, icon: ListTodo, key: `capabilities.plan` },
+          { icon: Palette, key: `capabilities.images` },
+          { icon: Image, key: `capabilities.photo` },
+          { icon: ScanText, key: `capabilities.recognize` },
+          { icon: AudioLines, key: `capabilities.audio` },
+          { icon: PenLine, key: `capabilities.text` },
+          { icon: ListTodo, key: `capabilities.plan` },
         ] as const
-      ).map(({ color, icon, key }) => (
-        <Tile color={color} description={t(`${key}.desc`)} icon={icon} key={key} title={t(`${key}.title`)} />
+      ).map(({ icon, key }) => (
+        <Tile description={t(`${key}.desc`)} icon={icon} key={key} title={t(`${key}.title`)} />
       ))}
     </div>
   </Section>

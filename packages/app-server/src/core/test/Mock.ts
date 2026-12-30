@@ -8,6 +8,30 @@ const feedMethods = () => ({ create: vi.fn(), image: vi.fn(), list: vi.fn(), pat
 const paymentLogCreate = () => vi.fn();
 const userSettingsMethods = () => ({ read: vi.fn(), update: vi.fn() });
 
+const taskMethods = () => ({
+  addArtifact: vi.fn(),
+  addCost: vi.fn(),
+  addEvent: vi.fn(),
+  addHuman: vi.fn(),
+  addMessage: vi.fn(),
+  answerHuman: vi.fn(),
+  artifacts: vi.fn(),
+  cancelHumans: vi.fn(),
+  countOpenChildren: vi.fn(),
+  create: vi.fn(),
+  createProject: vi.fn(),
+  find: vi.fn(),
+  findHuman: vi.fn(),
+  findProject: vi.fn(),
+  listBoardUpdates: vi.fn(),
+  listChildren: vi.fn(),
+  listHumans: vi.fn(),
+  listProjects: vi.fn(),
+  listRoot: vi.fn(),
+  messages: vi.fn(),
+  update: vi.fn(),
+});
+
 const withLive = <T extends object>(factory: () => T) =>
   Object.assign(vi.fn(factory), { live: vi.fn(() => () => undefined) });
 
@@ -34,6 +58,7 @@ const createDb = (): Db => {
       succeededAmount: vi.fn(),
     },
     settings: withLive(userSettingsMethods),
+    tasks: vi.fn(taskMethods),
     user,
   };
 };

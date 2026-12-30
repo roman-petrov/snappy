@@ -1,5 +1,5 @@
 declare const __Tabs: {
   readonly tabs: "tabs";
-  readonly stretch: "stretch";
+  readonly tab: "tab";
 };
 export default __Tabs;

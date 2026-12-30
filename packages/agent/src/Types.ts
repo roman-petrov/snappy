@@ -1,4 +1,4 @@
-import type { AiChatMessage, AiChatModel } from "@snappy/ai";
+import type { AiChatMessage, AiChatModel, AiChatUserContent, AiReasoningEffort } from "@snappy/ai";
 import type { StructuredPrompt } from "@snappy/core";
 import type { Locale } from "@snappy/intl";
 
@@ -16,12 +16,14 @@ export type AgentCreateInput = {
   idleAfterSuccess?: boolean;
   locale: Locale;
   maxRounds: number;
+  onCost?: (costRub: number) => Promise<void> | void;
+  reasoningEffort?: AiReasoningEffort;
   systemPrompt: StructuredPrompt;
   tools: (context: AgentToolsContext) => Record<string, AgentToolGroup>;
 };
 
 export type AgentRun = {
-  appendUserText: (text: string) => void;
+  appendUserText: (text: AiChatUserContent) => void;
   done: Promise<{ error?: unknown; messages: AiChatMessage[]; reason: AgentStopReason }>;
   stop: () => void;
 };

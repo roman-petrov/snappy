@@ -10,7 +10,7 @@ const config: KnipConfig = {
   workspaces: {
     ".": {
       entry: [`auth.ts`, `cspell.config.js`, `eslint.rules.config.js`, `stylelint.config.js`],
-      ignoreDependencies: [`actions-up`, `@snappy/coder-cli`, `drizzle-kit`, `pg`],
+      ignoreDependencies: [`actions-up`, `drizzle-kit`, `pg`],
     },
     "packages/admin": { entry: [`index.html`], ignoreDependencies: [`@snappy/theme`, `react-dom`] },
     "packages/ai-stream": { ignoreDependencies: [`@fontsource/google-sans-code`, `@snappy/theme`] },
@@ -18,10 +18,7 @@ const config: KnipConfig = {
       entry: [`index.html`, `Dev.ts`],
       ignoreDependencies: [`@snappy/theme`, `@types/react-dom`, `react-dom`],
     },
-    "packages/app": {
-      entry: [`index.html`, `src/modules/snappy/presets/**/Preset.ts`],
-      ignoreDependencies: [`@snappy/theme`],
-    },
+    "packages/app": { entry: [`index.html`], ignoreDependencies: [`@snappy/theme`] },
     "packages/app-router": { ignoreDependencies: [`@snappy/theme`] },
     "packages/app-server": { entry: [`src/core/test/**/*.ts`] },
     "packages/do": {
@@ -43,12 +40,12 @@ const config: KnipConfig = {
       entry: [`src/bin/Build.ts`, `src/widgets/**/client/index.html`, `src/widgets/**/client/main.tsx`],
       ignoreDependencies: [`@fontsource/jetbrains-mono`, `@snappy/theme`],
     },
+    "packages/sdk": { ignoreDependencies: [`@snappy/theme`] },
     "packages/site": {
       entry: [`index.html`, `src/entry-server.tsx`, `src/pages/*.tsx`],
-      ignoreDependencies: [`@snappy/theme`, `react-dom`],
+      ignoreDependencies: [`@snappy/theme`],
     },
     "packages/site-server": { ignoreUnresolved: [`#site-ssr`] },
-    "packages/snappy": { entry: [`src/tools/*Tool.ts`] },
   },
 };
 

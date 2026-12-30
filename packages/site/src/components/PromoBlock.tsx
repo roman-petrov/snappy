@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { _ } from "@snappy/core";
-import { PageNarrow, Text } from "@snappy/ui";
+import { Text } from "@snappy/ui";
 
 import styles from "./PromoBlock.module.scss";
 
@@ -25,11 +25,11 @@ export const PromoBlock = ({
   titleTypography,
 }: PromoBlockProps) => (
   <section className={_.cn(styles.root, bordered && styles.bordered)}>
-    <Text as={as} cn={styles.title} text={title} typography={titleTypography} />
-    <PageNarrow>
-      <Text as="p" text={lead} typography="large" />
-    </PageNarrow>
-    <div className={styles.actions}>{actions}</div>
-    {note === undefined ? undefined : <Text as="p" cn={styles.note} text={note} typography="caption" />}
+    <div className={styles.copy}>
+      <Text as={as} cn={styles.title} text={title} typography={titleTypography} />
+      <Text as="p" cn={styles.lead} text={lead} typography="large" />
+      <div className={styles.actions}>{actions}</div>
+      {note === undefined ? undefined : <Text as="p" cn={styles.note} text={note} typography="caption" />}
+    </div>
   </section>
 );

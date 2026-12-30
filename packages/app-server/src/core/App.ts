@@ -1,10 +1,12 @@
 /* eslint-disable functional/no-expression-statements */
 import type { ServerApp } from "@snappy/server-module";
 
+import { Ai } from "@snappy/ai";
 import { Config, ConfigValues } from "@snappy/config";
 import { Db } from "@snappy/db";
 import { Payment } from "@snappy/payment";
 import { Rpc } from "@snappy/rpc/server";
+import { type TaskServerPlugin, TaskService } from "@snappy/tasks";
 
 import { Balance } from "./Balance";
 import { BalancePayment } from "./BalancePayment";
@@ -16,17 +18,30 @@ import { PaymentLog } from "./PaymentLog";
 import { RpcContract } from "./RpcContract";
 import { Session } from "./Session";
 import { SharedConfig } from "./SharedConfig";
+import { TaskBilling } from "./TaskBilling";
+import { TaskRpc } from "./Tasks";
 import { UserSettings } from "./UserSettings";
 
-export type AppConfig = { app: ServerApp };
+export type AppConfig = { app: ServerApp; plugins?: readonly TaskServerPlugin[] };
 
-export const App = async ({ app }: AppConfig) => {
+export const App = async ({ app, plugins = [] }: AppConfig) => {
   const db = Db(Config.dbUrl());
   const balance = Balance(db);
   const config = SharedConfig();
-  const settings = UserSettings(db);
+  const settings = UserSettings(db, plugins);
   const feed = Feed(db);
   const betterAuth = BetterAuth({ balance, db });
+
+  const taskService = TaskService({
+    ai: Ai({ aiTunnelKey: Config.aiTunnelKey() }),
+    aiForKey: aiTunnelKey => Ai({ aiTunnelKey }),
+    allowLocalProject: !ConfigValues.production() || process.env[`SNAPPY_LOCAL`] === `1`,
+    billing: TaskBilling({ balance, db }),
+    db,
+    plugins,
+  });
+
+  const tasks = TaskRpc(taskService);
 
   const payment = Payment({
     credentials: {
@@ -53,7 +68,7 @@ export const App = async ({ app }: AppConfig) => {
 
   Rpc.mount(app, RpcContract, {
     context: async ({ req }) => Session.context(betterAuth, req.headers, db),
-    modules: { balance, billing, config, feed, settings },
+    modules: { balance, billing, config, feed, settings, tasks },
     userId: ({ dbUser }) => dbUser.id,
   });
 

@@ -5,7 +5,7 @@ import styles from "./Footer.module.scss";
 
 export const Footer = () => (
   <footer className={styles.footer}>
-    <Text as="p" cn={styles.tagline} text={t(`footer.tagline`)} typography="body" />
+    <Text as="p" cn={styles.tagline} text={t(`footer.tagline`)} typography="bodySm" />
     <div className={styles.bottom}>
       <div className={styles.meta}>
         <Text as="p" cn={styles.rights} text={t(`footer.rights`)} typography="caption" />

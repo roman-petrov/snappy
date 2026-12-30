@@ -10,5 +10,8 @@
     "@snappy/s3-core": "workspace:*",
     "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11"
   }
 }

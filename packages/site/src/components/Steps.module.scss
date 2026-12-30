@@ -1,22 +1,33 @@
-@use "pkg:@snappy/theme/primitives";
-@use "pkg:@snappy/theme/tokens/space";
-@use "../scss/layout";
+/* stylelint-disable property-disallowed-list */
+@use "../scss/layout" as *;
 
 .steps {
-  @include layout.reset-list;
+  @include reset-list;
 
   display: grid;
-  gap: space.md();
+  gap: r(10);
 }
 
 .steps li {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: space.sm();
+  grid-template-columns: r(28) minmax(0, 1fr);
+  gap: r(12);
   align-items: center;
+  padding-bottom: r(10);
+  font: paper-font(500, r(14), 1.45);
+
+  &:not(:last-child) {
+    border-bottom: 1px solid paper-line();
+  }
 }
 
 .marker {
-  @include primitives.grid-center;
-  @include primitives.circle(space.xl());
+  @include center-icon;
+
+  width: r(28);
+  height: r(28);
+  font: paper-font(700, r(11), 1);
+  color: landing-accent();
+  background: color-mix(in srgb, landing-accent() 12%, transparent);
+  border-radius: r(8);
 }

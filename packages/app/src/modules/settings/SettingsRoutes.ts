@@ -7,6 +7,7 @@ import {
   SettingsModelsSpeech,
   SettingsModelsVision,
   SettingsModelsWebSearch,
+  SettingsPlugins,
   SettingsProfile,
   SettingsProfilePassword,
   SettingsTheme,
@@ -22,6 +23,7 @@ export const SettingsRoutes = {
     vision: { page: SettingsModelsVision, path: `settings/models/vision` },
     webSearch: { page: SettingsModelsWebSearch, path: `settings/models/web-search` },
   },
+  plugins: { page: SettingsPlugins, path: `settings/plugins` },
   profile: {
     password: { page: SettingsProfilePassword, path: `settings/profile/password` },
     root: { page: SettingsProfile, path: `settings/profile` },

@@ -1,10 +1,12 @@
+@use "../scss/layout" as *;
 @use "pkg:@snappy/theme/primitives";
-@use "pkg:@snappy/theme/tokens/radius";
-@use "pkg:@snappy/theme/tokens/tokens";
 
 .badge {
   @include primitives.inline-row-center;
-  @include primitives.square(tokens.field-height());
+  @include yellow-mark(r(8));
+  @include stamp-shadow(14%);
 
-  border-radius: radius.md();
+  flex: 0 0 auto;
+  width: r(30);
+  height: r(30);
 }

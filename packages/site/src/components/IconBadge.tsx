@@ -1,12 +1,11 @@
-import { _ } from "@snappy/core";
-import { $, type Color, Icon } from "@snappy/ui";
+import { Icon } from "@snappy/ui";
 
 import styles from "./IconBadge.module.scss";
 
-export type IconBadgeProps = { color: Color; icon: Icon };
+export type IconBadgeProps = { icon: Icon };
 
-export const IconBadge = ({ color, icon }: IconBadgeProps) => (
-  <span className={_.cn(styles.badge, $.bg(color), $.color(`inverse`))}>
+export const IconBadge = ({ icon }: IconBadgeProps) => (
+  <span className={styles.badge}>
     <Icon icon={icon} size="md" />
   </span>
 );

@@ -2,6 +2,7 @@
 /* eslint-disable functional/no-expression-statements */
 /* eslint-disable functional/no-let */
 /* eslint-disable functional/no-loop-statements */
+/* eslint-disable functional/no-try-statements */
 import { Timer } from "@snappy/core";
 
 import type { SpeechRecognizer } from "./Types";
@@ -12,6 +13,8 @@ export const SpeechRecognizerMobile: SpeechRecognizer = recognition => options =
   let previousResultWasFinalOnly = false;
   let stopRequested = false;
   let running = false;
+  let starting = false;
+  let failed = false;
   const pending: { promise?: Promise<void>; resolve?: () => void } = {};
 
   const concatTranscripts = (...parts: string[]) =>
@@ -35,10 +38,23 @@ export const SpeechRecognizerMobile: SpeechRecognizer = recognition => options =
 
     return concatTranscripts(base, extra);
   };
+
+  const begin = () => {
+    previousResultWasFinalOnly = false;
+    starting = true;
+    try {
+      recognition.start();
+    } catch {
+      starting = false;
+      failed = true;
+      options.onError?.(`failed`);
+    }
+  };
+
   recognition.continuous = false;
   recognition.interimResults = true;
   recognition.lang = options.lang === `ru` ? `ru-RU` : `en-US`;
-  recognition.onresult = (event: SpeechRecognitionEvent) => {
+  recognition.addEventListener(`result`, event => {
     const currentIndex = event.resultIndex;
     let interim = ``;
     let finalChunk = ``;
@@ -63,17 +79,24 @@ export const SpeechRecognizerMobile: SpeechRecognizer = recognition => options =
     accumulatedFinals = concatTranscripts(accumulatedFinals, finalChunk);
     lastInterim = interim;
     options.onText(concatTranscripts(accumulatedFinals, interim));
-  };
-  recognition.onstart = () => {
+  });
+  recognition.addEventListener(`start`, () => {
+    starting = false;
     running = true;
-  };
-  recognition.onend = () => {
-    running = false;
     if (stopRequested) {
-      stopRequested = false;
+      recognition.stop();
+    }
+  });
+  recognition.addEventListener(`error`, event => {
+    failed = true;
+    options.onError?.(event.error);
+  });
+  recognition.addEventListener(`end`, () => {
+    starting = false;
+    running = false;
+    if (failed || stopRequested) {
+      options.onEnd?.();
       pending.resolve?.();
-      pending.resolve = undefined;
-      pending.promise = undefined;
 
       return;
     }
@@ -83,27 +106,25 @@ export const SpeechRecognizerMobile: SpeechRecognizer = recognition => options =
       options.onText(accumulatedFinals);
     }
     Timer.timeout(() => {
-      if (!running && !stopRequested) {
-        recognition.start();
+      if (!running && !starting && !stopRequested && !failed) {
+        begin();
       }
     });
-  };
-  recognition.start();
+  });
+  begin();
 
   return async () => {
     if (pending.promise !== undefined) {
       return pending.promise;
     }
+    stopRequested = true;
+    if (!running && !starting) {
+      return;
+    }
     pending.promise = new Promise(resolve => {
       pending.resolve = resolve;
-      stopRequested = true;
       if (running) {
         recognition.stop();
-      } else {
-        stopRequested = false;
-        pending.resolve = undefined;
-        pending.promise = undefined;
-        resolve();
       }
     });
 

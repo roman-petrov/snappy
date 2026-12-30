@@ -1,16 +1,13 @@
-import type { AiModelItem, AiModelType } from "@snappy/ai";
+import type { ModelPurpose } from "@snappy/ai/model";
 
-import { useSettingsModelsBaseState } from "./SettingsModelsBase.state";
-import { SettingsModelsBaseView } from "./SettingsModelsBase.view";
+import { t } from "../../../core";
+import { SettingsModelsList } from "./SettingsModelsList";
+import { SettingsShell } from "./SettingsShell";
 
-export type SettingsModelsBaseProps = {
-  modelFilter?: (model: AiModelItem) => boolean;
-  modelType: AiModelType;
-  settingsField:
-    `llmChatModel` | `llmImageModel` | `llmSpeechRecognitionModel` | `llmVisionModel` | `llmWebSearchModel`;
-  title: string;
-};
+export type SettingsModelsBaseProps = { purpose: ModelPurpose; title: string };
 
-export const SettingsModelsBase = (props: SettingsModelsBaseProps) => (
-  <SettingsModelsBaseView {...useSettingsModelsBaseState(props)} />
+export const SettingsModelsBase = ({ purpose, title }: SettingsModelsBaseProps) => (
+  <SettingsShell back lead={t(`settings.models.availability.lead`)} title={title}>
+    <SettingsModelsList purpose={purpose} />
+  </SettingsShell>
 );

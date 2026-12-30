@@ -95,6 +95,18 @@ export const Motion = () => {
       pin(element, start);
     }
 
+    if (typeof window !== `undefined` && window.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches) {
+      tick?.(1);
+      for (const { after, element, end } of targets) {
+        pin(element, end);
+        after?.(element);
+      }
+      if (confirm) {
+        Vibrate.trigger(`confirm`);
+      }
+
+      return;
+    }
     const animations = targets.map(({ element, end, start }) =>
       element.animate([frameKeyframe(start), frameKeyframe(end)], { duration: duration ?? baseDuration, easing, fill }),
     );

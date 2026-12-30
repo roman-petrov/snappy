@@ -59,3 +59,21 @@ codestral
 промпт
 стримом
 стриминга
+
+// Workspace
+opencode
+topbar
+noninteractive
+// Russian workspace
+скиллы
+скилла
+ревьюер
+WINDIR
+PROGRAMDATA
+PATHEXT
+bunx
+pytest
+
+// SQL
+datname
+tablename

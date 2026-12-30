@@ -1,23 +1,62 @@
-@use "pkg:@snappy/theme/primitives";
-@use "pkg:@snappy/theme/tokens/space";
-@use "pkg:@snappy/theme/tokens/color";
-@use "pkg:@snappy/theme/tokens/radius";
-@use "../scss/layout";
+/* stylelint-disable property-disallowed-list */
+@use "../scss/layout" as *;
 
 .pills {
-  @include layout.reset-list;
-
-  display: flex;
-  flex-wrap: wrap;
-  gap: space.sm();
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 r(26);
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .pill {
-  @include primitives.inline-row;
+  display: flex;
+  gap: r(12);
+  align-items: center;
+  min-height: r(54);
+  padding: r(9) r(4);
+  font: paper-font(550, r(15), 1.35);
+  color: paper-ink();
+  text-decoration: none;
+  border-bottom: 1px solid paper-line-strong();
+}
 
-  gap: space.sm();
-  padding: space.sm() space.md();
-  background: color.surface();
-  border: 1px solid color.outline();
-  border-radius: radius.lg();
+.pill svg {
+  flex: none;
+  color: landing-punch();
+}
+
+.pill > svg:last-child {
+  margin-left: auto;
+  color: paper-muted();
+}
+
+.pill:hover,
+.pill:focus-visible {
+  color: landing-punch();
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pill,
+  .pill > svg {
+    transition:
+      color 0.15s ease,
+      transform 0.18s ease;
+  }
+
+  .pill:hover > svg:last-child {
+    color: landing-punch();
+    transform: translate(r(2), r(-2));
+  }
+}
+
+@media (width<=640px) {
+  .pills {
+    grid-template-columns: 1fr;
+  }
+
+  .pill {
+    min-height: r(48);
+  }
 }

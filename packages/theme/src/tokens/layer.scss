@@ -6,6 +6,10 @@ $-global: (
   fade: 20,
   chrome: 30,
   overlay: 40,
+  drawer-scrim: 40,
+  drawer: 50,
+  skip: 80,
+  tooltip: 2147483646,
 );
 
 @function -level($name) {
@@ -38,4 +42,20 @@ $-global: (
 
 @mixin behind {
   z-index: -1;
+}
+
+@mixin drawer-scrim {
+  z-index: -level(drawer-scrim);
+}
+
+@mixin drawer {
+  z-index: -level(drawer);
+}
+
+@mixin skip {
+  z-index: -level(skip);
+}
+
+@mixin tooltip {
+  z-index: -level(tooltip);
 }

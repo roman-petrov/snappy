@@ -1,0 +1,63 @@
+/* stylelint-disable property-disallowed-list */
+@use "../scss/layout" as *;
+
+.track {
+  display: flex;
+  gap: r(22);
+  align-items: center;
+  align-self: center;
+  justify-content: space-evenly;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 r(32);
+  overflow: auto;
+  color: landing-ticker-ink();
+  scrollbar-width: none;
+  background: landing-ticker-bg();
+  box-shadow: 0 0 0 100vmax landing-ticker-bg();
+  clip-path: inset(0 -100vmax);
+  transform: rotate(-1.6deg);
+}
+
+.track a {
+  display: inline-flex;
+  gap: r(10);
+  align-items: center;
+  padding: r(22) 0;
+  font: paper-font(750, clamp(r(15), 1.45vw, r(22)), 1);
+  color: inherit;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.track a:hover {
+  text-decoration: underline;
+  text-underline-offset: r(5);
+}
+
+.track a:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: r(-3);
+}
+
+@media (width<1040px) {
+  .track {
+    gap: r(30);
+    justify-content: flex-start;
+  }
+
+  .track a {
+    padding: r(16) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track svg {
+    transition: transform 0.22s ease;
+  }
+
+  .track a:hover svg {
+    transform: rotate(-10deg) scale(1.12);
+  }
+}

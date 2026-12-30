@@ -1,5 +1,4 @@
 import { useRouterGo, useRouterQuery } from "@snappy/app-router";
-import { _ } from "@snappy/core";
 import { Copy } from "@snappy/platform";
 import { CircleAlert, Clock } from "lucide-react";
 
@@ -8,7 +7,7 @@ import type { BillingResultSupportProps } from "./BillingResultSupport";
 import { AppConfig } from "../../../AppConfig";
 import { Routes } from "../../../Routes";
 
-export const useBillingResultSupportState = ({ kind, start = _.noop }: BillingResultSupportProps) => {
+export const useBillingResultSupportState = ({ kind, start }: BillingResultSupportProps) => {
   const go = useRouterGo();
   const query = useRouterQuery();
   const details = query.toString();

@@ -1,62 +1,104 @@
-@use "pkg:@snappy/theme/material/icon-button";
+/* stylelint-disable property-disallowed-list */
+@use "pkg:@snappy/theme/core";
 @use "pkg:@snappy/theme/tokens/animation";
-@use "pkg:@snappy/theme/tokens/color";
-@use "pkg:@snappy/theme/tokens/icon-size";
-@use "pkg:@snappy/theme/tokens/radius";
-@use "pkg:@snappy/theme/tokens/space";
 @use "pkg:@snappy/theme/primitives";
 
-$-motion: animation.sharp-md();
+$-box: core.r(18);
 
 .root {
   display: flex;
-  gap: space.md();
+  gap: 8px;
   align-items: flex-start;
+  min-width: 0;
 }
 
 .control {
-  @include icon-button.touch;
-
-  flex-shrink: 0;
-}
-
-.box {
-  @include primitives.square(icon-size.md());
-
   position: relative;
   display: inline-flex;
-  flex-shrink: 0;
+  flex: none;
   align-items: center;
   justify-content: center;
-  background: color.surface();
-  border: 1px solid color.outline();
-  border-radius: radius.xs();
-  transition:
-    background-color $-motion,
-    border-color $-motion;
+  width: 44px;
+  min-height: 44px;
+  margin: -11px -10px -11px -12px;
+  border-radius: 8px;
 
-  &[data-disabled] {
-    opacity: 0.5;
+  &:focus-visible {
+    outline: 2px solid var(--ui-focus, var(--paper-blue, #354fd6));
+    outline-offset: -3px;
   }
 
-  &.checked {
-    background: color.primary();
-    border-color: color.primary();
+  @media (hover: hover) {
+    &:hover:not(:disabled) .box {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-focus, #354fd6) 8%, transparent);
 
-    .icon {
-      opacity: 1;
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1.05);
+      }
     }
   }
 
-  .icon {
-    opacity: 0;
-    transition: opacity $-motion;
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.52;
   }
+}
+
+.box {
+  @include primitives.square($-box);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  color: #fff;
+  background: var(--ui-checkbox-off, var(--paper-surface));
+  border: 1px solid var(--paper-line-strong);
+  border-radius: 5px;
+  transition: transform var(--motion-return);
+
+  &[data-disabled] {
+    opacity: 0.52;
+  }
+
+  &.checked {
+    background: var(--ui-action, var(--paper-blue));
+    border-color: var(--ui-action, var(--paper-blue));
+
+    .icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+.icon {
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.55) rotate(-12deg);
+  transition:
+    opacity animation.sharp-sm(),
+    transform var(--motion-return);
 }
 
 .label {
   flex: 1;
-  color: color.text();
+  min-width: 0;
+  padding-top: 1px;
+  color: var(--paper-ink);
   text-align: start;
-  opacity: 0.7;
+  cursor: pointer;
+}
+
+@include core.reduced-motion {
+  .box,
+  .icon {
+    transition: none;
+  }
+
+  .icon {
+    transform: none;
+  }
 }

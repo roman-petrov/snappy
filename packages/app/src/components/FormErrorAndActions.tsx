@@ -9,7 +9,11 @@ export type FormErrorAndActionsProps = { children: ReactNode; error: string };
 
 export const FormErrorAndActions = ({ children, error }: FormErrorAndActionsProps) => (
   <div className={styles.root}>
-    {error === `` ? undefined : <ErrorAlert text={error} />}
+    {error === `` ? undefined : (
+      <div role="alert">
+        <ErrorAlert text={error} />
+      </div>
+    )}
     <FormActions>{children}</FormActions>
   </div>
 );

@@ -4,18 +4,34 @@ import { Platform, Vibrate } from "@snappy/platform";
 
 import type { TapProps } from "./Tap";
 
+import { useTapHint } from "./TapHint.state";
+
 export const useTapState = ({
+  ariaChecked,
+  ariaControls,
+  ariaCurrent,
+  ariaExpanded,
+  ariaHidden,
+  ariaKeyShortcuts,
+  ariaLabel,
+  ariaLabelledBy,
+  ariaPressed,
+  buttonRef,
   children,
   cn = ``,
+  customTip = false,
   disabled = false,
   keepFocus = false,
   link,
   onClick,
+  role,
   submit = false,
+  tabIndex,
   tag,
   tip,
   vibrate,
 }: TapProps) => {
+  const hint = useTapHint(customTip && !disabled && Boolean(tip));
   const go = useRouterGo();
   const href = useRouterHref();
   const isExternal = _.isObject(link);
@@ -55,18 +71,33 @@ export const useTapState = ({
       : undefined;
 
   return {
+    ariaChecked,
+    ariaControls,
+    ariaCurrent,
+    ariaExpanded,
+    ariaHidden,
+    ariaKeyShortcuts,
+    ariaLabel,
+    ariaLabelledBy,
+    ariaPressed,
     buttonOnClick,
+    buttonRef,
     children,
     cn,
+    customTip,
     disabled,
+    hint,
     linkHref,
     linkRelationship,
     linkTarget,
     onLinkClick,
     pointerDown,
     renderAsLink,
+    role,
     submit,
+    tabIndex,
     tag,
-    title: tip,
+    tip: customTip ? tip : undefined,
+    title: customTip ? undefined : tip,
   };
 };

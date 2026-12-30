@@ -1,4 +1,3 @@
-import type { AiHttpConfig } from "../AiHttp";
 import type {
   AiImageAspectRatio,
   AiImageBytesResult,
@@ -13,7 +12,6 @@ import type {
 import type { AiModelEntry } from "./Entry";
 
 import { AiConstants } from "../AiConstants";
-import { AiImages } from "../AiImages";
 import { ModelEntry } from "./ModelEntry";
 
 export type AiImageModel = CatalogImage & {
@@ -38,21 +36,11 @@ export const ModelImage = (props: {
   imageResolutions?: readonly AiImageResolution[];
   imageSizes: readonly AiImageSize[];
   name: string;
-}): CatalogImage & { of: (http: AiHttpConfig) => AiImageModel } => {
-  const imageMeta = {
-    defaultImageSize: props.imageSizes[0] ?? AiConstants.defaults.imageSize,
-    imageAspectRatios: props.imageAspectRatios ?? [],
-    imageConfigKind: props.imageConfigKind ?? `gpt`,
-    imageResolutions: props.imageResolutions ?? [],
-    imageSizes: props.imageSizes,
-  };
-
-  const entry = ModelEntry.bind(`image`, props, (http, catalog) => ({
-    ...catalog,
-    ...imageMeta,
-    edit: async (input: AiImageEditInput) => AiImages.edit(http, props.name, input),
-    generate: async (input: AiImageGenerateInput) => AiImages.generate(http, props.name, input),
-  }));
-
-  return { ...entry, ...imageMeta };
-};
+}): CatalogImage => ({
+  ...ModelEntry.catalog(`image`, props),
+  defaultImageSize: props.imageSizes[0] ?? AiConstants.defaults.imageSize,
+  imageAspectRatios: props.imageAspectRatios ?? [],
+  imageConfigKind: props.imageConfigKind ?? `gpt`,
+  imageResolutions: props.imageResolutions ?? [],
+  imageSizes: props.imageSizes,
+});

@@ -1,0 +1,105 @@
+/* stylelint-disable property-disallowed-list */
+@use "../../../styles/paper" as *;
+@use "pkg:@snappy/theme/tokens/typography";
+@use "pkg:@snappy/theme/tokens/workspace";
+
+.scroll {
+  @include page-scroll;
+
+  scrollbar-color: workspace.token(line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1072px;
+  padding: workspace.token(page-top) workspace.token(page-inset) 48px;
+  margin: 0 auto;
+}
+
+.page-title {
+  @include paper-heading;
+}
+
+.sub-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 640;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  @include typography.body-sm;
+
+  margin: 0;
+  color: workspace.token(muted);
+}
+
+.content:not(:has([data-overview], [data-catalog])) {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.back-button {
+  @include square-hit(40px);
+  @include hover-surface;
+  @include accent-focus;
+
+  color: workspace.token(muted);
+  cursor: pointer;
+  border-radius: var-ref(radius, control);
+}
+
+@media (width <= 767px) {
+  .inner {
+    gap: 12px;
+    padding: 20px 16px 32px;
+
+    input {
+      font-size: 16px;
+    }
+  }
+
+  .back-button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back-button svg {
+    transition: transform var-ref(motion, return);
+  }
+
+  .back-button:is(:focus-visible, :hover) svg {
+    transform: translateX(-2px);
+  }
+
+  .page-title,
+  .lead,
+  .content:not(:has(> [data-overview], > [data-catalog])) {
+    animation: arrive var-ref(motion, enter) backwards;
+  }
+
+  .content {
+    animation-delay: 60ms;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

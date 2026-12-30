@@ -5,7 +5,6 @@
     "": {
       "dependencies": {
         "@snappy/app-server": "workspace:*",
-        "@snappy/coder-cli": "workspace:*",
         "@snappy/config": "workspace:*",
         "@snappy/db": "workspace:*",
         "@snappy/do": "workspace:*",
@@ -135,13 +134,16 @@
         "@snappy/core": "workspace:*",
         "@snappy/intl": "workspace:*",
         "@snappy/platform": "workspace:*",
+        "@snappy/plugins": "workspace:*",
         "@snappy/router": "workspace:*",
         "@snappy/rpc": "workspace:*",
-        "@snappy/snappy": "workspace:*",
+        "@snappy/sdk": "workspace:*",
         "@snappy/store": "workspace:*",
+        "@snappy/tasks": "workspace:*",
         "@snappy/theme": "workspace:*",
         "@snappy/ui": "workspace:*",
         "@snappy/ui-core": "workspace:*",
+        "@snappy/workspace-examples": "workspace:*",
         "better-auth": "^1.7.32",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
@@ -189,6 +191,7 @@
         "@snappy/payment": "workspace:*",
         "@snappy/rpc": "workspace:*",
         "@snappy/server-module": "workspace:*",
+        "@snappy/tasks": "workspace:*",
         "@snappy/tunnel": "workspace:*",
         "@snappy/ui-core": "workspace:*",
         "better-auth": "^1.7.32",
@@ -216,42 +219,6 @@
       },
       "devDependencies": {
         "@types/dom-speech-recognition": "^0.0.12",
-      },
-    },
-    "packages/coder": {
-      "name": "@snappy/coder",
-      "version": "0.0.0",
-      "dependencies": {
-        "@snappy/agent": "workspace:*",
-        "@snappy/core": "workspace:*",
-      },
-    },
-    "packages/coder-cli": {
-      "name": "@snappy/coder-cli",
-      "version": "0.0.0",
-      "bin": {
-        "coder": "./src/main.ts",
-      },
-      "dependencies": {
-        "@snappy/ai": "workspace:*",
-        "@snappy/coder": "workspace:*",
-        "@snappy/coder-store": "workspace:*",
-        "@snappy/config": "workspace:*",
-        "@snappy/core": "workspace:*",
-        "@snappy/intl": "workspace:*",
-        "@snappy/node": "workspace:*",
-        "globby": "^17.0.0",
-      },
-    },
-    "packages/coder-store": {
-      "name": "@snappy/coder-store",
-      "version": "0.0.0",
-      "dependencies": {
-        "@snappy/agent": "workspace:*",
-        "@snappy/core": "workspace:*",
-        "@snappy/intl": "workspace:*",
-        "@snappy/node": "workspace:*",
-        "zod": "^4.6.7",
       },
     },
     "packages/config": {
@@ -283,6 +250,9 @@
         "@snappy/s3-core": "workspace:*",
         "better-auth": "^1.7.32",
         "drizzle-orm": "^0.45.4",
+      },
+      "devDependencies": {
+        "drizzle-kit": "^0.31.11",
       },
     },
     "packages/do": {
@@ -338,6 +308,7 @@
         "@snappy/core": "workspace:*",
         "@snappy/do": "workspace:*",
         "@snappy/node": "workspace:*",
+        "@snappy/plugins": "workspace:*",
         "@snappy/server": "workspace:*",
         "@snappy/server-module": "workspace:*",
         "@snappy/site-server": "workspace:*",
@@ -501,6 +472,26 @@
         "@snappy/core": "workspace:*",
       },
     },
+    "packages/sdk": {
+      "name": "@snappy/sdk",
+      "version": "0.0.0",
+      "dependencies": {
+        "@snappy/agent": "workspace:*",
+        "@snappy/ai": "workspace:*",
+        "@snappy/ai-stream": "workspace:*",
+        "@snappy/core": "workspace:*",
+        "@snappy/tasks": "workspace:*",
+        "@snappy/theme": "workspace:*",
+        "@snappy/ui": "workspace:*",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "zod": "^4.6.7",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.4",
+      },
+    },
     "packages/server": {
       "name": "@snappy/server",
       "version": "0.0.0",
@@ -513,6 +504,7 @@
         "@snappy/log": "workspace:*",
         "@snappy/metrics": "workspace:*",
         "@snappy/node": "workspace:*",
+        "@snappy/plugins": "workspace:*",
         "@snappy/server-module": "workspace:*",
         "@snappy/site-server": "workspace:*",
         "@snappy/ui-core": "workspace:*",
@@ -537,6 +529,7 @@
         "@snappy/theme": "workspace:*",
         "@snappy/ui": "workspace:*",
         "@snappy/ui-core": "workspace:*",
+        "@snappy/workspace-examples": "workspace:*",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -561,17 +554,8 @@
       "name": "@snappy/snappy",
       "version": "0.0.0",
       "dependencies": {
-        "@snappy/agent": "workspace:*",
-        "@snappy/ai": "workspace:*",
-        "@snappy/core": "workspace:*",
-        "@snappy/intl": "workspace:*",
-        "@snappy/snappy-skills": "workspace:*",
         "zod": "^4.6.7",
       },
-    },
-    "packages/snappy-skills": {
-      "name": "@snappy/snappy-skills",
-      "version": "0.0.0",
     },
     "packages/store": {
       "name": "@snappy/store",
@@ -582,6 +566,17 @@
       },
       "devDependencies": {
         "@types/react": "^19.3.4",
+      },
+    },
+    "packages/tasks": {
+      "name": "@snappy/tasks",
+      "version": "0.0.0",
+      "dependencies": {
+        "@snappy/agent": "workspace:*",
+        "@snappy/ai": "workspace:*",
+        "@snappy/core": "workspace:*",
+        "@snappy/db": "workspace:*",
+        "@snappy/intl": "workspace:*",
       },
     },
     "packages/theme": {
@@ -635,6 +630,73 @@
       "dependencies": {
         "@snappy/core": "workspace:*",
         "@snappy/intl": "workspace:*",
+      },
+    },
+    "packages/workspace-examples": {
+      "name": "@snappy/workspace-examples",
+      "version": "0.0.0",
+      "dependencies": {
+        "@snappy/intl": "workspace:*",
+      },
+    },
+    "plugins/coding": {
+      "name": "@snappy/plugin-coding",
+      "version": "0.0.0",
+      "dependencies": {
+        "@snappy/sdk": "workspace:*",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.4",
+      },
+    },
+    "plugins/general": {
+      "name": "@snappy/plugin-general",
+      "version": "0.0.0",
+      "dependencies": {
+        "@snappy/sdk": "workspace:*",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.4",
+      },
+    },
+    "plugins/image": {
+      "name": "@snappy/plugin-image",
+      "version": "0.0.0",
+      "dependencies": {
+        "@snappy/sdk": "workspace:*",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.4",
+      },
+    },
+    "plugins/playbooks": {
+      "name": "@snappy/plugin-playbooks",
+      "version": "0.0.0",
+      "dependencies": {
+        "@snappy/sdk": "workspace:*",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.4",
+      },
+    },
+    "plugins/registry": {
+      "name": "@snappy/plugins",
+      "version": "0.0.0",
+      "dependencies": {
+        "@snappy/plugin-coding": "workspace:*",
+        "@snappy/plugin-general": "workspace:*",
+        "@snappy/plugin-image": "workspace:*",
+        "@snappy/plugin-playbooks": "workspace:*",
+        "@snappy/sdk": "workspace:*",
+        "@snappy/tasks": "workspace:*",
       },
     },
   },
@@ -1271,12 +1333,6 @@
 
     "@snappy/browser": ["@snappy/browser@workspace:packages/browser"],
 
-    "@snappy/coder": ["@snappy/coder@workspace:packages/coder"],
-
-    "@snappy/coder-cli": ["@snappy/coder-cli@workspace:packages/coder-cli"],
-
-    "@snappy/coder-store": ["@snappy/coder-store@workspace:packages/coder-store"],
-
     "@snappy/config": ["@snappy/config@workspace:packages/config"],
 
     "@snappy/core": ["@snappy/core@workspace:packages/core"],
@@ -1311,6 +1367,16 @@
 
     "@snappy/platform": ["@snappy/platform@workspace:packages/platform"],
 
+    "@snappy/plugin-coding": ["@snappy/plugin-coding@workspace:plugins/coding"],
+
+    "@snappy/plugin-general": ["@snappy/plugin-general@workspace:plugins/general"],
+
+    "@snappy/plugin-image": ["@snappy/plugin-image@workspace:plugins/image"],
+
+    "@snappy/plugin-playbooks": ["@snappy/plugin-playbooks@workspace:plugins/playbooks"],
+
+    "@snappy/plugins": ["@snappy/plugins@workspace:plugins/registry"],
+
     "@snappy/router": ["@snappy/router@workspace:packages/router"],
 
     "@snappy/rpc": ["@snappy/rpc@workspace:packages/rpc"],
@@ -1318,6 +1384,8 @@
     "@snappy/s3": ["@snappy/s3@workspace:packages/s3"],
 
     "@snappy/s3-core": ["@snappy/s3-core@workspace:packages/s3-core"],
+
+    "@snappy/sdk": ["@snappy/sdk@workspace:packages/sdk"],
 
     "@snappy/server": ["@snappy/server@workspace:packages/server"],
 
@@ -1329,9 +1397,9 @@
 
     "@snappy/snappy": ["@snappy/snappy@workspace:packages/snappy"],
 
-    "@snappy/snappy-skills": ["@snappy/snappy-skills@workspace:packages/snappy-skills"],
-
     "@snappy/store": ["@snappy/store@workspace:packages/store"],
+
+    "@snappy/tasks": ["@snappy/tasks@workspace:packages/tasks"],
 
     "@snappy/theme": ["@snappy/theme@workspace:packages/theme"],
 
@@ -1340,6 +1408,8 @@
     "@snappy/ui": ["@snappy/ui@workspace:packages/ui"],
 
     "@snappy/ui-core": ["@snappy/ui-core@workspace:packages/ui-core"],
+
+    "@snappy/workspace-examples": ["@snappy/workspace-examples@workspace:packages/workspace-examples"],
 
     "@socket.io/component-emitter": ["@socket.io/component-emitter@3.1.2", "", {}, "sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA=="],
 
@@ -1871,7 +1941,7 @@
 
     "iconv-lite": ["iconv-lite@0.7.2", "", { "dependencies": { "safer-buffer": ">= 2.1.2 < 3.0.0" } }, "sha512-im9DjEDQ55s9fL4EYzOAv0yMqmMBSZp6G0VvFyTMPKWxiSBHUj9NW/qqLmXUwXrrM7AvqSlTCfvqRb0cM8yYqw=="],
 
-    "ignore": ["ignore@7.0.17", "", {}, "sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q=="],
+    "ignore": ["ignore@5.3.2", "", {}, "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g=="],
 
     "immutable": ["immutable@5.2.1", "", {}, "sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA=="],
 
@@ -2779,8 +2849,6 @@
 
     "@eslint/eslintrc/globals": ["globals@14.0.0", "", {}, "sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ=="],
 
-    "@eslint/eslintrc/ignore": ["ignore@5.3.2", "", {}, "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g=="],
-
     "@eslint/eslintrc/import-fresh": ["import-fresh@3.3.1", "", { "dependencies": { "parent-module": "^1.0.0", "resolve-from": "^4.0.0" } }, "sha512-TR3KfrTZTYLPB6jUjfx6MF9WcWrHL9su5TObK4ZkYgBdWKPOFoSoQIdEuTuR82pmtxH2spWG9h6etwfr1pLBqQ=="],
 
     "@eslint/eslintrc/js-yaml": ["js-yaml@4.3.3", "", { "dependencies": { "argparse": "^2.0.1" }, "bin": { "js-yaml": "bin/js-yaml.js" } }, "sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ=="],
@@ -2887,8 +2955,6 @@
 
     "eslint/espree": ["espree@10.4.0", "", { "dependencies": { "acorn": "^8.15.0", "acorn-jsx": "^5.3.2", "eslint-visitor-keys": "^4.2.1" } }, "sha512-j6PAQ2uUr79PZhBjP5C5fhl8e39FmRnOjsD5lGnWrFU8i2G776tBK7+nP8KuQUTTyAZUwfQqXAgrVH5MbH9CYQ=="],
 
-    "eslint/ignore": ["ignore@5.3.2", "", {}, "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g=="],
-
     "eslint/minimatch": ["minimatch@3.1.5", "", { "dependencies": { "brace-expansion": "^1.1.7" } }, "sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w=="],
 
     "eslint-plugin-functional/escape-string-regexp": ["escape-string-regexp@5.0.0", "", {}, "sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw=="],
@@ -2920,6 +2986,8 @@
     "get-proto/es-object-atoms": ["es-object-atoms@1.1.1", "", { "dependencies": { "es-errors": "^1.3.0" } }, "sha512-FGgH2h8zKNim9ljj7dankFPcICIK9Cp5bm+c2gQSYePhpaG5+esrLODihIorn+Pe6FGJzWhXQotPv73jTaldXA=="],
 
     "global-directory/ini": ["ini@6.0.0", "", {}, "sha512-IBTdIkzZNOpqm7q3dRqJvMaldXjDHWkEDfrwGEQTs5eaQMWV+djAhR+wahyNNMAa+qpbDUhBMVt4ZKNwpPm7xQ=="],
+
+    "globby/ignore": ["ignore@7.0.17", "", {}, "sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q=="],
 
     "hast-util-whitespace/@types/hast": ["@types/hast@3.0.4", "", { "dependencies": { "@types/unist": "*" } }, "sha512-WPs+bbQw5aCj+x6laNGWLH3wviHtoCv/P3+otBhbOhJgG8qtpdAMlTCxLtsTWA7LH1Oh/bFCHsBn0TPS5m30EQ=="],
 

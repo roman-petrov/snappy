@@ -3,22 +3,69 @@
 :root[data-theme="light"] {
   @include theme-common.define(
     (
-      text: 24% 0.012,
-      backdrop: 91% 0.014,
-      surface: 98% 0.008,
-      outline: 84% 0.02,
-      primary: 50% 0.19,
-      semantic: 55% 0.17,
-      accent: 56% 0.17,
+      text: 20% 0.008 75deg,
+      backdrop: 96% 0.008 85deg,
+      surface: 99% 0.004 85deg,
+      outline: 86% 0.012 85deg,
+      primary: 47% 0.19 262deg,
+      semantic: 55% 0.14,
+      accent: 55% 0.12,
       highlight: 100% 0 0deg,
-      shadow: 0% 0 0deg,
-      material-fill: 44%,
+      shadow: 20% 0.005 85deg,
+      material-fill: 92%,
       material-border-weight: 100%,
-      material-accent-border-mix: 10%,
-      material-accent-border-highlight: 100%,
-      material-tone-rim: 18%,
-      material-tone-accent: 55%,
-      material-shadow-weight: 1%,
+      material-accent-border-mix: 30%,
+      material-accent-border-highlight: 0%,
+      material-tone-rim: 0%,
+      material-tone-accent: 10%,
+      material-shadow-weight: 1.8%,
     )
   );
+
+  color-scheme: light;
+
+  --color-text: #1e1c19;
+  --color-backdrop: #f7f5ee;
+  --color-surface: #fffdf8;
+  --color-outline: #d6d0c2;
+  --color-primary: #2551c9;
+  --color-error: #b42318;
+  --color-warning: #955600;
+  --color-success: #1a744e;
+  --color-info: #2551c9;
+  --color-inverse: #fff;
+  --color-accent-indigo: #2551c9;
+  --color-accent-violet: #6b5bd2;
+  --color-accent-purple: #7a5ea8;
+  --color-accent-pink: #b85c7a;
+  --color-accent-fuchsia: #2f8f7a;
+  --color-accent-orange: #c46a2b;
+  --color-accent-magenta: #b04767;
+  --color-accent-plum: #7d5b6e;
+
+  /* Paper */
+  --paper-bg: #f7f5ee;
+  --paper-bg-deep: #efebe1;
+  --paper-surface: #fffdf8;
+  --paper-ink: #1e1c19;
+  --paper-muted: #6d685f;
+  --paper-orange: #e75a2a;
+  --paper-yellow: #f3c95b;
+  --paper-blue: #2551c9;
+  --paper-print: #1e1c19;
+  --paper-on-blue: #fffdf8;
+  --paper-on-orange: #1e1c19;
+  --paper-on-yellow: #1e1c19;
+  --paper-line: rgb(30 28 25 / 14%);
+  --paper-line-strong: rgb(30 28 25 / 22%);
+  --paper-shadow-color: #1e1c19;
+  --paper-shadow:
+    4px 5px 0 color-mix(in srgb, var(--paper-shadow-color) 12%, transparent),
+    0 18px 40px color-mix(in srgb, var(--paper-shadow-color) 9%, transparent);
+  --paper-shadow-soft:
+    0 1px 0 color-mix(in srgb, var(--paper-shadow-color) 6%, transparent),
+    0 10px 24px color-mix(in srgb, var(--paper-shadow-color) 6%, transparent);
+  --paper-scrim: rgb(20 18 15 / 32%);
+  --paper-grain-a: rgb(30 28 25 / 1.5%);
+  --paper-grain-b: rgb(30 28 25 / 1.1%);
 }

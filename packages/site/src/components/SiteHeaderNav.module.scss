@@ -1,13 +1,46 @@
-@use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/tokens/space";
+@use "../scss/layout" as *;
 
 .root {
   display: flex;
-  gap: space.lg();
+  gap: clamp(r(14), 2vw, r(34));
   align-items: center;
 }
 
-@include mobile {
+.link {
+  @include focus(r(999));
+  @include type(600, r(14), 1.2);
+
+  @include hover {
+    opacity: 1;
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  position: relative;
+  padding: r(4) r(2);
+  color: paper-ink();
+  text-decoration: none;
+  opacity: 0.88;
+  transition: opacity standard-sm();
+
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: r(2);
+    content: "";
+    background: paper-orange();
+    border-radius: r(999);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform standard-sm();
+  }
+}
+
+@include compact {
   .root {
     display: none;
   }

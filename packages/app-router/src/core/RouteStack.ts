@@ -18,16 +18,11 @@ type StageInput = {
   stateAt: (pathname: string) => RouterPageState | undefined;
 };
 
-const edgeTo = (cursor: string, edges: readonly NavigationEdge[]) => edges.findLast(edge => edge.to === cursor);
+const ancestors = (pattern: string, edges: readonly NavigationEdge[]): readonly string[] => {
+  const index = edges.findLastIndex(edge => edge.to === pattern && edge.from !== pattern);
+  const edge = edges[index];
 
-const stackAncestors = (
-  cursor: string,
-  edges: readonly NavigationEdge[],
-  include: (from: string) => boolean,
-): readonly string[] => {
-  const edge = edgeTo(cursor, edges);
-
-  return edge === undefined || !include(edge.from) ? [] : [...stackAncestors(edge.from, edges, include), edge.from];
+  return edge === undefined ? [] : [edge.from, ...ancestors(edge.from, edges.slice(0, index))];
 };
 
 const tabRoot = (
@@ -48,22 +43,17 @@ const tabIndex = (
   cursor: string,
   edges: readonly NavigationEdge[],
   trackAt: (pattern: string) => number | undefined,
-): number | undefined => {
-  const edge = edgeTo(cursor, edges);
+): number | undefined =>
+  ancestors(cursor, edges)
+    .map(trackAt)
+    .find(index => index !== undefined);
 
-  if (edge === undefined) {
-    return undefined;
-  }
+const coverChain = (pattern: string, edges: readonly NavigationEdge[], layerOf?: RouteLayerOf) => {
+  const chain = [pattern, ...ancestors(pattern, edges)];
+  const end = chain.findIndex((item, index) => layerOf?.(item) !== `cover` || chain.indexOf(item) !== index);
 
-  const slot = trackAt(edge.from);
-
-  return slot ?? tabIndex(edge.from, edges, trackAt);
+  return chain.slice(0, end === -1 ? undefined : end).toReversed();
 };
-
-const coverChain = (routePattern: string, edges: readonly NavigationEdge[], layerOf?: RouteLayerOf) =>
-  layerOf?.(routePattern) === `cover`
-    ? [...stackAncestors(routePattern, edges, from => layerOf(from) === `cover`), routePattern]
-    : [];
 
 const pathnameAt = (routePattern: string, path: string, patternAt: (pathname: string) => string) => {
   if (routePattern === `/`) {

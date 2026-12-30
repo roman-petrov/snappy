@@ -1,24 +1,212 @@
-@use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/material/surface";
+/* stylelint-disable property-disallowed-list */
+@use "../../../styles/paper" as *;
+@use "pkg:@snappy/theme/tokens/workspace";
+@use "pkg:@snappy/theme/tokens/layer";
 
-.focus {
-  @include focus;
+.item {
+  display: block;
+  width: 100%;
+  color: workspace.token(ink);
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  border-top: 1px solid color-mix(in srgb, workspace.token(line) 72%, transparent);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var-ref(motion, return);
+
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      transform: scale(0.995);
+    }
+  }
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background: workspace.token(hover);
+    }
+  }
+
+  &:not(:disabled, [aria-disabled="true"]):is(:focus-visible, :hover) .arrow {
+    color: workspace.token(focus);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateX(2px);
+    }
+  }
+
+  &:focus-visible {
+    @include layer.stack-top;
+
+    position: relative;
+    outline: 2px solid workspace.token(focus);
+    outline-offset: -2px;
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    cursor: default;
+    opacity: 0.75;
+  }
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  color: workspace.token(faint);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var-ref(motion, return);
+  }
 }
 
 .selected {
-  @include surface.primary-hover($no-border: true);
+  background: color-mix(in srgb, workspace.token(focus) 8%, workspace.token(surface));
+}
+
+.item:active:not(:disabled, [aria-disabled="true"]),
+.selected:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, workspace.token(focus) 12%, workspace.token(surface));
+}
+
+.destructive {
+  .label,
+  svg {
+    color: workspace.token(danger);
+  }
+
+  &:hover:not(:disabled, [aria-disabled="true"]) {
+    background: workspace.token(danger-soft);
+  }
 }
 
 .text {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   justify-content: center;
   min-width: 0;
   overflow: hidden;
+}
 
-  > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.label {
+  @include ellipsis;
+
+  font-size: 14px;
+  font-weight: 570;
+  line-height: 1.4;
+  color: workspace.token(ink);
+}
+
+.bottom {
+  font-size: 13px;
+  line-height: 1.4;
+  color: workspace.token(muted);
+  overflow-wrap: anywhere;
+}
+
+.wrap {
+  .text {
+    overflow: visible;
+  }
+
+  .label {
+    overflow: visible;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: visible;
+    white-space: normal;
+  }
+}
+
+[data-overview] .item {
+  border: 0;
+  border-radius: var-ref(radius, control);
+
+  &:not(.selected, .destructive, :disabled, [aria-disabled="true"]) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      @include layer.behind;
+
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background: linear-gradient(100deg, workspace.token(violet-soft, workspace.token(accent-soft)), transparent);
+      border-radius: inherit;
+      opacity: 0;
+      transform-origin: left;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scaleX(0.96);
+        transition:
+          opacity workspace.token(motion-fade),
+          transform workspace.token(glide);
+      }
+    }
+
+    &:is(:hover, :focus-visible):not(:active) {
+      background: transparent;
+
+      &::before {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+[data-overview] .item .label {
+  letter-spacing: -0.01em;
+}
+
+[data-overview] .item .bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+@media (width <= 520px) {
+  .label {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.bottom progress {
+  display: block;
+  width: min(52px, 100%);
+  height: 3px;
+  overflow: hidden;
+  color: workspace.token(focus);
+  appearance: none;
+  background: workspace.token(surface-2);
+  border: 0;
+  border-radius: 999px;
+
+  &::-webkit-progress-bar {
+    background: workspace.token(surface-2);
+  }
+
+  &::-webkit-progress-value {
+    background: workspace.token(focus);
+    border-radius: inherit;
+  }
+
+  &::-moz-progress-bar {
+    background: workspace.token(focus);
+    border-radius: inherit;
   }
 }

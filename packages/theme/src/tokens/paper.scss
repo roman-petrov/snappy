@@ -1,0 +1,64 @@
+@function bg() {
+  @return var(--paper-bg);
+}
+
+@function bg-deep() {
+  @return var(--paper-bg-deep);
+}
+
+@function ink() {
+  @return var(--paper-ink);
+}
+
+@function line() {
+  @return var(--paper-line);
+}
+
+@function line-strong() {
+  @return var(--paper-line-strong);
+}
+
+@function muted() {
+  @return var(--paper-muted);
+}
+
+@function on-yellow() {
+  @return var(--paper-on-yellow);
+}
+
+@function orange() {
+  @return var(--paper-orange);
+}
+
+@function print() {
+  @return var(--paper-print);
+}
+
+@function shadow() {
+  @return var(--paper-shadow);
+}
+
+@function shadow-color() {
+  @return var(--paper-shadow-color);
+}
+
+@function surface() {
+  @return var(--paper-surface);
+}
+
+@function yellow() {
+  @return var(--paper-yellow);
+}
+
+@function font-sans() {
+  @return var(--font-sans);
+}
+
+@function font-mono() {
+  @return var(--font-mono, font-sans());
+}
+
+@function grain() {
+  @return repeating-linear-gradient(115deg, var(--paper-grain-a) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(25deg, var(--paper-grain-b) 0 1px, transparent 1px 7px);
+}

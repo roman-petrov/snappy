@@ -1,10 +1,10 @@
-import { Button, NewPasswordInput, Page, PasswordInput } from "@snappy/ui";
+import { Button, NewPasswordInput, PasswordInput } from "@snappy/ui";
 
 import type { useSettingsProfilePasswordState } from "./SettingsProfilePassword.state";
 
 import { FormErrorAndActions } from "../../../../components";
 import { t } from "../../../../core";
-import { SettingsCard } from "../../components";
+import { SettingsCard, SettingsShell } from "../../components";
 
 export type SettingsProfilePasswordViewProps = ReturnType<typeof useSettingsProfilePasswordState>;
 
@@ -20,11 +20,12 @@ export const SettingsProfilePasswordView = ({
   submit,
   submitDisabled,
 }: SettingsProfilePasswordViewProps) => (
-  <Page back title={t(`settings.profile.password.title`)}>
+  <SettingsShell back title={t(`settings.profile.password.title`)}>
     <SettingsCard form>
       <PasswordInput
         autoComplete="current-password"
         disabled={loading}
+        invalid={error === `invalidCurrentPassword`}
         label={t(`settings.profile.password.current`)}
         onChange={setCurrentPassword}
         value={currentPassword}
@@ -38,8 +39,10 @@ export const SettingsProfilePasswordView = ({
       <PasswordInput
         autoComplete="new-password"
         disabled={loading}
+        invalid={error === `passwordMismatch`}
         label={t(`settings.profile.password.confirm`)}
         onChange={setConfirmPassword}
+        onEnter={submit}
         value={confirmPassword}
       />
       <FormErrorAndActions error={error === undefined ? `` : t(`settings.profile.password.errors.${error}`)}>
@@ -51,5 +54,5 @@ export const SettingsProfilePasswordView = ({
         />
       </FormErrorAndActions>
     </SettingsCard>
-  </Page>
+  </SettingsShell>
 );

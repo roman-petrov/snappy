@@ -8,4 +8,6 @@ export * from "./ServerServe";
 
 export * from "./ServeSpa";
 
+export * from "./Static";
+
 export * from "./TrustedHost";

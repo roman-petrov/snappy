@@ -19,6 +19,7 @@
     "@snappy/payment": "workspace:*",
     "@snappy/rpc": "workspace:*",
     "@snappy/server-module": "workspace:*",
+    "@snappy/tasks": "workspace:*",
     "@snappy/tunnel": "workspace:*",
     "@snappy/ui-core": "workspace:*",
     "better-auth": "^1.7.32",

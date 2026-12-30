@@ -2,6 +2,30 @@
 
 # Snappy
 
+## ✈️ Snappy 3.0 workspace
+
+Open `/app/` to start or resume a task. On desktop the task composer stays below the board while results scroll. On
+mobile use the bottom navigation for projects, history and settings. Open a card to continue the task or use the expand
+control to inspect an image. For image edits, attach a replacement source or continue from the latest generated image.
+Select an earlier version to inspect, download or compare it with the latest. Drag the divider or use arrow keys. Choose
+**Изменить эту версию** to attach the selected version to your next edit. The source is resolved within that task. Use
+**Новая задача** on mobile or press `/` on desktop. Search includes nested results. Starred items and the list/grid
+preference are stored locally per account.
+
+### 🧩 Plugin surfaces
+
+See the [client contract](packages/sdk/src/Contract.ts) and [server context](packages/tasks/src/Plugin.ts).
+
+- Use `boardView` for a preview inside the standard card. Keep it noninteractive. Return its zoomable image via
+  `boardImage`. Use `cardView` to own the entire card, including navigation and stop controls.
+- Render the task body with `detailView` and supply `flowView` to replace the default step rail. A plugin can work
+  without steps. Call `setView` whenever the presentation changes and use `setSteps` and `setStep` only for actual
+  stages.
+- Use `delegate` for a child task. Each child has its own plugin, view, artifacts and children. Use `onOpenTask` to
+  navigate to a child. Parent costs include child costs.
+- Set `handlesImages` when the plugin consumes source images directly. Use the server context for editing. Browser image
+  links require the owner's session. Do not persist those links as plugin inputs.
+
 ## 📋 Prerequisites
 
 - ⌨️ [Cursor](https://cursor.com/)

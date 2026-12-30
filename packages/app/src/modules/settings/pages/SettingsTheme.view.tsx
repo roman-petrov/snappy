@@ -1,22 +1,50 @@
-import { FilledIcon, Icon, Page } from "@snappy/ui";
-import { Settings } from "lucide-react";
+import { Check, Monitor, Moon, Sun } from "lucide-react";
 
 import type { useSettingsThemeState } from "./SettingsTheme.state";
 
 import { t } from "../../../core";
-import { SettingsOptionList } from "../components";
+import { SettingsShell } from "../components";
+import styles from "./SettingsTheme.module.scss";
 
 export type SettingsThemeViewProps = ReturnType<typeof useSettingsThemeState>;
+const themes = [
+  { icon: Sun, value: `light` },
+  { icon: Moon, value: `dark` },
+  { icon: Monitor, value: `system` },
+] as const;
 
-export const SettingsThemeView = (props: SettingsThemeViewProps) => (
-  <Page back title={t(`settings.theme.title`)}>
-    <SettingsOptionList
-      {...props}
-      options={[
-        { icon: <Icon icon="☀️" size="lg" />, label: t(`settings.theme.light`), value: `light` },
-        { icon: <Icon icon="🌙" size="lg" />, label: t(`settings.theme.dark`), value: `dark` },
-        { icon: <FilledIcon color="accentPlum" icon={Settings} />, label: t(`settings.theme.system`), value: `system` },
-      ]}
-    />
-  </Page>
+const Preview = ({ dark }: { dark: boolean }) => (
+  <span aria-hidden className={styles.preview} data-dark={dark || undefined}>
+    <span className={styles.rail}>
+      <i />
+      <i />
+      <i />
+    </span>
+    <span className={styles.board}>
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  </span>
+);
+
+export const SettingsThemeView = ({ select, value }: SettingsThemeViewProps) => (
+  <SettingsShell back title={t(`settings.theme.title`)}>
+    <fieldset aria-label={t(`settings.theme.title`)} className={styles.themes}>
+      {themes.map(({ icon: Icon, value: mode }) => (
+        <button aria-pressed={mode === value} key={mode} onClick={() => select(mode)} type="button">
+          <span className={styles.sample}>
+            <Preview dark={mode === `dark`} />
+            {mode === `system` ? <Preview dark /> : undefined}
+          </span>
+          <span className={styles.label}>
+            <Icon aria-hidden size={17} />
+            {t(`settings.theme.${mode}`)}
+            {mode === value ? <Check aria-label={t(`common.selected`)} size={17} strokeWidth={2.5} /> : undefined}
+          </span>
+        </button>
+      ))}
+    </fieldset>
+  </SettingsShell>
 );

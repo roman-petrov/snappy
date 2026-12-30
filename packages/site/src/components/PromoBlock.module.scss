@@ -1,61 +1,94 @@
-@use "pkg:@snappy/theme/tokens/color";
-@use "pkg:@snappy/theme/tokens/radius";
-@use "pkg:@snappy/theme/tokens/space";
-@use "pkg:@snappy/theme/material/elevation";
-@use "pkg:@snappy/theme/material/panel";
-@use "pkg:@snappy/theme/core" as *;
-@use "../scss/layout";
+@use "../scss/layout" as *;
+@use "pkg:@snappy/theme/tokens/layer";
 
 .root {
   display: flex;
   flex-direction: column;
-  gap: space.md();
-  align-items: center;
-  padding-block: space.x2xl() space.lg();
-  padding-inline: space.lg();
-  text-align: center;
+  gap: md();
+  align-items: flex-start;
+  padding-block: xl() lg();
+}
 
-  &:not(.bordered) {
-    @include panel.panel-soft;
-    @include elevation.e1;
-
-    border-top: r(3) solid color.accent-indigo();
-    border-radius: radius.lg();
-  }
-
-  &.bordered {
-    padding: space.x2xl() space.lg() space.xl();
-    border-top: 1px solid color.outline();
-  }
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: md();
+  align-items: flex-start;
+  min-width: 0;
+  max-width: r(560);
 }
 
 .title {
   text-wrap: balance;
 }
 
+.lead {
+  max-width: r(540);
+  color: paper-muted();
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: space.md();
-  justify-content: center;
+  gap: sm();
+  margin-top: xs();
 }
 
 .note {
-  @include layout.muted;
+  color: paper-muted();
+}
+
+.bordered {
+  position: relative;
+  align-items: center;
+  padding: x2xl() lg();
+  overflow: hidden;
+  color: landing-promo-ink();
+  text-align: center;
+  background: landing-promo-bg();
+  border-radius: r(18);
+
+  .copy {
+    @include layer.stack-top;
+
+    position: relative;
+    align-items: center;
+  }
+
+  .title {
+    color: landing-promo-ink();
+  }
+
+  .lead {
+    color: landing-promo-ink();
+    opacity: 0.9;
+  }
+
+  .note {
+    color: landing-promo-ink();
+    opacity: 0.78;
+  }
+
+  .actions {
+    justify-content: center;
+  }
 }
 
 @include mobile {
   .root {
-    padding-block: space.xl() space.lg();
-    padding-inline: space.md();
+    padding-block: lg() md();
+  }
+
+  .bordered {
+    padding: lg() md();
   }
 
   .actions {
-    flex-direction: column;
     width: 100%;
 
     > * {
-      width: 100%;
+      flex: 1 1 auto;
+      justify-content: center;
     }
   }
 }

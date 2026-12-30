@@ -1,32 +1,19 @@
 @use "pkg:@snappy/theme/core" as *;
 @use "pkg:@snappy/theme/primitives";
-@use "pkg:@snappy/theme/tokens/animation";
 @use "pkg:@snappy/theme/tokens/color";
-@use "pkg:@snappy/theme/tokens/material";
 @use "pkg:@snappy/theme/tokens/radius";
 @use "pkg:@snappy/theme/tokens/space";
-@use "pkg:@snappy/theme/tokens/tokens";
-
-$-sheen: #fff;
-$-rim: 1px;
-$-rim-blur: 0.5px;
-$-lift-blur: 3px;
-$-fill: 20%;
-$-border: 60%;
-$-gloss: 45%;
-$-lift: 24%;
+@use "../controls";
 
 @mixin -active {
-  background: color-mix(in srgb, color.primary() $-fill, transparent);
-  border-color: color-mix(in srgb, color.primary() $-border, transparent);
-  box-shadow:
-    inset 0 $-rim $-rim-blur color-mix(in srgb, $-sheen $-gloss, transparent),
-    0 $-rim $-lift-blur color-mix(in srgb, material.shadow() $-lift, transparent);
+  color: color.primary();
+  background: color-mix(in srgb, color.primary() 9%, transparent);
 }
 
 .root {
   @include primitives.inline-row-center;
-  @include focus($radius: radius.lg());
+  @include focus($radius: radius.sm());
+  @include controls.icon-size;
 
   @include hover {
     @include -active;
@@ -39,13 +26,15 @@ $-lift: 24%;
   gap: space.sm();
   justify-content: flex-start;
   width: 100%;
-  height: tokens.field-height();
-  padding: 0 space.md();
+  min-height: r(36);
+  padding: space.xs() space.sm();
   color: color.text();
-  border: $-rim solid transparent;
-  border-radius: radius.lg();
-  transition:
-    background-color animation.standard-md(),
-    border-color animation.standard-md(),
-    box-shadow animation.standard-md();
+  text-align: start;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: var(--radius-control);
+
+  @media (pointer: coarse) {
+    min-height: r(44);
+  }
 }

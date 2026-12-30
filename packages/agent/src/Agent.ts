@@ -7,7 +7,13 @@
 /* eslint-disable functional/no-let */
 /* eslint-disable functional/no-try-statements */
 /* eslint-disable functional/no-expression-statements */
-import { type AiChatMessage, type AiChatStreamSegment, type AiToolCall, AiToolResult } from "@snappy/ai";
+import {
+  type AiChatMessage,
+  type AiChatStreamSegment,
+  type AiChatUserContent,
+  type AiToolCall,
+  AiToolResult,
+} from "@snappy/ai";
 import { _, StructuredPrompt } from "@snappy/core";
 import { Bilingual } from "@snappy/intl";
 
@@ -17,12 +23,21 @@ import { AgentToolInput } from "./AgentToolInput";
 
 type AgentStatus = `runningTool` | `streaming` | `thinking`;
 
-export const Agent = ({ chatModel, idleAfterSuccess, locale, maxRounds, systemPrompt, tools }: AgentCreateInput) => {
+export const Agent = ({
+  chatModel,
+  idleAfterSuccess,
+  locale,
+  maxRounds,
+  onCost,
+  reasoningEffort = `high`,
+  systemPrompt,
+  tools,
+}: AgentCreateInput) => {
   let stopped = false;
   const isStopped = () => stopped;
-  let activeAppend = _.noop as (text: string) => void;
+  let activeAppend = _.noop as (text: AiChatUserContent) => void;
   let activeStop = _.noop;
-  const appendUserText = (text: string) => activeAppend(text);
+  const appendUserText = (text: AiChatUserContent) => activeAppend(text);
 
   const stop = () => {
     stopped = true;
@@ -158,7 +173,7 @@ export const Agent = ({ chatModel, idleAfterSuccess, locale, maxRounds, systemPr
           ...initialMessages,
         ];
 
-        const pendingUserTexts: string[] = [];
+        const pendingUserTexts: AiChatUserContent[] = [];
 
         const flushUser = () => {
           if (pendingUserTexts.length === 0) {
@@ -217,12 +232,18 @@ export const Agent = ({ chatModel, idleAfterSuccess, locale, maxRounds, systemPr
           return true;
         };
 
-        activeAppend = (raw: string) => {
-          const text = raw.trim();
-          if (text !== ``) {
-            pendingUserTexts.push(text);
-            idleWake?.();
+        activeAppend = (raw: AiChatUserContent) => {
+          if (typeof raw === `string`) {
+            const text = raw.trim();
+            if (text !== ``) {
+              pendingUserTexts.push(text);
+              idleWake?.();
+            }
+
+            return;
           }
+          pendingUserTexts.push(raw);
+          idleWake?.();
         };
 
         try {
@@ -235,7 +256,7 @@ export const Agent = ({ chatModel, idleAfterSuccess, locale, maxRounds, systemPr
 
             const session = chatModel.completions({
               messages,
-              reasoningEffort: `high`,
+              reasoningEffort,
               toolChoice: `auto`,
               tools: toolsByName,
             });
@@ -251,7 +272,11 @@ export const Agent = ({ chatModel, idleAfterSuccess, locale, maxRounds, systemPr
               break;
             }
 
-            const [assistantMessage] = await Promise.all([session.assistant(), session.cost()]);
+            const [assistantMessage, cost] = await Promise.all([session.assistant(), session.cost()]);
+            await onCost?.(cost);
+            if (isStopped()) {
+              break;
+            }
             messages = [...messages, assistantMessage];
 
             const toolCalls = assistantMessage.toolCalls ?? [];

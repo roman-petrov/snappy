@@ -1,21 +1,25 @@
-import { Page } from "@snappy/ui";
+import { ErrorAlert } from "@snappy/ui";
 
 import type { useSettingsModelsImageState } from "./SettingsModelsImage.state";
 
 import { t } from "../../../../core";
-import { SettingsCard, SettingsCards, SettingsModelsList, SettingsOptionRows } from "../../components";
+import { SettingsCard, SettingsCards, SettingsModelsList, SettingsOptionRows, SettingsShell } from "../../components";
 
 export type SettingsModelsImageViewProps = ReturnType<typeof useSettingsModelsImageState>;
 
 export const SettingsModelsImageView = ({
-  modelValue,
+  error,
   qualityOptions,
   qualityValue,
-  selectModel,
   selectQuality,
 }: SettingsModelsImageViewProps) => (
-  <Page back title={t(`settings.models.image.title`)}>
-    <SettingsModelsList modelType="image" select={selectModel} value={modelValue} />
+  <SettingsShell back lead={t(`settings.models.availability.lead`)} title={t(`settings.models.image.title`)}>
+    <SettingsModelsList purpose="image" />
+    {error ? (
+      <div role="alert">
+        <ErrorAlert text={t(`settings.models.image.saveFailed`)} />
+      </div>
+    ) : undefined}
     <SettingsCards>
       <SettingsCard title={t(`settings.models.image.quality`)}>
         <SettingsOptionRows
@@ -28,5 +32,5 @@ export const SettingsModelsImageView = ({
         />
       </SettingsCard>
     </SettingsCards>
-  </Page>
+  </SettingsShell>
 );

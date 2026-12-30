@@ -1,4 +1,3 @@
-import type { AiHttpConfig } from "../AiHttp";
 import type { AiModelCapabilities, AiModelCost, AiModelType } from "../Types";
 import type { AiModelBehavior, AiModelEntry } from "./Entry";
 
@@ -12,23 +11,18 @@ type EntryProps = {
   name: string;
 };
 
-const bind = <Type extends AiModelType, Bound>(
+const catalog = <Type extends AiModelType>(
   type: Type,
   { behavior, capabilities, cost, name }: EntryProps,
-  api: (http: AiHttpConfig, catalog: AiModelEntry & { type: Type }) => Bound,
-) => {
-  const catalog: AiModelEntry & { type: Type } = {
-    capabilities,
-    ...(cost !== undefined && { cost }),
-    matches: Matches.name(name),
-    name,
-    source: `ai-tunnel`,
-    type,
-    ...ModelDefault,
-    ...behavior,
-  };
+): AiModelEntry & { type: Type } => ({
+  capabilities,
+  ...(cost !== undefined && { cost }),
+  matches: Matches.name(name),
+  name,
+  source: `ai-tunnel`,
+  type,
+  ...ModelDefault,
+  ...behavior,
+});
 
-  return { ...catalog, of: (http: AiHttpConfig) => api(http, catalog) };
-};
-
-export const ModelEntry = { bind };
+export const ModelEntry = { catalog };

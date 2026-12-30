@@ -2,8 +2,8 @@ declare const __RouteStage: {
   readonly root: "root";
   readonly overlay: "overlay";
   readonly overlayOpen: "overlayOpen";
-  readonly overlayClosing: "overlayClosing";
   readonly overlayEntering: "overlayEntering";
+  readonly overlayClosing: "overlayClosing";
   readonly overlayBackdrop: "overlayBackdrop";
   readonly overlayBase: "overlayBase";
   readonly overlayTop: "overlayTop";

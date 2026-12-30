@@ -18,6 +18,8 @@ export * from "./AiMessages";
 
 export * from "./AiModel";
 
+export * from "./AiModelChoice";
+
 export * from "./AiSse";
 
 export * from "./AiToolResult";

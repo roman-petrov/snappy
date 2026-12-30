@@ -1,7 +1,45 @@
-@use "pkg:@snappy/theme/tokens/space";
+@use "pkg:@snappy/theme/scale-token" as scale;
 
 .cards {
   display: grid;
-  gap: space.sm();
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   width: 100%;
+
+  @media (width >= 1080px) {
+    &:has(> :nth-child(2)):not([data-single]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    &[data-overview]:not([data-single]) {
+      grid-template-rows: auto auto auto;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-content: start;
+
+      > :last-child {
+        grid-row: 1 / 4;
+        grid-column: 2;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cards > section {
+    animation: enter scale.var-ref(motion, enter) backwards;
+  }
+
+  @for $i from 2 through 5 {
+    .cards > section:nth-child(#{$i}) {
+      animation-delay: calc(scale.var-ref(motion, stagger) * #{$i - 1});
+    }
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }

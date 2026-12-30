@@ -1,0 +1,114 @@
+/* stylelint-disable property-disallowed-list */
+@use "./paper" as *;
+@use "pkg:@snappy/theme/tokens/layer";
+
+[data-sdk-select] {
+  @include select-root;
+}
+
+.trigger {
+  @include hover-wash;
+  @include quiet-control;
+  @include motion-colors;
+
+  display: inline-flex;
+  gap: r(8);
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  height: r(40);
+  min-height: r(40);
+  padding: 0 r(12);
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--ws-shadow);
+
+  &:focus-visible {
+    outline: 2px solid var(--ws-focus, var(--paper-blue));
+    outline-offset: -2px;
+    background-color: var(--ws-accent-soft, color-mix(in srgb, var(--paper-blue) 7%, transparent));
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.trigger-value {
+  @include clip;
+
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  user-select: none;
+}
+
+[data-sdk-select="field"] .trigger {
+  color: var(--ws-ink, var(--paper-ink));
+  background: var(--paper-surface);
+  border: 1px solid var(--ws-line, var(--paper-line));
+}
+
+[data-sdk-select][data-open] .trigger {
+  color: var(--ws-ink, var(--paper-ink));
+  background: color-mix(in srgb, var(--ws-focus, var(--paper-blue)) 10%, var(--ws-surface, var(--paper-surface)));
+  border-color: var(--ws-focus, var(--paper-blue));
+}
+
+.icon {
+  @include layer.stack-top;
+
+  position: absolute;
+  top: 50%;
+  left: r(12);
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0.8;
+  transform: translateY(-50%);
+}
+
+[data-sdk-select][data-icon] .trigger {
+  padding-left: r(36);
+}
+
+@media (hover: hover) {
+  .trigger:hover:not(:disabled, [aria-expanded="true"]) .chevron {
+    opacity: 1;
+  }
+}
+
+.chevron {
+  @include motion-transform;
+
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  opacity: 0.55;
+}
+
+[data-sdk-select][data-open] .chevron {
+  opacity: 1;
+  transform: rotate(180deg);
+}
+
+@media (width <= 900px) {
+  .trigger,
+  [data-sdk-select="field"] .trigger {
+    height: r(44);
+    min-height: r(44);
+    font-size: r(13);
+  }
+}
+
+@include reduced-motion {
+  .trigger,
+  .chevron {
+    transition: none;
+  }
+}

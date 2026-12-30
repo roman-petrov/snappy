@@ -1,0 +1,168 @@
+@use "../../../styles/paper" as *;
+/* stylelint-disable property-disallowed-list */
+.error {
+  font: 550 13px/1.45 paper-font-sans();
+  color: token(danger);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search,
+.filter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 520 13px/1.4 paper-font-sans();
+  color: token(muted);
+  border: 1px solid transparent;
+  border-radius: var-ref(radius, control);
+}
+
+.search {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 440px;
+  background: token(surface);
+  border-color: token(line);
+
+  &:focus-within {
+    border-color: token(focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, token(focus) 13%, transparent);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0;
+    font: 450 14px/1.4 paper-font-sans();
+    color: token(ink);
+    outline: none;
+    background: transparent;
+    border: 0;
+
+    &::placeholder {
+      color: token(muted);
+    }
+  }
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 42px;
+    margin-right: -12px;
+    cursor: pointer;
+  }
+}
+
+.filter {
+  color: token(ink);
+  cursor: pointer;
+
+  span {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border: 1px solid token(line-strong);
+    border-radius: 5px;
+  }
+
+  &[aria-pressed="true"] {
+    background: token(accent-soft);
+  }
+
+  &[aria-pressed="true"] span {
+    color: white;
+    background: token(primary);
+    border-color: transparent;
+  }
+}
+
+.filter:hover,
+.search button:hover,
+.empty button:hover {
+  color: token(focus);
+}
+
+.empty {
+  display: grid;
+  gap: 8px;
+  place-items: center;
+  padding: 30px 0;
+  color: token(muted);
+
+  button {
+    min-height: 44px;
+    font-weight: 600;
+    color: token(focus);
+    cursor: pointer;
+  }
+}
+
+@media (width<=640px) {
+  .tools {
+    gap: 4px;
+  }
+
+  .search {
+    max-width: none;
+
+    input {
+      height: 44px;
+      font-size: 16px;
+    }
+  }
+
+  .filter {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+}
+
+.tools button:focus-visible,
+.empty button:focus-visible {
+  outline: 2px solid token(focus);
+  outline-offset: -2px;
+  border-radius: var-ref(radius, control);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .filter span,
+  .search button svg {
+    transition: transform var-ref(motion, return);
+  }
+
+  .filter:active span {
+    transform: scale(0.9);
+  }
+
+  .filter[aria-pressed="true"] svg,
+  .search button svg,
+  .error,
+  .empty {
+    animation: inset var-ref(motion, enter);
+  }
+
+  .search button:hover svg {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes inset {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}

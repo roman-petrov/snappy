@@ -1,8 +1,11 @@
 import type { AiHttpConfig } from "./AiHttp";
-import type { AiChatModel, AiImageModel, AiSpeechModel } from "./core-model";
+import type { AiChatModel, AiImageModel, AiSpeechModel, CatalogChat, CatalogImage, CatalogSpeech } from "./core-model";
 import type { AiModelEntry } from "./core-model/Entry";
 
-import { AiModels } from "./AiModel";
+import { AiAudio } from "./AiAudio";
+import { AiChat } from "./AiChat";
+import { AiImages } from "./AiImages";
+import { AiModelFallback } from "./AiModel";
 import { AiTunnel } from "./AiTunnel";
 import { AiModelChatCatalog, AiModelImageCatalog, AiModelSpeechCatalog } from "./models";
 
@@ -22,12 +25,24 @@ export type AiOptions = AiConnectionOptions;
 
 export type AiUrlPart = { url: string };
 
-type BoundEntry<Bound> = AiModelEntry & { of: (http: AiHttpConfig) => Bound };
+const pick = <Entry extends AiModelEntry>(entries: readonly Entry[], fallback: Entry, modelId: string): Entry =>
+  entries.find(entry => entry.matches(modelId)) ?? fallback;
 
-const bind =
-  <Bound>(entries: readonly BoundEntry<Bound>[], fallback: BoundEntry<Bound>, http: AiHttpConfig) =>
-  (modelId: string): Bound =>
-    (entries.find(entry => entry.matches(modelId)) ?? fallback).of(http);
+const chatModel = (http: AiHttpConfig, catalog: CatalogChat): AiChatModel => ({
+  ...catalog,
+  completions: input => AiChat.completion(http, catalog, input),
+});
+
+const imageModel = (http: AiHttpConfig, catalog: CatalogImage): AiImageModel => ({
+  ...catalog,
+  edit: async input => AiImages.edit(http, catalog.name, input),
+  generate: async input => AiImages.generate(http, catalog.name, input),
+});
+
+const speechModel = (http: AiHttpConfig, catalog: CatalogSpeech): AiSpeechModel => ({
+  ...catalog,
+  transcribe: async input => AiAudio.transcription(http, catalog, input),
+});
 
 export const Ai = (options: AiOptions) => {
   const http: AiHttpConfig =
@@ -35,23 +50,22 @@ export const Ai = (options: AiOptions) => {
       ? { apiKey: `none`, baseUrl: AiTunnel.baseUrl(options.url) }
       : { apiKey: options.aiTunnelKey, baseUrl: AiTunnel.baseUrl() };
 
-  const { fallback } = AiModels;
-
   const defaults: AiDefaults = {
-    chat: fallback.chat.of(http),
-    image: fallback.image.of(http),
-    speech: fallback.speechRecognition.of(http),
-    vision: fallback.vision.of(http),
-    webSearch: fallback.webSearch.of(http),
+    chat: chatModel(http, AiModelFallback.chat),
+    image: imageModel(http, AiModelFallback.image),
+    speech: speechModel(http, AiModelFallback.speechRecognition),
+    vision: chatModel(http, AiModelFallback.vision),
+    webSearch: chatModel(http, AiModelFallback.webSearch),
   };
 
   return {
-    chat: bind<AiChatModel>(AiModelChatCatalog, fallback.chat, http),
+    chat: (modelId: string) => chatModel(http, pick(AiModelChatCatalog, AiModelFallback.chat, modelId)),
     defaults,
-    image: bind<AiImageModel>(AiModelImageCatalog, fallback.image, http),
-    speech: bind<AiSpeechModel>(AiModelSpeechCatalog, fallback.speechRecognition, http),
-    vision: bind<AiChatModel>(AiModelChatCatalog, fallback.vision, http),
-    webSearch: bind<AiChatModel>(AiModelChatCatalog, fallback.webSearch, http),
+    image: (modelId: string) => imageModel(http, pick(AiModelImageCatalog, AiModelFallback.image, modelId)),
+    speech: (modelId: string) =>
+      speechModel(http, pick(AiModelSpeechCatalog, AiModelFallback.speechRecognition, modelId)),
+    vision: (modelId: string) => chatModel(http, pick(AiModelChatCatalog, AiModelFallback.vision, modelId)),
+    webSearch: (modelId: string) => chatModel(http, pick(AiModelChatCatalog, AiModelFallback.webSearch, modelId)),
   };
 };
 

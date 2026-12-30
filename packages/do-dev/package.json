@@ -12,6 +12,7 @@
     "@snappy/node": "workspace:*",
     "@snappy/server": "workspace:*",
     "@snappy/server-module": "workspace:*",
-    "@snappy/site-server": "workspace:*"
+    "@snappy/site-server": "workspace:*",
+    "@snappy/plugins": "workspace:*"
   }
 }

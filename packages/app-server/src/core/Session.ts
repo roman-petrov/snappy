@@ -1,5 +1,7 @@
 import type { Db } from "@snappy/db";
 
+import { Settings } from "@snappy/ui-core";
+
 import type { BetterAuth } from "./BetterAuth";
 
 import { AppLog } from "./AppLog";
@@ -15,7 +17,7 @@ const context = async (betterAuth: BetterAuth, headers: Headers, db: Db) => {
   const dbUser = db.user(id);
   const log = AppLog({ email, userId: id });
 
-  return { dbUser, email, log };
+  return { dbUser, email, locale: Settings({ headers }).locale, log };
 };
 
 const resolve = async (betterAuth: BetterAuth, headers: Headers, db: Db) => {

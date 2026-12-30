@@ -2,7 +2,10 @@ import { Dom } from "@snappy/browser";
 import { _ } from "@snappy/core";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const inset = 8;
+
+const fit = (value: number, viewport: number, size: number) =>
+  Math.max(inset, Math.min(value, viewport - size - inset));
 
 type ContextMenuContent = ReactNode;
 
@@ -51,25 +54,33 @@ export const useContextMenuHostState = ({ children }: UseContextMenuHostStateArg
   useLayoutEffect(() => {
     const layer = layerRef.current;
     if (layer === null) {
-      return;
+      return undefined;
     }
-    const rect = layer.getBoundingClientRect();
-    const maxX = Math.max(window.innerWidth - rect.width, 0);
-    const maxY = Math.max(window.innerHeight - rect.height, 0);
-    setPoint({ x: clamp(menu.point.x, 0, maxX), y: clamp(menu.point.y, 0, maxY) });
-  }, [menu.content, menu.open, menu.point.x, menu.point.y]);
+    if (!menu.open) {
+      if (layer.matches(`:popover-open`)) {
+        layer.hidePopover();
+      }
 
-  useEffect(() => {
-    const layer = layerRef.current;
-    if (layer === null) {
-      return;
+      return undefined;
     }
-    if (menu.open) {
+    if (!layer.matches(`:popover-open`)) {
       layer.showPopover();
-    } else if (layer.matches(`:popover-open`)) {
-      layer.hidePopover();
     }
-  }, [menu.open]);
+    const position = () => {
+      const x = fit(menu.point.x, document.documentElement.clientWidth, layer.offsetWidth);
+      const y = fit(menu.point.y, window.innerHeight, layer.offsetHeight);
+      setPoint(current => (current.x === x && current.y === y ? current : { x, y }));
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(layer);
+    window.addEventListener(`resize`, position);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(`resize`, position);
+    };
+  }, [menu.content, menu.open, menu.point.x, menu.point.y]);
 
   useEffect(() => {
     const layer = layerRef.current;

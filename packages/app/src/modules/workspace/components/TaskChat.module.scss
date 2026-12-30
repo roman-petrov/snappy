@@ -1,0 +1,90 @@
+/* stylelint-disable property-disallowed-list */
+@use "../../../styles/paper" as *;
+
+.artifacts {
+  display: flex;
+  flex-direction: column;
+  gap: r(8);
+  min-width: 0;
+  padding-top: r(12);
+  margin-top: r(8);
+  border-top: 1px solid token(line, paper-line());
+}
+
+.artifacts-title {
+  @include muted-kicker;
+}
+
+.artifact-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: r(8);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.artifact {
+  display: inline-flex;
+  gap: r(8);
+  align-items: center;
+  max-width: 100%;
+  min-height: r(36);
+  padding: r(8) r(12);
+  font: 500 #{r(12) / 1.35} paper-font-sans();
+  color: token(ink, paper-ink());
+  overflow-wrap: anywhere;
+  background: token(surface, paper-surface());
+  border: 1px solid token(line, paper-line());
+  border-radius: var-ref(radius, control);
+}
+
+.artifact-img {
+  width: r(68);
+  height: r(68);
+  object-fit: cover;
+  border-radius: r(4);
+}
+
+.artifact:has(.artifact-link) {
+  @include hover {
+    background: token(hover, paper-bg());
+  }
+}
+
+.artifact-link {
+  @include motion-colors;
+  @include ink-focus($offset: 0.125rem);
+
+  color: token(ink, paper-ink());
+  text-decoration: underline;
+  text-decoration-thickness: 0.0625rem;
+  text-decoration-color: token(line-strong);
+  text-underline-offset: 0.125rem;
+
+  &:is(:hover, :focus-visible) {
+    color: token(focus);
+    text-decoration-color: currentcolor;
+    border-radius: r(4);
+  }
+}
+
+@media (width <= 900px) {
+  .artifact {
+    min-height: r(44);
+  }
+}
+
+@media (width <= 360px) {
+  .artifacts,
+  .artifact {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artifact-link {
+    transition: none;
+  }
+}

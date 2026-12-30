@@ -8,7 +8,7 @@
 import { HtmlHead, type HtmlPage } from "@snappy/core";
 import { Console, Directory, File } from "@snappy/node";
 import { build, type BuildArtifact } from "bun";
-import { readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { cpSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { brotliCompressSync } from "node:zlib";
 import postcss from "postcss";
@@ -291,6 +291,13 @@ const buildPackage = async (root: string, name: HtmlPage): Promise<number> => {
   const fontPreloads = extractFonts(out, config.base);
   File.write(htmlPath, injectHtml(File.read(htmlPath), name, fontPreloads));
   File.copy(join(root, `packages`, `ui`, `src`, `assets`, `favicon.svg`), join(out, `favicon.svg`));
+  if (name === `site`) {
+    const siteAssets = join(root, `packages`, `site`, `src`, `assets`);
+    if (File.exists(siteAssets)) {
+      Directory.ensure(join(out, `assets`));
+      cpSync(siteAssets, join(out, `assets`), { recursive: true });
+    }
+  }
   writeAnalyze(root, name, result.outputs);
   compressDirectory(out);
 

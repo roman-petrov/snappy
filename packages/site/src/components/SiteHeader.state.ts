@@ -1,8 +1,23 @@
 import { Dom } from "@snappy/browser";
-import { type MouseEventHandler, useCallback, useEffect, useState } from "react";
+import { type MouseEventHandler, useCallback, useEffect, useRef, useState } from "react";
+
+const menuId = `site-header-menu`;
+
+const focusable = (root: HTMLElement | undefined) => {
+  if (root === undefined) {
+    return [];
+  }
+
+  return [...root.querySelectorAll<HTMLElement>(`a[href], button:not([disabled])`)].filter(
+    element => element.tabIndex >= 0,
+  );
+};
 
 export const useSiteHeaderState = () => {
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLSpanElement | null>(null);
+  const followingSection = useRef(false);
+  const panelRef = useRef<HTMLDialogElement | null>(null);
   const openMenu = () => setOpen(true);
   const close = useCallback(() => setOpen(false), []);
 
@@ -13,19 +28,52 @@ export const useSiteHeaderState = () => {
 
     const { body } = document;
     const previousOverflow = body.style.overflow;
+    const menuButton = menuButtonRef.current;
     body.style.overflow = `hidden`;
+    focusable(panelRef.current ?? undefined)
+      .at(0)
+      ?.focus();
 
     const unsubscribe = Dom.subscribe(window, `keydown`, event => {
       if (event.key === `Escape`) {
-        setOpen(false);
+        close();
+
+        return;
+      }
+      if (event.key !== `Tab`) {
+        return;
+      }
+
+      const items = focusable(panelRef.current ?? undefined);
+      const [first] = items;
+      const last = items.at(-1);
+      if (first === undefined || last === undefined) {
+        return;
+      }
+
+      const { activeElement } = document;
+      const inside = panelRef.current?.contains(activeElement) === true;
+      if (event.shiftKey && (activeElement === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+
+        return;
+      }
+      if (!event.shiftKey && (activeElement === last || !inside)) {
+        event.preventDefault();
+        first.focus();
       }
     });
 
     return () => {
       body.style.overflow = previousOverflow;
       unsubscribe();
+      if (!followingSection.current) {
+        menuButton?.querySelector(`button`)?.focus();
+      }
+      followingSection.current = false;
     };
-  }, [open]);
+  }, [close, open]);
 
   const followSection: MouseEventHandler<HTMLElement> = useCallback(
     event => {
@@ -35,22 +83,28 @@ export const useSiteHeaderState = () => {
         return;
       }
 
-      const section = document.querySelector(hash);
-      if (!(section instanceof Element)) {
-        document.body.style.overflow = ``;
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const section = document.querySelector<HTMLElement>(`#${CSS.escape(hash.slice(1))}`);
+      if (section === null) {
         close();
 
         return;
       }
-
       event.preventDefault();
-      document.body.style.overflow = ``;
+      followingSection.current = open;
+      const heading = section.querySelector<HTMLElement>(`h2`) ?? section;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
       close();
-      section.scrollIntoView({ behavior: `smooth` });
-      window.history.replaceState(undefined, ``, hash);
+      section.scrollIntoView({
+        behavior: window.matchMedia(`(prefers-reduced-motion: reduce)`).matches ? `instant` : `smooth`,
+      });
+      window.history.replaceState(window.history.state, ``, hash);
     },
-    [close],
+    [close, open],
   );
 
-  return { close, followSection, open, openMenu };
+  return { close, followSection, menuButtonRef, menuId, open, openMenu, panelRef };
 };

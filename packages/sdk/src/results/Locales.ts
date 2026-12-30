@@ -1,0 +1,51 @@
+import { createTranslator } from "../Locales";
+
+const en = {
+  cardDetails: `Details`,
+  closeDetails: `Close details`,
+  completed: `{done} of {total} checked`,
+  correct: `Correct`,
+  detailsFor: `{details} — {title}`,
+  fit: `Why it fits`,
+  keyIdeas: `Key ideas`,
+  nextQuestion: `Next question`,
+  options: `{count} options`,
+  previousQuestion: `Previous question`,
+  questions: `{count} questions`,
+  quiz: `Check your understanding`,
+  quizPosition: `Question {current} of {total}`,
+  quizScore: `{correct} of {total} correct`,
+  recipeDetails: `Ingredients and instructions`,
+  restartQuiz: `Restart quiz`,
+  sections: `{count} sections`,
+  source: `Open source`,
+  stages: `{count} stages`,
+  tradeoff: `What to consider`,
+  wrong: `Not quite`,
+};
+
+const ru: Record<keyof typeof en, string> = {
+  cardDetails: `Подробности`,
+  closeDetails: `Закрыть подробности`,
+  completed: `Отмечено {done} из {total}`,
+  correct: `Верно`,
+  detailsFor: `{details} — {title}`,
+  fit: `Почему подходит`,
+  keyIdeas: `Главные идеи`,
+  nextQuestion: `Следующий вопрос`,
+  options: `Вариантов: {count}`,
+  previousQuestion: `Предыдущий вопрос`,
+  questions: `Вопросов: {count}`,
+  quiz: `Проверьте себя`,
+  quizPosition: `Вопрос {current} из {total}`,
+  quizScore: `Верных ответов: {correct} из {total}`,
+  recipeDetails: `Ингредиенты и шаги`,
+  restartQuiz: `Начать заново`,
+  sections: `Разделов: {count}`,
+  source: `Открыть источник`,
+  stages: `Этапов: {count}`,
+  tradeoff: `Что учесть`,
+  wrong: `Не совсем`,
+};
+
+export const tUi = createTranslator({ en, ru });

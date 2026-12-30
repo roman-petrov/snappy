@@ -1,5 +1,23 @@
+@mixin interaction {
+  --space-panel: 16px;
+  --radius-control: 8px;
+  --control-size: 40px;
+  --control-icon: 18px;
+  --radius-panel: 12px;
+
+  /* Animation */
+  --motion-enter: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-return: 260ms cubic-bezier(0.2, 1.25, 0.36, 1);
+  --motion-press: 90ms cubic-bezier(0.4, 0, 1, 1);
+  --motion-stagger: 24ms;
+}
+
 @function field-height() {
   @return var(--field-height);
+}
+
+@function column-width($fallback) {
+  @return var(--column-width, #{$fallback});
 }
 
 @function layout-gutter() {

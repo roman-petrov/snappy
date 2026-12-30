@@ -27,6 +27,7 @@ export const CSpellConfig = {
     `**/gradlew.bat`,
     `patches`,
     `bun.lockb`,
+    `Snappy-3.0.md`,
   ],
   import: `@cspell/dict-ru_ru/cspell-ext.json`,
   language: `en_US`,

@@ -22,19 +22,19 @@ export const Presets = () => (
   <Section id="tasks" lead={t(`presets.lead`)} title={t(`presets.title`)}>
     <Pills
       items={[
-        { color: `accentViolet`, icon: Sparkles, label: t(`presets.logo`) },
-        { color: `accentIndigo`, icon: Shapes, label: t(`presets.icons`) },
-        { color: `accentPink`, icon: UserRound, label: t(`presets.avatar`) },
-        { color: `accentFuchsia`, icon: Scissors, label: t(`presets.removeBg`) },
-        { color: `accentPurple`, icon: Wand2, label: t(`presets.restore`) },
-        { color: `accentOrange`, icon: Sofa, label: t(`presets.interior`) },
-        { color: `accentMagenta`, icon: PartyPopper, label: t(`presets.greeting`) },
-        { color: `accentPlum`, icon: ReceiptText, label: t(`presets.receipt`) },
-        { color: `accentIndigo`, icon: ScanLine, label: t(`presets.document`) },
-        { color: `accentPink`, icon: AudioLines, label: t(`presets.meeting`) },
-        { color: `accentViolet`, icon: ChartColumn, label: t(`presets.infographic`) },
-        { color: `accentPurple`, icon: FileText, label: t(`presets.resume`) },
-        { color: `accentMagenta`, icon: SpellCheck, label: t(`presets.improve`) },
+        { example: `logo`, icon: Sparkles, label: t(`presets.logo`) },
+        { example: `icons`, icon: Shapes, label: t(`presets.icons`) },
+        { example: `avatar`, icon: UserRound, label: t(`presets.avatar`) },
+        { example: `removeBg`, icon: Scissors, label: t(`presets.removeBg`) },
+        { example: `restore`, icon: Wand2, label: t(`presets.restore`) },
+        { example: `interior`, icon: Sofa, label: t(`presets.interior`) },
+        { example: `greeting`, icon: PartyPopper, label: t(`presets.greeting`) },
+        { example: `receipt`, icon: ReceiptText, label: t(`presets.receipt`) },
+        { example: `document`, icon: ScanLine, label: t(`presets.document`) },
+        { example: `meeting`, icon: AudioLines, label: t(`presets.meeting`) },
+        { example: `infographic`, icon: ChartColumn, label: t(`presets.infographic`) },
+        { example: `resume`, icon: FileText, label: t(`presets.resume`) },
+        { example: `improve`, icon: SpellCheck, label: t(`presets.improve`) },
       ]}
     />
   </Section>

@@ -27,7 +27,14 @@ export type AiApiToolCall = { function: { arguments: string; name: string }; id:
 export type AiApiToolChoice = `auto` | `none` | { function: { name: string }; type: `function` };
 
 export type AiApiWebSearchTool = {
-  parameters?: { max_results?: number; max_uses?: number; search_context_size?: `high` | `low` | `medium` };
+  parameters?: {
+    engine?: `auto` | `exa` | `native` | `parallel` | `perplexity`;
+    max_results?: number;
+    max_total_results?: number;
+    max_uses?: number;
+    mode?: string;
+    search_context_size?: `high` | `low` | `medium`;
+  };
   type: `aitunnel:web_search`;
 };
 

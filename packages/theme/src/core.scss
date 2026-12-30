@@ -38,6 +38,12 @@ $breakpoint-mobile: 768px;
   }
 }
 
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
 @mixin mobile {
   @media (max-width: $breakpoint-mobile) {
     @content;

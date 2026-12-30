@@ -47,8 +47,11 @@
     pointer-events: auto;
   }
 
-  &-closing,
   &-entering {
+    pointer-events: auto;
+  }
+
+  &-closing {
     pointer-events: none;
   }
 }
@@ -158,4 +161,10 @@
 .page-out {
   position: absolute;
   inset: 0;
+}
+
+// Full-height app shells own scrolling and safe-area padding inside each pane.
+.page-lane:has([data-app-shell]),
+.pane-body:has([data-app-shell]) {
+  padding-bottom: 0 !important;
 }

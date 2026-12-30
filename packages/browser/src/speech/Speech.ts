@@ -8,16 +8,27 @@
  */
 import { _, Browser } from "@snappy/core";
 
+import type { SpeechEngine } from "./Types";
+
 import { SpeechRecognizerDesktop } from "./SpeechRecognizerDesktop";
 import { SpeechRecognizerMobile } from "./SpeechRecognizerMobile";
 
 const global = globalThis as Record<string, unknown>;
 const raw = global[`SpeechRecognition`] ?? global[`webkitSpeechRecognition`];
 
-const recognize = _.isFunction(raw)
-  ? (Browser.mobile(globalThis.navigator.userAgent) ? SpeechRecognizerMobile : SpeechRecognizerDesktop)(
-      new (raw as unknown as new () => SpeechRecognition)(),
-    )
+const engine = _.isFunction(raw)
+  ? Browser.mobile(globalThis.navigator.userAgent)
+    ? SpeechRecognizerMobile
+    : SpeechRecognizerDesktop
   : undefined;
+
+const recognize: SpeechEngine | undefined =
+  engine === undefined
+    ? undefined
+    : options => {
+        const recognitionClass = raw as new () => SpeechRecognition;
+
+        return engine(new recognitionClass())(options);
+      };
 
 export const Speech = { recognize };

@@ -1,18 +1,21 @@
 @use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/tokens/color";
 @use "pkg:@snappy/theme/tokens/space";
 @use "pkg:@snappy/theme/tokens/typography";
 
 $-section-gap: space.lg();
 
 .root {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+
   h2 {
     @include typography.h2;
 
     padding-top: $-section-gap;
     margin: $-section-gap 0 space.md();
-    scroll-margin-top: space.x2xl();
-    border-top: 1px solid color.outline();
+    color: var(--paper-ink);
+    scroll-margin-top: r(68);
+    border-top: 1px solid var(--paper-line);
   }
 
   h2:first-of-type {
@@ -25,12 +28,13 @@ $-section-gap: space.lg();
     @include typography.body;
 
     margin: 0 0 space.md();
+    color: var(--paper-ink);
   }
 
   em {
     @include typography.body-sm;
 
-    opacity: 0.7;
+    color: var(--paper-muted);
   }
 
   ul {
@@ -38,6 +42,7 @@ $-section-gap: space.lg();
 
     padding-inline-start: space.lg();
     margin: 0 0 space.md();
+    color: var(--paper-ink);
   }
 
   li {
@@ -58,8 +63,15 @@ $-section-gap: space.lg();
   }
 
   a {
-    color: color.primary();
+    color: var(--paper-ink);
+    overflow-wrap: anywhere;
     text-decoration: underline;
     text-underline-offset: r(2);
+  }
+}
+
+@include mobile {
+  .root ul {
+    padding-inline-start: space.md();
   }
 }

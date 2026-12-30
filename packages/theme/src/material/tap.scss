@@ -3,6 +3,7 @@
 @use "pkg:@snappy/theme/material/panel";
 @use "pkg:@snappy/theme/material/surface";
 @use "pkg:@snappy/theme/tokens/animation";
+@use "pkg:@snappy/theme/tokens/color";
 
 @mixin -on-interactive {
   @include hover {
@@ -44,8 +45,14 @@
 }
 
 @mixin accent {
-  @include surface.primary-hover;
-  @include elevated;
+  @include -on-interactive {
+    background-color: color-mix(in srgb, color.primary() 88%, color.text());
+    border-color: color-mix(in srgb, color.primary() 88%, color.text());
+  }
+
+  color: color.inverse();
+  background-color: color.primary();
+  border: 1px solid color.primary();
 }
 
 @mixin icon {

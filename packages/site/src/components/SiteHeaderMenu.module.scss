@@ -1,8 +1,9 @@
-@use "pkg:@snappy/theme/core" as *;
+/* stylelint-disable property-disallowed-list */
 @use "pkg:@snappy/theme/tokens/animation";
-@use "pkg:@snappy/theme/tokens/color";
 @use "pkg:@snappy/theme/tokens/layer";
 @use "pkg:@snappy/theme/tokens/space";
+@use "pkg:@snappy/theme/core" as *;
+@use "../scss/layout";
 
 .burger {
   display: none;
@@ -19,8 +20,9 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  background-color: color.backdrop();
-  animation: backdrop-in animation.standard-md() both;
+  background-color: layout.landing-scrim();
+  backdrop-filter: blur(layout.r(3));
+  animation: backdrop-in animation.standard-sm() both;
 }
 
 .panel {
@@ -30,8 +32,19 @@
   display: flex;
   flex-direction: column;
   gap: space.md();
-  padding: space.lg();
-  animation: panel-in animation.settle-md() both;
+  width: auto;
+  max-width: none;
+  max-height: calc(100dvh - layout.r(36));
+  padding: space.lg() space.md() space.md() space.md();
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: inherit;
+  background: layout.paper-surface();
+  border: 1px solid layout.paper-line();
+  border-radius: r(18);
+  box-shadow: layout.paper-shadow();
+  animation: panel-in animation.paper-panel() both;
 }
 
 .panel-head {
@@ -69,14 +82,23 @@
 @keyframes panel-in {
   from {
     opacity: 0;
+    transform: translateY(r(-8));
   }
 
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@include mobile {
+@include reduced-motion {
+  .backdrop,
+  .panel {
+    animation: none;
+  }
+}
+
+@include layout.compact {
   .burger {
     display: inline-flex;
   }

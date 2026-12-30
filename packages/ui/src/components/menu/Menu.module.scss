@@ -1,46 +1,64 @@
 @use "pkg:@snappy/theme/core" as *;
-@use "pkg:@snappy/theme/tokens/color";
-@use "pkg:@snappy/theme/tokens/radius";
-@use "pkg:@snappy/theme/tokens/space";
-@use "pkg:@snappy/theme/tokens/animation";
 
 .panel {
   position: relative;
+  min-width: min(180px, calc(100vw - 16px));
   overflow: hidden;
-  border-radius: radius.lg();
-  transition: opacity animation.standard-md();
-}
-
-.glass {
-  color: color.surface();
+  color: var(--paper-ink);
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--paper-shadow);
 }
 
 .list {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: space.xs();
   align-items: stretch;
-  padding: space.sm();
+  max-height: calc(100dvh - 18px);
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
-$-action-in: animation.sharp-md();
-
 .action {
+  flex: none;
   width: 100%;
-  transform-origin: top right;
-  animation: action-in $-action-in both;
-  animation-delay: calc(var(--action-index, 0) * 54ms);
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transform-origin: top;
+    animation: open var(--motion-enter);
+  }
+
+  .action {
+    animation: action-in var(--motion-enter) backwards;
+  }
+
+  @for $i from 2 through 5 {
+    .action:nth-child(#{$i}) {
+      animation-delay: calc(($i - 1) * var(--motion-stagger));
+    }
+  }
+
+  .action:nth-child(n + 6) {
+    animation-delay: calc(5 * var(--motion-stagger));
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(r(-3)) scale(0.985);
+  }
 }
 
 @keyframes action-in {
-  0% {
+  from {
     opacity: 0;
-    transform: translateX(#{r(12)}) translateY(#{r(-3.2)}) scale(0.9);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(r(4));
   }
 }

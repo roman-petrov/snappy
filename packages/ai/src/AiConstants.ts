@@ -21,7 +21,8 @@ export const AiConstants = {
   defaults: {
     imageQuality: `low`,
     imageSize: `1024x1024`,
-    webSearch: { contextSize: `medium`, maxResults: 5, maxUses: 3 },
+    reasoningEffort: `high`,
+    webSearch: { contextSize: `low`, engine: `parallel`, maxResults: 3, maxTotalResults: 3, maxUses: 1, mode: `fast` },
   },
   imageAspectRatio,
   imageAspectRatioExtended,
@@ -36,4 +37,5 @@ export const AiConstants = {
   maxChatTokens: 50_000,
   maxImagePromptLength: 3000,
   maxSpeechFileMegaBytes: 25,
+  reasoningEffort: [`none`, `low`, `medium`, `high`] as const,
 } as const;
