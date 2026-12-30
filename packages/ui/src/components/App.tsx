@@ -6,6 +6,7 @@ import { AppView } from "./App.view";
 
 export type AppProps = {
   children?: ReactNode;
+  cn?: string;
   content?: boolean;
   disableSelection?: boolean;
   header?: ReactNode;

@@ -1,7 +1,7 @@
 /* eslint-disable functional/no-expression-statements */
 import { _, Timer } from "@snappy/core";
 import { IdleSnapshot, type WorkflowSnapshot } from "@snappy/do/workflow";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { WorkflowCardTone } from "./WorkflowCard";
 
@@ -53,7 +53,6 @@ const startedAtOf = (result: unknown) => {
 };
 
 export const useWorkflowProgressState = () => {
-  const boardRef = useRef<HTMLElement>(null);
   const live = r.workflow() ?? IdleSnapshot();
   const [script, setScript] = useState(``);
   const [now, setNow] = useState(() => _.now());
@@ -61,7 +60,7 @@ export const useWorkflowProgressState = () => {
   const [startedAt, setStartedAt] = useState<number>();
   const [held, setHeld] = useState<WorkflowSnapshot>();
 
-  const { boardStyle, watchSize } = useMcpHost({
+  const { boardStyle } = useMcpHost({
     onToolCancelled: reason => {
       setCancelled(reason === `` ? `The run was cancelled.` : reason);
     },
@@ -105,15 +104,6 @@ export const useWorkflowProgressState = () => {
     return cancel;
   }, []);
 
-  useEffect(() => {
-    const board = boardRef.current;
-    if (board === null) {
-      return _.noop;
-    }
-
-    return watchSize(board);
-  }, [watchSize]);
-
   const cards = useMemo(() => WorkflowCards.build(snapshot.steps, now), [now, snapshot.steps]);
   const percent = Math.round(_.percent(snapshot.done, snapshot.total));
   const title = snapshot.label === `` ? (script === `` ? `Waiting for a command` : script) : snapshot.label;
@@ -145,7 +135,6 @@ export const useWorkflowProgressState = () => {
   const boardTone: WorkflowCardTone = status.tone;
 
   return {
-    boardRef,
     boardStyle,
     boardTone,
     cards,

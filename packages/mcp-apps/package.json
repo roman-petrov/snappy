@@ -10,7 +10,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./build": "./src/build/index.ts",
-    "./client": "./src/client/index.ts",
     "./server": "./src/server/index.ts",
     "./widgets": "./src/widgets/index.ts"
   },
@@ -20,11 +19,12 @@
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^6.0.1",
-    "@modelcontextprotocol/sdk": "^1.32.3",
-    "@snappy/browser": "workspace:*",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/core": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@snappy/core": "workspace:*",
     "@snappy/do": "workspace:*",
-    "@snappy/hooks": "workspace:*",
     "@snappy/node": "workspace:*",
     "@snappy/router": "workspace:*",
     "@snappy/rpc": "workspace:*",
@@ -32,7 +32,6 @@
     "@snappy/server-module": "workspace:*",
     "@snappy/theme": "workspace:*",
     "@snappy/ui": "workspace:*",
-    "@snappy/ui-core": "workspace:*",
     "culori": "^4.0.2",
     "globby": "^17.0.0",
     "minimatch": "^11.0.28",

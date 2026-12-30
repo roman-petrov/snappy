@@ -24,6 +24,7 @@ const metrics = [YandexMetrica(Env.dev() ? devCounterId : prodCounterId)];
 
 export type StartAppInput = {
   base: string;
+  cn?: string;
   header?: ReactNode;
   layerOf?: RouteLayerOf;
   modules?: ReactNode;
@@ -40,7 +41,7 @@ const container = () => {
   return element instanceof HTMLElement ? element : undefined;
 };
 
-export const startApp = ({ base, header, layerOf, modules, routes, signedIn, tabs }: StartAppInput) => {
+export const startApp = ({ base, cn, header, layerOf, modules, routes, signedIn, tabs }: StartAppInput) => {
   const { $: meta, router } = routes;
   const { publicPaths, signInPath } = meta;
   let remount: Action | undefined;
@@ -59,7 +60,7 @@ export const startApp = ({ base, header, layerOf, modules, routes, signedIn, tab
     <AppRouter base={base} layerOf={layerOf} router={router}>
       <MetricsRoute metrics={metrics} signedIn={signedIn} />
       <AuthLayout publicPaths={publicPaths} signedIn={signedIn} signInPath={signInPath} />
-      <App disableSelection header={header} track={tabs}>
+      <App cn={cn} disableSelection header={header} track={tabs}>
         {tabs === undefined ? undefined : <TabPager items={tabs} />}
       </App>
       {modules}

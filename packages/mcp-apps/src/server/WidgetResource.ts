@@ -1,11 +1,11 @@
 /* eslint-disable functional/no-expression-statements */
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
+
+import { registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 
 import type { WidgetDefinition } from "./Types";
 
 import { HmrClient } from "../build";
-
-const mimeType = `text/html;profile=mcp-app`;
 
 export const WidgetResource = () => {
   const withOrigin = (html: string, origin: string, widgetId: string, dev = false) => {
@@ -27,13 +27,19 @@ export const WidgetResource = () => {
     const connectDomains = [origin, socketOrigin, ...(widget.csp?.connectDomains ?? [])];
     const ui = { csp: { connectDomains }, prefersBorder: widget.csp?.prefersBorder ?? false };
 
-    server.registerResource(
+    registerAppResource(
+      server,
       widget.id,
       widget.resourceUri,
-      { _meta: { ui }, description: widget.description, mimeType, title: widget.title },
+      { _meta: { ui }, description: widget.description, title: widget.title },
       async () => ({
         contents: [
-          { _meta: { ui }, mimeType, text: withOrigin(await html(), origin, widget.id, dev), uri: widget.resourceUri },
+          {
+            _meta: { ui },
+            mimeType: RESOURCE_MIME_TYPE,
+            text: withOrigin(await html(), origin, widget.id, dev),
+            uri: widget.resourceUri,
+          },
         ],
       }),
     );

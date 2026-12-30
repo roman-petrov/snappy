@@ -1,16 +1,6 @@
-html,
-body,
-#root {
+html.mcp-widget,
+html.mcp-widget body,
+html.mcp-widget #root {
   height: auto;
-  overflow: visible;
-}
-
-#root,
-#root div {
-  min-height: auto;
-}
-
-#root div:has(> article) {
-  padding-bottom: 0 !important;
   overflow: visible;
 }

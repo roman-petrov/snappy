@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 /* eslint-disable functional/no-expression-statements */
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 
 import { type WorkflowHostApi, WorkflowProgressResourceUri } from "../../shared";
@@ -15,7 +16,8 @@ export const McpToolWorkflowRun = (server: McpServer, { host, origin }: McpToolW
       .describe(host.commands.map(({ description, name }) => `${name}: ${description}`).join(`\n`)),
   });
 
-  server.registerTool(
+  registerAppTool(
+    server,
     `workflow_run`,
     {
       _meta: { ui: { resourceUri: WorkflowProgressResourceUri } },

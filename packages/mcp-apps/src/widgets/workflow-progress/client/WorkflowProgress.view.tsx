@@ -6,7 +6,6 @@ import { WorkflowProgressCard } from "./WorkflowProgressCard";
 export type WorkflowProgressViewProps = ReturnType<typeof useWorkflowProgressState>;
 
 export const WorkflowProgressView = ({
-  boardRef,
   boardStyle,
   boardTone,
   cards,
@@ -20,7 +19,7 @@ export const WorkflowProgressView = ({
   statusLabel,
   title,
 }: WorkflowProgressViewProps) => (
-  <article className={styles.board} data-tone={boardTone} ref={boardRef} style={boardStyle}>
+  <article className={styles.board} data-tone={boardTone} style={boardStyle}>
     <header className={styles.head}>
       <div className={styles.copy}>
         <span className={styles.kicker}>do</span>

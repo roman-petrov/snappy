@@ -1,12 +1,15 @@
 /* eslint-disable functional/no-expression-statements */
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
+
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 
 import { type WorkflowHostApi, WorkflowProgressResourceUri } from "../../shared";
 
 type McpToolWorkflowProgressContext = { host: WorkflowHostApi };
 
 export const McpToolWorkflowProgress = (server: McpServer, { host }: McpToolWorkflowProgressContext) => {
-  server.registerTool(
+  registerAppTool(
+    server,
     `workflow_progress`,
     {
       _meta: { ui: { resourceUri: WorkflowProgressResourceUri, visibility: [`app`] } },

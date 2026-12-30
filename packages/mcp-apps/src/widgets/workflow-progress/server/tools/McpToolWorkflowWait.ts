@@ -1,5 +1,5 @@
 /* eslint-disable functional/no-expression-statements */
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 
 import type { WorkflowHostApi } from "../../shared";
 

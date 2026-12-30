@@ -5,8 +5,9 @@
 /* eslint-disable functional/no-promise-reject */
 /* eslint-disable functional/no-try-statements */
 /* eslint-disable unicorn/prefer-add-event-listener */
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { EXTENSION_ID, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { _ } from "@snappy/core";
 
 import type { WidgetDefinition } from "./Types";
@@ -35,11 +36,7 @@ const serve = async ({ dev = false, hosts, root, widgets }: McpAppsConfig) => {
   const server = new McpServer(
     { name: `do`, version: `0.0.0` },
     {
-      capabilities: {
-        extensions: { [`io.modelcontextprotocol/ui`]: { mimeTypes: [`text/html;profile=mcp-app`] } },
-        resources: {},
-        tools: {},
-      },
+      capabilities: { extensions: { [EXTENSION_ID]: { mimeTypes: [RESOURCE_MIME_TYPE] } } },
       instructions: McpInstructions,
     },
   );

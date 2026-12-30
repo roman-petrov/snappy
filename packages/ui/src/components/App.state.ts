@@ -5,9 +5,9 @@ import type { AppProps } from "./App";
 import { useAnchorNavigation } from "../hooks/useAnchorNavigation";
 import { $locale } from "../Store";
 
-export const useAppState = ({ children, content = false, disableSelection = false, header, track }: AppProps) => {
+export const useAppState = ({ children, cn, content = false, disableSelection = false, header, track }: AppProps) => {
   useAnchorNavigation();
   const locale = useStoreValue($locale);
 
-  return { children, content, disableSelection, header, locale, track };
+  return { children, cn, content, disableSelection, header, locale, track };
 };

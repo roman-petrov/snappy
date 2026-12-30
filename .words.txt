@@ -44,6 +44,12 @@ multilines
 setstate
 classlist
 
+// MCP Apps
+toolinput
+toolresult
+toolcancelled
+hostcontextchanged
+
 // Ai Models
 deepseek
 qwen
